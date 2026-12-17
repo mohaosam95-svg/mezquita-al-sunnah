@@ -874,83 +874,145 @@
   }
 
 
-  function qiblaScreen() {
+
+
+
+function qiblaScreen() {
     const section = $("qibla");
     if (!section) return;
+
     if (window.__alsQiblaCleanup) window.__alsQiblaCleanup();
 
+    section.style.background = "#000";
+    section.style.color = "#bdbdbd";
+
     section.innerHTML = `
-      <button class="back" data-go="home">← Inicio</button>
-      <div class="g-panel" style="max-width:560px;margin:12px auto;padding:20px">
-        <div class="g-title">🧭 Encuentra la Qibla</div>
-        <p class="g-muted" style="font-size:15px;line-height:1.6">La flecha te señala la dirección de la Kaaba, en La Meca.</p>
-        <div id="gQiblaCompass" style="width:min(78vw,300px);aspect-ratio:1;border:10px solid #e6eadf;border-radius:50%;margin:22px auto;position:relative;background:radial-gradient(circle,#fff 56%,#f0f5ef);box-shadow:0 8px 25px #163c2420;overflow:hidden">
-          <div id="gQiblaDial" style="position:absolute;inset:0;transition:transform .18s linear">
-            <span style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-weight:900;color:#b3261e;font-size:20px">N</span>
-            <span style="position:absolute;right:13px;top:50%;transform:translateY(-50%);font-weight:800;color:#526257">E</span>
-            <span style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-weight:800;color:#526257">S</span>
-            <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:800;color:#526257">O</span>
-            <div style="position:absolute;left:50%;top:50%;width:2px;height:42%;background:#dce4dc;transform:translate(-50%,-50%)"></div>
-            <div id="gQiblaNeedle" style="position:absolute;left:50%;top:50%;height:43%;width:42px;transform:translate(-50%,-100%);transform-origin:50% 100%;display:flex;align-items:flex-start;justify-content:center">
-              <span style="font-size:46px;line-height:1;color:#0a4d2c;text-shadow:0 2px 3px #0002">▲</span>
-            </div>
-            <div style="position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:50%;background:#d5b65c;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 5px #0004"></div>
-          </div>
+      <div style="min-height:100%;width:100%;background:#000;color:#bdbdbd;padding:12px;box-sizing:border-box;text-align:center">
+        <button class="back" data-go="home"
+          style="position:absolute;left:12px;top:12px;z-index:3;background:transparent;color:#aaa;border:0;font-size:25px">←</button>
+
+        <div id="gQiblaCompass" role="button" tabindex="0"
+          aria-label="Toca la brújula para calcular y orientar la Qibla"
+          style="width:min(88vw,470px);aspect-ratio:1;margin:35px auto 12px;cursor:pointer;outline:none">
+          <svg viewBox="0 0 360 360" width="100%" height="100%"
+            xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="qiblaLight" cx="50%" cy="92%" r="88%">
+                <stop offset="0%" stop-color="#bdbdbd" stop-opacity=".72"/>
+                <stop offset="55%" stop-color="#777" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#555" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="qiblaTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#dedede"/>
+                <stop offset="100%" stop-color="#999"/>
+              </linearGradient>
+              <linearGradient id="qiblaLeft" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c5c5c5"/>
+                <stop offset="100%" stop-color="#858585"/>
+              </linearGradient>
+              <linearGradient id="qiblaRight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#aaa"/>
+                <stop offset="100%" stop-color="#707070"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="180" cy="180" r="164"
+              fill="#000" stroke="#aaa" stroke-width="3.5"/>
+
+            <g id="gQiblaTarget">
+              <path d="M180 180 L91 61 Q180 12 269 61 Z"
+                fill="url(#qiblaLight)"/>
+
+              <circle cx="146" cy="78" r="7" fill="#aaa" opacity=".8"/>
+
+              <g transform="translate(180 75)">
+                <path d="M-23 -10 L0 -23 L23 -10 L0 3 Z"
+                  fill="url(#qiblaTop)" stroke="#777" stroke-width="1.5"/>
+                <path d="M-23 -10 L0 3 L0 35 L-23 22 Z"
+                  fill="url(#qiblaLeft)" stroke="#777" stroke-width="1.5"/>
+                <path d="M0 3 L23 -10 L23 22 L0 35 Z"
+                  fill="url(#qiblaRight)" stroke="#666" stroke-width="1.5"/>
+              </g>
+            </g>
+
+            <g fill="#999">
+              <circle cx="91" cy="128" r="4"/>
+              <circle cx="268" cy="95" r="4"/>
+              <circle cx="278" cy="158" r="7"/>
+              <circle cx="249" cy="231" r="4"/>
+              <circle cx="121" cy="263" r="4"/>
+              <circle cx="203" cy="281" r="6"/>
+            </g>
+
+            <g id="gQiblaNorth">
+              <text x="78" y="215" fill="#aaa" font-size="27"
+                font-family="Arial,sans-serif" text-anchor="middle"
+                transform="rotate(-15 78 215)">N</text>
+            </g>
+
+            <circle cx="180" cy="180" r="24"
+              fill="#aaa"/>
+          </svg>
         </div>
-        <div style="text-align:center;margin:8px 0">
-          <div style="font-size:34px;font-weight:900;color:#174c32" id="gQiblaBearing">—</div>
-          <div style="font-size:14px;color:#66736a">rumbo desde el norte</div>
+
+        <div id="gQiblaStatus" role="status" aria-live="polite"
+          style="max-width:430px;margin:12px auto 0;color:#999;font-size:14px;line-height:1.5">
+          Toca la brújula para localizar la Qibla.
         </div>
-        <div id="gQiblaStatus" role="status" aria-live="polite" style="background:#f3f7f1;border-radius:14px;padding:13px;text-align:center;color:#294b35;line-height:1.5;margin:14px 0">Pulsa el botón para obtener tu ubicación y orientar la brújula.</div>
-        <button id="gQiblaLocate" class="g-main-btn">📍 Activar brújula y localizarme</button>
-        <p class="g-muted" style="line-height:1.5">Coloca la tablet o el móvil horizontalmente. Si la brújula no se mueve, el dispositivo o el navegador puede no ofrecer el sensor.</p>
-        <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12px;color:#66736a;margin-top:8px"><span>▲ Norte</span><span style="color:#0a4d2c;font-weight:800">▲ Dirección de la Qibla</span></div>
+        <div id="gQiblaBearing"
+          style="font-size:13px;color:#777;margin-top:7px"></div>
       </div>`;
 
+    const compass = $("gQiblaCompass");
+    const target = $("gQiblaTarget");
+    const north = $("gQiblaNorth");
     const status = $("gQiblaStatus");
-    const button = $("gQiblaLocate");
-    const dial = $("gQiblaDial");
-    const needle = $("gQiblaNeedle");
+    const bearingText = $("gQiblaBearing");
+
     let bearing = null;
+    let heading = 0;
     let headingAvailable = false;
     let sensorStarted = false;
+    let activating = false;
 
-    const directionName = degrees => {
-      const names = ["Norte","Noreste","Este","Sureste","Sur","Suroeste","Oeste","Noroeste"];
-      return names[Math.round(degrees / 45) % 8];
-    };
-
-    const updateBearing = () => {
+    const updateCompass = () => {
       if (bearing === null) return;
-      $("gQiblaBearing").textContent = bearing.toFixed(1) + "°";
-      $("gQiblaBearing").setAttribute("aria-label", bearing.toFixed(1) + " grados, " + directionName(bearing));
-      $("gQiblaBearing").title = directionName(bearing);
-      needle.style.transform = "translate(-50%,-100%) rotate(" + bearing + "deg)";
+      target.setAttribute(
+        "transform",
+        "rotate(" + (bearing - heading) + " 180 180)"
+      );
+      north.setAttribute(
+        "transform",
+        "rotate(" + (-heading) + " 180 180)"
+      );
     };
 
     const onOrientation = event => {
-      let heading = null;
+      let value = null;
+
       if (Number.isFinite(event.webkitCompassHeading)) {
-        heading = event.webkitCompassHeading;
+        value = event.webkitCompassHeading;
       } else if (event.absolute === true && Number.isFinite(event.alpha)) {
-        heading = (360 - event.alpha) % 360;
+        value = (360 - event.alpha + 360) % 360;
       }
-      if (heading === null) return;
+
+      if (value === null) return;
+
+      heading = value;
       headingAvailable = true;
-      dial.style.transform = "rotate(" + (-heading) + "deg)";
+      updateCompass();
+
       if (bearing !== null) {
-        status.textContent = "Brújula activa. Gira el dispositivo hasta que la flecha verde apunte hacia arriba.";
-        status.style.background = "#eaf5e9";
+        status.textContent = "Brújula activa · El cono señala la Kaaba.";
+        status.style.color = "#bbb";
       }
     };
 
-    const onAbsoluteOrientation = event => onOrientation(event);
-
-    const cleanup = () => {
-      window.removeEventListener("deviceorientation", onOrientation, true);
-      window.removeEventListener("deviceorientationabsolute", onAbsoluteOrientation, true);
-      document.removeEventListener("click", onNavigation);
-      if (window.__alsQiblaCleanup === cleanup) window.__alsQiblaCleanup = null;
+    const onKeyDown = event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activateCompass();
+      }
     };
 
     const onNavigation = event => {
@@ -958,32 +1020,52 @@
       if (nav && nav.dataset.go !== "qibla") cleanup();
     };
 
+    const cleanup = () => {
+      window.removeEventListener("deviceorientation", onOrientation, true);
+      window.removeEventListener("deviceorientationabsolute", onOrientation, true);
+      document.removeEventListener("click", onNavigation);
+      compass.removeEventListener("keydown", onKeyDown);
+
+      if (window.__alsQiblaCleanup === cleanup) {
+        window.__alsQiblaCleanup = null;
+      }
+    };
+
     window.__alsQiblaCleanup = cleanup;
     document.addEventListener("click", onNavigation);
+    compass.addEventListener("keydown", onKeyDown);
 
-    button.onclick = async () => {
-      button.disabled = true;
-      button.textContent = "Activando…";
-      status.textContent = "Solicitando permisos de brújula y ubicación…";
+    const activateCompass = async () => {
+      if (activating) return;
+      activating = true;
+
+      status.textContent = "Activando ubicación y brújula…";
+      status.style.color = "#aaa";
 
       try {
         if (typeof DeviceOrientationEvent !== "undefined" &&
             typeof DeviceOrientationEvent.requestPermission === "function") {
           const permission = await DeviceOrientationEvent.requestPermission();
-          if (permission !== "granted") throw new Error("No se concedió permiso para usar la brújula.");
+          if (permission !== "granted") {
+            throw new Error("No se concedió permiso para la brújula.");
+          }
         }
 
         if (typeof DeviceOrientationEvent !== "undefined" && !sensorStarted) {
           window.addEventListener("deviceorientation", onOrientation, true);
-          window.addEventListener("deviceorientationabsolute", onAbsoluteOrientation, true);
+          window.addEventListener("deviceorientationabsolute", onOrientation, true);
           sensorStarted = true;
         }
 
-        if (!navigator.geolocation) throw new Error("Este navegador no permite obtener la ubicación.");
+        if (!navigator.geolocation) {
+          throw new Error("La ubicación no está disponible en este dispositivo.");
+        }
 
         const position = await new Promise((resolve, reject) => {
           navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: true, timeout: 20000, maximumAge: 0
+            enableHighAccuracy: true,
+            timeout: 20000,
+            maximumAge: 0
           });
         });
 
@@ -992,38 +1074,39 @@
         const kaabaLat = 21.422487 * Math.PI / 180;
         const kaabaLon = 39.826206 * Math.PI / 180;
         const dLon = kaabaLon - lon;
+
         const y = Math.sin(dLon);
-        const x = Math.cos(lat) * Math.tan(kaabaLat) - Math.sin(lat) * Math.cos(dLon);
+        const x = Math.cos(lat) * Math.tan(kaabaLat) -
+                  Math.sin(lat) * Math.cos(dLon);
+
         bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 
-        updateBearing();
+        bearingText.textContent = "Qibla: " + bearing.toFixed(1) + "°";
+        updateCompass();
 
-        if (headingAvailable) {
-          status.textContent = "Ubicación encontrada. Brújula activa: gira el dispositivo hasta que la flecha verde apunte hacia arriba.";
-          status.style.background = "#eaf5e9";
-        } else {
-          status.textContent = "Dirección calculada: " + directionName(bearing) + ". Tu dispositivo no está enviando datos de brújula; la flecha indica el rumbo desde el norte, pero no gira en tiempo real.";
-          status.style.background = "#fff6df";
-        }
+        status.textContent = headingAvailable
+          ? "Brújula activa · El cono señala la Kaaba."
+          : "Ubicación calculada · Esperando orientación de la brújula.";
 
-        button.textContent = "↻ Actualizar ubicación";
+        status.style.color = "#aaa";
       } catch (error) {
-        const message = error?.code === 1
-          ? "Permiso de ubicación denegado. Autoriza la ubicación en los ajustes del navegador."
+        status.textContent = error?.code === 1
+          ? "Permite el acceso a tu ubicación para encontrar la Qibla."
           : error?.code === 2
-            ? "No se pudo determinar tu ubicación. Comprueba el GPS y vuelve a intentarlo."
+            ? "No se pudo obtener la ubicación. Comprueba el GPS."
             : error?.code === 3
-              ? "La ubicación tardó demasiado. Inténtalo de nuevo en un lugar con mejor señal."
+              ? "La ubicación tardó demasiado. Inténtalo otra vez."
               : (error?.message || "No se pudo activar la brújula.");
 
-        status.textContent = message;
-        status.style.background = "#fff0ed";
-        button.textContent = "Intentar de nuevo";
+        status.style.color = "#aaa";
       } finally {
-        button.disabled = false;
+        activating = false;
       }
     };
-  }
+
+    compass.addEventListener("click", activateCompass);
+}
+
 
   /* ---------------- PODIOS ---------------- */
   async function loadActivityPodiums() {
