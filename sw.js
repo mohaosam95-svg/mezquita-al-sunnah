@@ -46,3 +46,62 @@ self.addEventListener("fetch", event => {
     );
   }
 });
+
+
+// AL-SUNNAH WEB PUSH HANDLERS
+
+self.addEventListener("push", event => {
+  let data = {};
+
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {
+      body: event.data ? event.data.text() : ""
+    };
+  }
+
+  const title = data.title || "Mezquita Al-Sunnah";
+  const options = {
+    body: data.body || "Tienes una nueva notificación.",
+    icon: "./icon.svg",
+    badge: "./icon.svg",
+    data: {
+      url: data.url || "./"
+    },
+    tag: data.tag || "alsunnah-notification",
+    renotify: true
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(title, options)
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+
+  const requested = new URL(
+    event.notification.data?.url || "./",
+    self.location.origin
+  );
+
+  const targetUrl = requested.origin === self.location.origin
+    ? requested.href
+    : self.location.origin + "/";
+
+  event.waitUntil(
+    clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(windowClients => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin)) {
+          return client.navigate(targetUrl).then(() => client.focus());
+        }
+      }
+
+      return clients.openWindow(targetUrl);
+    })
+  );
+});
