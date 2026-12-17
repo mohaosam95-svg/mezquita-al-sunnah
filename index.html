@@ -56,6 +56,19 @@
     .podium-note{font-size:12px;color:var(--muted);margin-top:12px}
 
   </style>
+
+<style id="settings-categories-style">
+#settingsCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.settings-category{border:1px solid var(--border,#ddd);border-radius:16px;padding:18px 12px;background:var(--card,#fff);color:inherit;text-align:left;min-height:105px;font:inherit;cursor:pointer}
+.settings-category .category-icon{display:block;font-size:27px;margin-bottom:9px}
+.settings-category strong{display:block;font-size:15px}
+.settings-category small{display:block;margin-top:5px;opacity:.7}
+#settingsDetail[hidden],#settingsCategories[hidden],.settings-panel[hidden]{display:none!important}
+#settingsDetail{margin-top:14px}
+#settingsDetail .settings-detail-back{border:0;border-radius:20px;padding:10px 15px;margin-bottom:14px;background:var(--card,#eee);color:inherit;font:inherit;cursor:pointer}
+#settingsDetailTitle{margin:4px 0 14px}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -120,7 +133,7 @@
       <div class="card"><h3>🔔 Avisos de oración</h3><p class="muted">La web puede pedir permiso para notificaciones mientras está abierta. Para avisos fiables con la app cerrada se necesita configurar notificaciones push y un servidor.</p><label><input type="checkbox" id="preAlert" checked> Aviso 10 minutos antes</label><br><br><label><input type="checkbox" id="onTimeAlert" checked> Aviso al entrar el horario</label><br><br><label for="voice">Voz preferida para el Adhan</label><select class="field" id="voice"><option value="official">Voz oficial de la mezquita</option><option value="voice1">Grabación autorizada 1</option><option value="voice2">Grabación autorizada 2</option><option value="silent">Sin audio</option></select><p class="muted">Las opciones de voz son preferencias de interfaz; faltan las grabaciones reales con autorización.</p><button class="btn" id="enableNotifications">Permitir notificaciones</button><p class="muted" id="notificationStatus"></p></div>
     </section>
 
-    <section id="community" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>👥 Comunidad</h3><p>En la versión conectada habrá foro, anuncios, eventos, perfiles de miembros, recitadores, roles e insignias.</p><div class="notice">Esta sección es una maqueta. No publica mensajes ni crea cuentas todavía.</div></div></section>
+    <section id="community" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>👥 Comunidad y miembros</h3><p>Consulta los perfiles de los miembros, sus responsabilidades y sus insignias.</p><p class="muted">El foro, los avisos, los eventos y los recitadores tienen secciones independientes.</p></div></section>
     <section id="qibla" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>🧭 Qibla</h3><p>La dirección exacta requiere obtener la ubicación del dispositivo y, para brújula en directo, acceso a sus sensores.</p><button class="btn" id="qiblaGps">Calcular desde mi ubicación</button><p id="qiblaResult" class="muted"></p></div></section>
     <section id="quran" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>📖 Corán</h3><p>Sección preparada para lectura árabe, traducciones, audio, favoritos, marcadores y tafsir con fuentes y licencias verificadas.</p></div></section>
     <section id="adhkar" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>🤲 Adhkar</h3><p>Sección preparada para adhkar de mañana y tarde, súplicas, contador y audio autorizado.</p></div></section>
@@ -134,8 +147,14 @@ const prayerNames=["Fajr","Shuruq","Dhuhr","Asr","Maghrib","Isha"];
 const salahNames=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
 let prayerTimes={},nextTimer=null,notifyTimers=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("masjid_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("masjid_"+k,JSON.stringify(v))}};
-function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();if(id==="podiums")renderPodiums()}
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-go]");
+  if(!button)return;
+  const target=button.dataset.go;
+  if(!document.getElementById(target))return;
+  go(target);
+});
 const todayKey=()=>new Date().toLocaleDateString("en-CA");
 function getGoal(){if($("goal").value==="custom")return Math.max(1,Number($("customGoal").value)||100);return Number($("goal").value)}
 let tasbih=store.get("tasbih",{count:0,dhikr:"Subhan Allah",goal:"33",custom:100});
@@ -152,7 +171,7 @@ renderTasbih();
 function dailyData(){let d=store.get("daily",{});if(d.date!==todayKey())d={date:todayKey(),done:{}};return d}
 function renderPrayerChecks(){let d=dailyData();$("prayerChecklist").innerHTML="";salahNames.forEach(n=>{let label=document.createElement("label");label.className="rank";let left=document.createElement("span");left.textContent=n;let input=document.createElement("input");input.type="checkbox";input.checked=!!d.done[n];input.onchange=()=>{let x=dailyData();x.done[n]=input.checked;store.set("daily",x);renderPrayerChecks()};label.append(left,input);$("prayerChecklist").append(label)});let count=salahNames.filter(n=>d.done[n]).length;$("dailyProgress").style.width=(count/5*100)+"%";$("dailySummary").textContent=`${count} de 5 rezos registrados hoy. Este dato es privado en esta versión.`}
 function renderPodiums(){const members=store.get("members",[]);const draw=(id,key,unit)=>{const box=$(id);box.innerHTML="";if(!Array.isArray(members)||members.length===0){const empty=document.createElement("div");empty.className="rank-empty";empty.textContent="Todavía no hay miembros registrados. Cuando conectemos las cuentas de la mezquita aparecerán aquí todos, no solo los tres primeros.";box.append(empty);return}const sorted=[...members].sort((a,b)=>(Number(b[key])||0)-(Number(a[key])||0));sorted.forEach((m,i)=>{const name=[m.firstName,m.lastName].filter(Boolean).join(" ")||m.fullName||m.name||"Miembro";const row=document.createElement("div");row.className="rank-row"+(i===0?" first":i===1?" second":i===2?" third":"");const pos=document.createElement("div");pos.className="rank-number";pos.textContent=String(i+1);const person=document.createElement("div");person.className="rank-person";const strong=document.createElement("strong");strong.textContent=name+(i===0?" 👑":i===1?" 🥈":i===2?" 🥉":"");const small=document.createElement("small");small.textContent=i===0?"Primer puesto":i===1?"Segundo puesto":i===2?"Tercer puesto":"Participante";person.append(strong,small);const score=document.createElement("span");score.className="rank-score";score.textContent=`${Number(m[key])||0} ${unit}`;row.append(pos,person,score);box.append(row)})};draw("attendancePodium","visits","visitas");draw("prayerPodium","prayers","rezos");draw("tasbihPodium","tasbih","repeticiones")}
-renderPodiums();
+
 
 function timeToDate(time,date=new Date()){let [h,m]=time.split(":").map(Number);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m,0,0)}
 async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lon").value),method=$("method").value,asr=$("asr").value;let d=new Date();let stamp=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;$("locationStatus").textContent="Consultando horarios...";try{let url=`https://api.aladhan.com/v1/timings/${stamp}?latitude=${lat}&longitude=${lon}&method=${method}&school=${asr}`;let res=await fetch(url);if(!res.ok)throw Error("HTTP "+res.status);let json=await res.json();if(json.code!==200)throw Error("Respuesta de horarios no válida");let t=json.data.timings;prayerTimes={Fajr:t.Fajr,Shuruq:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha};renderTimes();scheduleVisibleNotifications();$("locationStatus").textContent=`Horarios actualizados para ${$("city").value}. Fuente: AlAdhan. Comprueba los ajustes locales de tu mezquita.`}catch(e){$("locationStatus").textContent="No se pudieron cargar los horarios. Comprueba Internet e inténtalo de nuevo.";console.error(e)}}
@@ -174,11 +193,131 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-mezquita.js"></script>
 <script src="comunidad-foro.js"></script>
-<script src="quran-mushaf.js"></script>
+
+
 <script src="recitadores.js"></script>
 <script src="roles-insignias.js"></script>
 
 <script src="visitas-gps.js"></script>
-<script src="seguridad-mezquita.js"></script>
 <script src="podios-sincronizados.js"></script>
+<script src="integracion-total.js"></script>
+<script src="actualizacion-integral-alsunnah.js"></script>
+  <script src="cargando-global.js"></script>
+<script src="podios-vistas.js"></script>
+
+
+
+
+
+
+
+\n<script src="quran-vector-engine.bundle.js"></script>
+<script src="quran-mushaf.js"></script>
+
+<script id="settings-categories-script">
+(()=>{
+  const settings=document.getElementById("settings");
+  if(!settings || document.getElementById("settingsCategories")) return;
+
+  const originalCards=Array.from(settings.children).filter(el=>el.classList.contains("card"));
+  if(originalCards.length<2) return;
+
+  const categories=document.createElement("div");
+  categories.id="settingsCategories";
+  categories.innerHTML=`
+    <button type="button" class="settings-category" data-settings-category="horarios">
+      <span class="category-icon">🕌</span>
+      <strong>Horarios y ubicación</strong>
+      <small>Ciudad y cálculo de oración</small>
+    </button>
+    <button type="button" class="settings-category" data-settings-category="avisos">
+      <span class="category-icon">🔔</span>
+      <strong>Avisos y Adhan</strong>
+      <small>Notificaciones y voz</small>
+    </button>
+    <button type="button" class="settings-category" data-settings-category="roles">
+      <span class="category-icon">🛡️</span>
+      <strong>Roles e insignias</strong>
+      <small>Administración de miembros</small>
+    </button>`;
+
+  const detail=document.createElement("div");
+  detail.id="settingsDetail";
+  detail.hidden=true;
+  detail.innerHTML=`
+    <button type="button" class="settings-detail-back" data-settings-back>← Todas las categorías</button>
+    <h3 id="settingsDetailTitle"></h3>
+    <div id="settingsPanelHorarios"></div>
+    <div id="settingsPanelAvisos"></div>
+    <div id="settingsPanelRoles"></div>`;
+
+  const firstCard=originalCards[0];
+  settings.insertBefore(categories,firstCard);
+  settings.insertBefore(detail,firstCard);
+
+  originalCards[0].classList.add("settings-panel");
+  originalCards[0].dataset.settingsPanel="horarios";
+  document.getElementById("settingsPanelHorarios").appendChild(originalCards[0]);
+
+  originalCards[1].classList.add("settings-panel");
+  originalCards[1].dataset.settingsPanel="avisos";
+  document.getElementById("settingsPanelAvisos").appendChild(originalCards[1]);
+
+  const rolePanel=document.getElementById("roles-insignias");
+  if(rolePanel){
+    rolePanel.classList.add("settings-panel");
+    rolePanel.dataset.settingsPanel="roles";
+    document.getElementById("settingsPanelRoles").appendChild(rolePanel);
+  }
+
+  const titles={
+    horarios:"🕌 Horarios y ubicación",
+    avisos:"🔔 Avisos y Adhan",
+    roles:"🛡️ Roles e insignias"
+  };
+
+  function showCategory(name){
+    if(!titles[name])return;
+    categories.hidden=true;
+    detail.hidden=false;
+    document.getElementById("settingsDetailTitle").textContent=titles[name];
+    detail.querySelectorAll(".settings-panel").forEach(panel=>{
+      panel.hidden=panel.dataset.settingsPanel!==name;
+    });
+  }
+
+  function showCategories(){
+    detail.hidden=true;
+    categories.hidden=false;
+    detail.querySelectorAll(".settings-panel").forEach(panel=>panel.hidden=true);
+  }
+
+  document.addEventListener("click",event=>{
+    const category=event.target.closest("[data-settings-category]");
+    if(category && settings.contains(category)){
+      showCategory(category.dataset.settingsCategory);
+      return;
+    }
+    if(event.target.closest("[data-settings-back]") && settings.contains(event.target)){
+      showCategories();
+    }
+  });
+
+  const observer=new MutationObserver(()=>{
+    const panel=document.getElementById("roles-insignias");
+    const target=document.getElementById("settingsPanelRoles");
+    if(panel && target && panel.parentElement!==target){
+      panel.classList.add("settings-panel");
+      panel.dataset.settingsPanel="roles";
+      target.appendChild(panel);
+    }
+  });
+  observer.observe(settings,{childList:true,subtree:true});
+
+  showCategories();
+})();
+</script>
+
+
+<script src="ajustes-categorias.js"></script>
 </body></html>
