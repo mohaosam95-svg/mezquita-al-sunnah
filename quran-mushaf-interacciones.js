@@ -16,6 +16,65 @@
   let temporizador = null;
 
   const edicionesCache = new Map();
+  const READ_QUEUE = 'als_mushaf_lecturas_pendientes';
+  let syncingReads = false;
+
+  function readQueue() {
+    try {
+      const value = JSON.parse(localStorage.getItem(READ_QUEUE) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeQueue(value) {
+    localStorage.setItem(READ_QUEUE, JSON.stringify(value));
+  }
+
+  function newSessionId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+
+  async function sincronizarLecturas() {
+    const sb = window.mezquitaSupabase;
+    if (syncingReads || !sb) return;
+    syncingReads = true;
+
+    try {
+      const { data } = await sb.auth.getSession();
+      if (!data?.session) return;
+
+      const queue = readQueue();
+
+      while (queue.length) {
+        const item = queue[0];
+        const { error } = await sb.rpc('record_quran_reading_session', {
+          p_session_id: item.id,
+          p_ayah_count: item.count
+        });
+
+        if (error) {
+          console.error('Lectura pendiente de sincronizar:', error.message);
+          break;
+        }
+
+        queue.shift();
+        writeQueue(queue);
+        window.dispatchEvent(new CustomEvent('als:quran-reading-saved', {
+          detail: { count: item.count }
+        }));
+      }
+    } catch (error) {
+      console.error('Error sincronizando lectura:', error);
+    } finally {
+      syncingReads = false;
+    }
+  }
 
   function leerMarcadores() {
     try {
@@ -220,10 +279,16 @@
       contenido.appendChild(reproductor);
 
       contenido.appendChild(crearElemento('h3', 'Tafsir en árabe'));
-      await mostrarTafsir(contenido, surah, ayah, tafsirAr, 'ar');
+      await mostrarTafsir(
+        contenido, surah, ayah, tafsirAr, 'ar',
+        localStorage.getItem('als_mushaf_tafsir_ar')
+      );
 
       contenido.appendChild(crearElemento('h3', 'Tafsir en español'));
-      await mostrarTafsir(contenido, surah, ayah, tafsirEs, 'es');
+      await mostrarTafsir(
+        contenido, surah, ayah, tafsirEs, 'es',
+        localStorage.getItem('als_mushaf_tafsir_es')
+      );
 
       const clave = `${surah}:${ayah}`;
       const botonGuardar = crearElemento('button', '');
@@ -257,8 +322,9 @@
     }
   }
 
-  async function mostrarTafsir(contenido, surah, ayah, ediciones, idioma) {
-    const edicion = elegirEdicion(ediciones, idioma);
+  async function mostrarTafsir(contenido, surah, ayah, ediciones, idioma, seleccionada) {
+    const edicion = ediciones.find(e => e.identifier === seleccionada) ||
+      elegirEdicion(ediciones, idioma);
 
     if (!edicion) {
       contenido.appendChild(
@@ -477,6 +543,46 @@
       }
     );
 
+    const estadoTafsir = crearElemento('p', 'Cargando ediciones de tafsir…');
+    panel.appendChild(estadoTafsir);
+
+    Promise.all([
+      obtenerEdiciones('ar', 'tafsir'),
+      obtenerEdiciones('es', 'tafsir')
+    ]).then(([ar, es]) => {
+      estadoTafsir.remove();
+
+      const listaAr = ar.map(e => [
+        e.identifier, e.name || e.englishName || e.identifier
+      ]);
+      const listaEs = es.map(e => [
+        e.identifier, e.name || e.englishName || e.identifier
+      ]);
+
+      if (listaAr.length) {
+        agregarSelect('Edición del tafsir en árabe', listaAr,
+          localStorage.getItem('als_mushaf_tafsir_ar') ||
+            elegirEdicion(ar, 'ar')?.identifier || listaAr[0][0],
+          v => localStorage.setItem('als_mushaf_tafsir_ar', v));
+      } else {
+        panel.appendChild(crearElemento('p',
+          'No hay ediciones de tafsir árabe disponibles.'));
+      }
+
+      if (listaEs.length) {
+        agregarSelect('Edición del tafsir en español', listaEs,
+          localStorage.getItem('als_mushaf_tafsir_es') ||
+            elegirEdicion(es, 'es')?.identifier || listaEs[0][0],
+          v => localStorage.setItem('als_mushaf_tafsir_es', v));
+      } else {
+        panel.appendChild(crearElemento('p',
+          'La API no ofrece actualmente ediciones de tafsir en español.'));
+      }
+    }).catch(error => {
+      console.error('Error cargando ediciones:', error);
+      estadoTafsir.textContent = 'No se pudieron cargar las ediciones de tafsir.';
+    });
+
     panel.prepend(titulo);
     panel.append(cerrar);
     modal.append(panel);
@@ -484,6 +590,64 @@
     modal.addEventListener('click', e => {
       if (e.target === modal) modal.remove();
     });
+  }
+
+  async function salirAlInicio() {
+    const sb = window.mezquitaSupabase;
+
+    if (!sb) {
+      alert('No se ha conectado la cuenta. No se puede registrar la lectura.');
+      window.ALS_MUSHAF?.close();
+      document.querySelector('[data-go="home"]')?.click();
+      return;
+    }
+
+    try {
+      const { data, error } = await sb.auth.getSession();
+
+      if (error || !data?.session) {
+        alert('Inicia sesión para registrar tu lectura en el podio.');
+        window.ALS_MUSHAF?.close();
+        document.querySelector('[data-go="home"]')?.click();
+        return;
+      }
+    } catch (error) {
+      console.error(error);
+      alert('No se pudo comprobar tu sesión.');
+      window.ALS_MUSHAF?.close();
+      document.querySelector('[data-go="home"]')?.click();
+      return;
+    }
+
+    const respuesta = prompt('¿Cuántas aleyas has leído? (1–6236)');
+
+    if (respuesta !== null) {
+      const cantidad = Number(respuesta.trim());
+
+      if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 6236) {
+        alert('Introduce un número entero entre 1 y 6236. No se ha registrado nada.');
+        return;
+      }
+
+      if (confirm('¿Confirmas registrar ' + cantidad +
+          ' aleyas en el podio de la comunidad?')) {
+        const queue = readQueue();
+        queue.push({ id: newSessionId(), count: cantidad });
+        writeQueue(queue);
+
+        await sincronizarLecturas();
+
+        if (readQueue().length) {
+          alert('La lectura queda pendiente en este dispositivo y se sincronizará cuando vuelva la conexión.');
+        } else {
+          alert('Se han registrado ' + cantidad +
+            ' aleyas. El podio se actualizará con este registro.');
+        }
+      }
+    }
+
+    window.ALS_MUSHAF?.close();
+    document.querySelector('[data-go="home"]')?.click();
   }
 
   function crearControles() {
@@ -510,11 +674,7 @@
       barra.appendChild(boton);
     };
 
-    crearBoton('als-mushaf-home', '⌂', 'Inicio', () => {
-      window.ALS_MUSHAF?.close();
-      const inicio = document.querySelector('[data-go="home"]');
-      if (inicio) inicio.click();
-    });
+    crearBoton('als-mushaf-home', '⌂', 'Inicio', salirAlInicio);
 
     crearBoton('als-mushaf-settings', '⚙',
       'Ajustes del Mushaf', mostrarAjustes);
@@ -664,6 +824,12 @@
 
   instalarEstilos();
   crearControles();
+
+  window.addEventListener('online', sincronizarLecturas);
+  window.mezquitaSupabase?.auth?.onAuthStateChange(() => {
+    setTimeout(sincronizarLecturas, 250);
+  });
+  sincronizarLecturas();
 
   console.log('Interacciones del Mushaf instaladas.');
 })();

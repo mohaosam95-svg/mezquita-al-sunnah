@@ -166,6 +166,12 @@
     }, 5000);
   }
 
+  controls.addEventListener('pointerdown', () => clearTimeout(state.timer), true);
+  controls.addEventListener('pointerup', showButtons, true);
+  controls.addEventListener('pointercancel', showButtons, true);
+  controls.addEventListener('focusin', () => clearTimeout(state.timer), true);
+  controls.addEventListener('focusout', showButtons, true);
+
   async function getPage(n) {
     if (state.cache.has(n)) return state.cache.get(n);
 
