@@ -160,31 +160,6 @@ function bearing(lat, lon) {
   const x = Math.cos(p) * Math.tan(kaabaLat) - Math.sin(p) * Math.cos(dl);
   return (Math.atan2(y, x) / rad + 360) % 360;
 }
-function renderQibla() {
-  const section = $("qibla");
-  if (!section || $("alsQiblaPanel")) return;
-  const box = document.createElement("div");
-  box.className = "card"; box.id = "alsQiblaPanel";
-  box.innerHTML = `<h3>🧭 Dirección de la Qibla</h3>
-    <p class="muted">Obtén tu ubicación para calcular la dirección desde tu posición hacia la Kaaba.</p>
-    <button class="btn" id="alsQiblaCalculate">Calcular con GPS</button>
-    <div id="alsQiblaResult" class="als-qibla">—<small>Esperando ubicación</small></div>
-    <p class="als-setting-note">El cálculo indica el rumbo geográfico desde el norte. La brújula del dispositivo puede necesitar calibración.</p>`;
-  section.append(box);
-  $("alsQiblaCalculate").onclick = () => {
-    const result = $("alsQiblaResult");
-    if (!navigator.geolocation) { result.textContent = "GPS no disponible en este dispositivo."; return; }
-    result.textContent = "Obteniendo ubicación...";
-    navigator.geolocation.getCurrentPosition(pos => {
-      const deg = bearing(pos.coords.latitude, pos.coords.longitude);
-      result.innerHTML = `${deg.toFixed(1)}°<small>Rumbo desde el norte hacia La Meca</small>`;
-      save("qibla_last", {bearing:deg, at:new Date().toISOString()});
-    }, err => {
-      result.textContent = err.code === 1 ? "Permiso de ubicación denegado." : "No se pudo obtener la ubicación.";
-    }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
-  };
-}
-
 function persistSettings() {
   const ids = ["city","lat","lon","method","asr","preAlert","onTimeAlert","voice","language"];
   const settings = read("app_settings", {});
@@ -219,12 +194,10 @@ function persistSettings() {
 function init() {
   style();
   renderAdhkar();
-  renderQibla();
   persistSettings();
   document.addEventListener("click", e => {
     const go = e.target.closest("[data-go]");
     if (go && go.dataset.go === "adhkar") setTimeout(renderAdhkar, 0);
-    if (go && go.dataset.go === "qibla") setTimeout(renderQibla, 0);
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker", err));

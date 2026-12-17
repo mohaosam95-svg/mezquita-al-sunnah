@@ -877,90 +877,74 @@
 
 
 
-function qiblaScreen() {
+  function qiblaScreen() {
     const section = $("qibla");
     if (!section) return;
-
     if (window.__alsQiblaCleanup) window.__alsQiblaCleanup();
 
     section.style.background = "#000";
-    section.style.color = "#bdbdbd";
+    section.style.color = "#eee";
 
     section.innerHTML = `
-      <div style="min-height:100%;width:100%;background:#000;color:#bdbdbd;padding:12px;box-sizing:border-box;text-align:center">
-        <button class="back" data-go="home"
-          style="position:absolute;left:12px;top:12px;z-index:3;background:transparent;color:#aaa;border:0;font-size:25px">←</button>
+      <div style="min-height:100%;background:#000;color:#eee;padding:10px;box-sizing:border-box;text-align:center">
+        <button class="back" data-go="home" style="position:absolute;left:12px;top:12px;background:transparent;color:#ddd;border:0;font-size:25px;z-index:2">←</button>
+        <div style="padding-top:45px;font-size:24px;font-weight:600">Qibla</div>
+        <div style="font-size:15px;color:#aaa;margin:8px 0 18px">Orienta tu dispositivo hacia la Kaaba</div>
 
         <div id="gQiblaCompass" role="button" tabindex="0"
-          aria-label="Toca la brújula para calcular y orientar la Qibla"
-          style="width:min(88vw,470px);aspect-ratio:1;margin:35px auto 12px;cursor:pointer;outline:none">
-          <svg viewBox="0 0 360 360" width="100%" height="100%"
-            xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          aria-label="Toca la brújula para activar la ubicación y orientación"
+          style="width:min(88vw,430px);aspect-ratio:1;margin:0 auto;cursor:pointer">
+          <svg viewBox="0 0 360 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <radialGradient id="qiblaLight" cx="50%" cy="92%" r="88%">
-                <stop offset="0%" stop-color="#bdbdbd" stop-opacity=".72"/>
-                <stop offset="55%" stop-color="#777" stop-opacity=".35"/>
+              <radialGradient id="qiblaBeam" cx="50%" cy="80%" r="80%">
+                <stop offset="0%" stop-color="#aaa" stop-opacity=".72"/>
                 <stop offset="100%" stop-color="#555" stop-opacity="0"/>
               </radialGradient>
-              <linearGradient id="qiblaTop" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#dedede"/>
-                <stop offset="100%" stop-color="#999"/>
+              <linearGradient id="qiblaCubeTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ddd"/>
+                <stop offset="100%" stop-color="#888"/>
               </linearGradient>
-              <linearGradient id="qiblaLeft" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#c5c5c5"/>
-                <stop offset="100%" stop-color="#858585"/>
-              </linearGradient>
-              <linearGradient id="qiblaRight" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="qiblaCubeSide" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#aaa"/>
-                <stop offset="100%" stop-color="#707070"/>
+                <stop offset="100%" stop-color="#555"/>
               </linearGradient>
             </defs>
 
-            <circle cx="180" cy="180" r="164"
-              fill="#000" stroke="#aaa" stroke-width="3.5"/>
+            <circle cx="180" cy="180" r="165" fill="#000" stroke="#bdbdbd" stroke-width="4"/>
 
-            <g id="gQiblaTarget">
-              <path d="M180 180 L91 61 Q180 12 269 61 Z"
-                fill="url(#qiblaLight)"/>
-
-              <circle cx="146" cy="78" r="7" fill="#aaa" opacity=".8"/>
-
+            <g id="gQiblaTarget" transform="rotate(0 180 180)">
+              <path d="M180 180 L95 55 Q180 8 265 55 Z" fill="url(#qiblaBeam)"/>
               <g transform="translate(180 75)">
-                <path d="M-23 -10 L0 -23 L23 -10 L0 3 Z"
-                  fill="url(#qiblaTop)" stroke="#777" stroke-width="1.5"/>
-                <path d="M-23 -10 L0 3 L0 35 L-23 22 Z"
-                  fill="url(#qiblaLeft)" stroke="#777" stroke-width="1.5"/>
-                <path d="M0 3 L23 -10 L23 22 L0 35 Z"
-                  fill="url(#qiblaRight)" stroke="#666" stroke-width="1.5"/>
+                <path d="M-23 -10 L0 -23 L23 -10 L0 3 Z" fill="url(#qiblaCubeTop)" stroke="#777" stroke-width="2"/>
+                <path d="M-23 -10 L0 3 L0 35 L-23 22 Z" fill="#999" stroke="#555" stroke-width="2"/>
+                <path d="M0 3 L23 -10 L23 22 L0 35 Z" fill="#777" stroke="#444" stroke-width="2"/>
+                <path d="M-22 2 L0 14 L22 2" fill="none" stroke="#333" stroke-width="3"/>
               </g>
             </g>
 
-            <g fill="#999">
+            <g fill="#aaa">
               <circle cx="91" cy="128" r="4"/>
               <circle cx="268" cy="95" r="4"/>
-              <circle cx="278" cy="158" r="7"/>
-              <circle cx="249" cy="231" r="4"/>
-              <circle cx="121" cy="263" r="4"/>
-              <circle cx="203" cy="281" r="6"/>
+              <circle cx="278" cy="204" r="6"/>
+              <circle cx="249" cy="257" r="4"/>
+              <circle cx="120" cy="286" r="4"/>
+              <circle cx="202" cy="302" r="6"/>
             </g>
 
-            <g id="gQiblaNorth">
-              <text x="78" y="215" fill="#aaa" font-size="27"
-                font-family="Arial,sans-serif" text-anchor="middle"
-                transform="rotate(-15 78 215)">N</text>
+            <g id="gQiblaNorth" transform="rotate(0 180 180)">
+              <text x="78" y="215" fill="#bbb" font-size="27" font-family="Arial,sans-serif"
+                text-anchor="middle" transform="rotate(-15 78 215)">N</text>
             </g>
 
-            <circle cx="180" cy="180" r="24"
-              fill="#aaa"/>
+            <circle cx="180" cy="180" r="24" fill="#aaa"/>
           </svg>
         </div>
 
         <div id="gQiblaStatus" role="status" aria-live="polite"
-          style="max-width:430px;margin:12px auto 0;color:#999;font-size:14px;line-height:1.5">
-          Toca la brújula para localizar la Qibla.
+          style="margin:15px auto 0;max-width:430px;color:#aaa;font-size:14px;line-height:1.5">
+          Toca la brújula para activar los permisos necesarios.
         </div>
-        <div id="gQiblaBearing"
-          style="font-size:13px;color:#777;margin-top:7px"></div>
+        <div id="gQiblaBearing" style="font-size:13px;color:#777;margin-top:7px"></div>
       </div>`;
 
     const compass = $("gQiblaCompass");
@@ -977,14 +961,8 @@ function qiblaScreen() {
 
     const updateCompass = () => {
       if (bearing === null) return;
-      target.setAttribute(
-        "transform",
-        "rotate(" + (bearing - heading) + " 180 180)"
-      );
-      north.setAttribute(
-        "transform",
-        "rotate(" + (-heading) + " 180 180)"
-      );
+      target.setAttribute("transform", "rotate(" + (bearing - heading) + " 180 180)");
+      north.setAttribute("transform", "rotate(" + (-heading) + " 180 180)");
     };
 
     const onOrientation = event => {
@@ -1003,9 +981,14 @@ function qiblaScreen() {
       updateCompass();
 
       if (bearing !== null) {
-        status.textContent = "Brújula activa · El cono señala la Kaaba.";
-        status.style.color = "#bbb";
+        status.textContent = "Brújula activa · Sigue la Kaaba";
+        status.style.color = "#20d875";
       }
+    };
+
+    const onNavigation = event => {
+      const nav = event.target.closest?.("[data-go]");
+      if (nav && nav.dataset.go !== "qibla") cleanup();
     };
 
     const onKeyDown = event => {
@@ -1015,20 +998,12 @@ function qiblaScreen() {
       }
     };
 
-    const onNavigation = event => {
-      const nav = event.target.closest?.("[data-go]");
-      if (nav && nav.dataset.go !== "qibla") cleanup();
-    };
-
     const cleanup = () => {
       window.removeEventListener("deviceorientation", onOrientation, true);
       window.removeEventListener("deviceorientationabsolute", onOrientation, true);
       document.removeEventListener("click", onNavigation);
       compass.removeEventListener("keydown", onKeyDown);
-
-      if (window.__alsQiblaCleanup === cleanup) {
-        window.__alsQiblaCleanup = null;
-      }
+      if (window.__alsQiblaCleanup === cleanup) window.__alsQiblaCleanup = null;
     };
 
     window.__alsQiblaCleanup = cleanup;
@@ -1038,9 +1013,8 @@ function qiblaScreen() {
     const activateCompass = async () => {
       if (activating) return;
       activating = true;
-
       status.textContent = "Activando ubicación y brújula…";
-      status.style.color = "#aaa";
+      status.style.color = "#ccc";
 
       try {
         if (typeof DeviceOrientationEvent !== "undefined" &&
@@ -1074,21 +1048,18 @@ function qiblaScreen() {
         const kaabaLat = 21.422487 * Math.PI / 180;
         const kaabaLon = 39.826206 * Math.PI / 180;
         const dLon = kaabaLon - lon;
-
         const y = Math.sin(dLon);
         const x = Math.cos(lat) * Math.tan(kaabaLat) -
                   Math.sin(lat) * Math.cos(dLon);
 
         bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-
-        bearingText.textContent = "Qibla: " + bearing.toFixed(1) + "°";
+        bearingText.textContent = bearing.toFixed(1) + "°";
         updateCompass();
 
         status.textContent = headingAvailable
-          ? "Brújula activa · El cono señala la Kaaba."
-          : "Ubicación calculada · Esperando orientación de la brújula.";
-
-        status.style.color = "#aaa";
+          ? "Brújula activa · Sigue la Kaaba"
+          : "Ubicación obtenida · Esperando señal de brújula…";
+        status.style.color = headingAvailable ? "#20d875" : "#ccc";
       } catch (error) {
         status.textContent = error?.code === 1
           ? "Permite el acceso a tu ubicación para encontrar la Qibla."
@@ -1097,16 +1068,14 @@ function qiblaScreen() {
             : error?.code === 3
               ? "La ubicación tardó demasiado. Inténtalo otra vez."
               : (error?.message || "No se pudo activar la brújula.");
-
-        status.style.color = "#aaa";
+        status.style.color = "#ddd";
       } finally {
         activating = false;
       }
     };
 
     compass.addEventListener("click", activateCompass);
-}
-
+  }
 
   /* ---------------- PODIOS ---------------- */
   async function loadActivityPodiums() {
