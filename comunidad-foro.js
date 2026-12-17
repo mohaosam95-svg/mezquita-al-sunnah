@@ -303,7 +303,7 @@
   }
 
   document.addEventListener("click", event => {
-    if (event.target.closest('[data-go="community"]')) {
+    if (event.target.closest('[data-go="community"],[data-go="forum"]')) {
       setTimeout(render, 500);
     }
   });

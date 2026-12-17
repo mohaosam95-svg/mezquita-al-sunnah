@@ -223,8 +223,13 @@
 
       assignRole.onclick=async()=>{
         if(!member.value)return;
-        const {error}=await ctx.client.from("profiles").update({role:role.value}).eq("id",member.value);
-        status.textContent=error?error.message:"Rol asignado correctamente.";
+        const {error}=await ctx.client.rpc("admin_set_member_role",{
+          p_user_id:member.value,
+          p_role:role.value
+        });
+        status.textContent=error
+          ? "No se pudo asignar el rol: "+error.message
+          : "Rol asignado correctamente.";
         if(!error)await refresh();
       };
 

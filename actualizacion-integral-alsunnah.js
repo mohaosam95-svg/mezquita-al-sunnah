@@ -1,0 +1,345 @@
+(() => {
+  "use strict";
+  if (window.__ALSUNNAH_INTEGRAL__) return;
+  window.__ALSUNNAH_INTEGRAL__ = true;
+
+  const $ = id => document.getElementById(id);
+  const LANG_KEY = "alsunnah_language";
+  const originals = new WeakMap();
+
+  const dictionaries = {
+    en: {
+      "Servicios de la mezquita":"Mosque services",
+      "Elige tu dhikr y tu objetivo":"Choose your dhikr and target",
+      "Mis rezos":"My prayers",
+      "Mis cinco rezos":"My five prayers",
+      "Registro personal diario":"Daily personal record",
+      "Podios":"Rankings",
+      "Asistencia, rezos y Tasbih":"Attendance, prayers and Tasbih",
+      "Qibla":"Qibla",
+      "Dirección hacia La Meca":"Direction towards Mecca",
+      "Corán":"Quran",
+      "Lectura y recursos":"Reading and resources",
+      "Adhkar":"Adhkar",
+      "Recuerdos y súplicas":"Remembrance and supplications",
+      "Comunidad y miembros":"Community and members",
+      "Ajustes":"Settings",
+      "Ubicación y notificaciones":"Location and notifications",
+      "Una comunidad unida por la fe":"A community united by faith",
+      "Bienvenido a nuestra mezquita digital.":"Welcome to our digital mosque.",
+      "Próxima oración":"Next prayer",
+      "Correo electrónico":"Email address",
+      "Contraseña":"Password",
+      "Iniciar sesión":"Sign in",
+      "Crear una cuenta nueva":"Create a new account",
+      "He olvidado mi contraseña":"I forgot my password",
+      "Bienvenido a nuestra comunidad":"Welcome to our community",
+      "Siempre":"All time",
+      "Este mes":"This month",
+      "Hoy":"Today",
+      "Inicio":"Home",
+      "Recitadores":"Reciters",
+      "Foro y actividades":"Forum and activities",
+      "Avisos de la mezquita":"Mosque announcements",
+      "Próximos eventos":"Upcoming events",
+      "Foro de la comunidad":"Community forum",
+      "Publicar mensaje":"Publish message",
+      "Actualizar horarios":"Refresh prayer times",
+      "Preferencias":"Preferences",
+      "Método de cálculo":"Calculation method",
+      "Método Hanafi para Asr":"Hanafi method for Asr",
+      "Marca los cinco rezos que hayas realizado.":"Mark the five prayers you have performed.",
+      "Periodo de clasificación":"Ranking period",
+      "Idioma / Language / اللغة":"Language",
+      "Selecciona el idioma de la aplicación":"Select the application language",
+      "Subir a la biblioteca":"Upload to library",
+      "Administrador":"Administrator",
+      "Miembro":"Member",
+      "Recitador":"Reciter"
+    },
+    ar: {
+      "Servicios de la mezquita":"خدمات المسجد",
+      "Elige tu dhikr y tu objetivo":"اختر الذكر والهدف",
+      "Mis rezos":"صلواتي",
+      "Mis cinco rezos":"صلواتي الخمس",
+      "Registro personal diario":"السجل اليومي",
+      "Podios":"لوحات الترتيب",
+      "Asistencia, rezos y Tasbih":"الحضور والصلاة والتسبيح",
+      "Qibla":"القبلة",
+      "Dirección hacia La Meca":"الاتجاه نحو مكة",
+      "Corán":"القرآن الكريم",
+      "Lectura y recursos":"القراءة والموارد",
+      "Adhkar":"الأذكار",
+      "Recuerdos y súplicas":"الأذكار والأدعية",
+      "Comunidad y miembros":"المجتمع والأعضاء",
+      "Ajustes":"الإعدادات",
+      "Ubicación y notificaciones":"الموقع والإشعارات",
+      "Una comunidad unida por la fe":"مجتمع يجمعه الإيمان",
+      "Bienvenido a nuestra mezquita digital.":"مرحباً بك في مسجدنا الرقمي",
+      "Próxima oración":"الصلاة القادمة",
+      "Correo electrónico":"البريد الإلكتروني",
+      "Contraseña":"كلمة المرور",
+      "Iniciar sesión":"تسجيل الدخول",
+      "Crear una cuenta nueva":"إنشاء حساب جديد",
+      "He olvidado mi contraseña":"نسيت كلمة المرور",
+      "Bienvenido a nuestra comunidad":"مرحباً بك في مجتمعنا",
+      "Siempre":"كل الوقت",
+      "Este mes":"هذا الشهر",
+      "Hoy":"اليوم",
+      "Inicio":"الرئيسية",
+      "Recitadores":"القراء",
+      "Foro y actividades":"المنتدى والأنشطة",
+      "Avisos de la mezquita":"إعلانات المسجد",
+      "Próximos eventos":"الفعاليات القادمة",
+      "Foro de la comunidad":"منتدى المجتمع",
+      "Publicar mensaje":"نشر رسالة",
+      "Actualizar horarios":"تحديث المواقيت",
+      "Preferencias":"التفضيلات",
+      "Método de cálculo":"طريقة الحساب",
+      "Método Hanafi para Asr":"المذهب الحنفي للعصر",
+      "Marca los cinco rezos que hayas realizado.":"حدد الصلوات الخمس التي أديتها.",
+      "Periodo de clasificación":"الفترة الزمنية للترتيب",
+      "Idioma / Language / اللغة":"اللغة",
+      "Selecciona el idioma de la aplicación":"اختر لغة التطبيق",
+      "Subir a la biblioteca":"رفع إلى المكتبة",
+      "Administrador":"المسؤول",
+      "Miembro":"عضو",
+      "Recitador":"قارئ"
+    }
+  };
+
+  function currentLang() {
+    const value = localStorage.getItem(LANG_KEY);
+    return ["es","en","ar"].includes(value) ? value : "es";
+  }
+
+  function translatePage() {
+    const lang = currentLang();
+    const dict = dictionaries[lang] || {};
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || /^(SCRIPT|STYLE|TEXTAREA)$/i.test(parent.tagName)) continue;
+
+      const previous = originals.get(node);
+      const source = previous && node.nodeValue === previous.rendered
+        ? previous.source : node.nodeValue;
+      const key = source.trim();
+      const translated = dict[key];
+
+      if (translated) {
+        const rendered = source.replace(key, translated);
+        if (node.nodeValue !== rendered) node.nodeValue = rendered;
+        originals.set(node, {source, rendered});
+      } else {
+        originals.set(node, {source, rendered:source});
+      }
+    }
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+    const placeholders = {
+      es: ["Correo electrónico","Contraseña"],
+      en: ["Email address","Password"],
+      ar: ["البريد الإلكتروني","كلمة المرور"]
+    };
+    const values = placeholders[lang] || placeholders.es;
+    if ($("auth-email")) $("auth-email").placeholder = values[0];
+    if ($("auth-password")) $("auth-password").placeholder = values[1];
+    if ($("auth-email-register")) $("auth-email-register").placeholder = values[0];
+  }
+
+  async function saveLanguage(lang) {
+    if (!["es","en","ar"].includes(lang)) return;
+    localStorage.setItem(LANG_KEY, lang);
+    document.querySelectorAll(".als-language").forEach(s => s.value = lang);
+    translatePage();
+
+    const client = window.mezquitaSupabase;
+    if (!client) return;
+    const {data} = await client.auth.getUser();
+    if (data?.user) {
+      const {error} = await client.from("profiles")
+        .update({preferred_language:lang}).eq("id",data.user.id);
+      if (error) console.warn("No se pudo guardar el idioma:",error.message);
+    }
+  }
+
+  function makeLanguageSelect(id) {
+    const select = document.createElement("select");
+    select.id = id;
+    select.className = "field als-language";
+    select.setAttribute("aria-label","Idioma");
+    [["es","Español"],["en","English"],["ar","العربية"]].forEach(([v,t]) => {
+      const option = document.createElement("option");
+      option.value = v;
+      option.textContent = t;
+      select.append(option);
+    });
+    select.value = currentLang();
+    select.addEventListener("change",() => saveLanguage(select.value));
+    return select;
+  }
+
+  function ensureLanguages() {
+    const header = $("language");
+    if (header && !header.dataset.alsBound) {
+      header.dataset.alsBound = "1";
+      header.classList.add("als-language");
+      header.value = currentLang();
+      header.addEventListener("change",() => saveLanguage(header.value));
+    }
+
+    const login = document.querySelector("#masjid-auth-gate .auth-card");
+    if (login && !$("alsLoginLanguage")) {
+      const label = document.createElement("label");
+      label.textContent = "Idioma / Language / اللغة";
+      label.style.display = "block";
+      label.style.marginTop = "12px";
+      const select = makeLanguageSelect("alsLoginLanguage");
+      const form = $("masjid-login");
+      if (form) login.insertBefore(label,form);
+      else login.append(label);
+      if (form) login.insertBefore(select,form);
+      else login.append(select);
+    }
+
+    const settings = $("settings");
+    if (settings && !$("alsLanguageSettings")) {
+      const card = document.createElement("div");
+      card.id = "alsLanguageSettings";
+      card.className = "card";
+      const heading = document.createElement("h3");
+      heading.textContent = "🌐 Idioma / Language / اللغة";
+      const label = document.createElement("label");
+      label.textContent = "Selecciona el idioma de la aplicación";
+      card.append(heading,label,makeLanguageSelect("alsSettingsLanguage"));
+      settings.append(card);
+    }
+  }
+
+  async function loadProfileLanguage() {
+    const client = window.mezquitaSupabase;
+    if (!client) return;
+    const {data} = await client.auth.getUser();
+    if (!data?.user) return;
+
+    const {data:profile} = await client.from("profiles")
+      .select("preferred_language").eq("id",data.user.id).maybeSingle();
+
+    const chosen = localStorage.getItem(LANG_KEY);
+    if (!chosen && ["es","en","ar"].includes(profile?.preferred_language)) {
+      localStorage.setItem(LANG_KEY,profile.preferred_language);
+    } else if (chosen) {
+      await client.from("profiles")
+        .update({preferred_language:chosen}).eq("id",data.user.id);
+    }
+    ensureLanguages();
+    translatePage();
+  }
+
+  function navigate(id) {
+    document.querySelectorAll(".view").forEach(v =>
+      v.classList.toggle("show",v.id === id));
+    document.querySelectorAll("[data-go]").forEach(b =>
+      b.classList.toggle("selected",b.dataset.go === id));
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  function addMenuItem(menu,id,icon,title,subtitle) {
+    if (!menu || menu.querySelector(`[data-go="${id}"]`)) return;
+    const button = document.createElement("button");
+    button.dataset.go = id;
+    button.innerHTML = `<span class="ico">${icon}</span><span><b>${title}</b><small>${subtitle}</small></span>`;
+    button.addEventListener("click",() => navigate(id));
+    menu.append(button);
+  }
+
+  function ensureSections() {
+    const main = document.querySelector("main");
+    const menu = document.querySelector("#home .menu");
+    if (!main) return;
+
+    const create = (id,title,description) => {
+      if ($(id)) return;
+      const section = document.createElement("section");
+      section.id = id;
+      section.className = "view";
+      const back = document.createElement("button");
+      back.className = "back";
+      back.textContent = "← Inicio";
+      back.addEventListener("click",() => navigate("home"));
+      const card = document.createElement("div");
+      card.className = "card";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const paragraph = document.createElement("p");
+      paragraph.className = "muted";
+      paragraph.textContent = description;
+      card.append(heading,paragraph);
+      section.append(back,card);
+      main.insertBefore(section,$("qibla") || null);
+    };
+
+    create("forum","💬 Foro y actividades","Avisos, eventos y publicaciones de la comunidad.");
+    create("reciters","🎙️ Recitadores","Los miembros con el rol de recitador aparecerán aquí.");
+
+    addMenuItem(menu,"forum","💬","Foro y actividades","Avisos, eventos y publicaciones");
+    addMenuItem(menu,"reciters","🎙️","Recitadores","Audios y vídeos del Corán");
+  }
+
+  function moveCommunityContent() {
+    const forum = $("forum");
+    const reciters = $("reciters");
+    const extras = $("alsCommunityExtras");
+    const reciterArea = $("alsReciterArea");
+    if (forum && extras && extras.parentElement !== forum) forum.append(extras);
+    if (reciters && reciterArea && reciterArea.parentElement !== reciters) {
+      reciters.append(reciterArea);
+    }
+  }
+
+  function format12Hour(element) {
+    const match = String(element.textContent || "").trim().match(/^(\d{1,2}):(\d{2})/);
+    if (!match) return;
+    const hour = Number(match[1]);
+    if (hour !== 0 && hour <= 12) return;
+    const converted = `${String(hour % 12 || 12).padStart(2,"0")}:${match[2]}`;
+    if (element.textContent.trim() !== converted) element.textContent = converted;
+  }
+
+  function formatPrayerTimes() {
+    document.querySelectorAll("#prayerGrid .prayer span,#gPrayerList .g-row strong:last-child,#gPrayerTimes .g-row strong:last-child")
+      .forEach(format12Hour);
+  }
+
+  function start() {
+    ensureSections();
+    ensureLanguages();
+    translatePage();
+    formatPrayerTimes();
+    moveCommunityContent();
+
+    const observer = new MutationObserver(() => {
+      ensureSections();
+      ensureLanguages();
+      moveCommunityContent();
+      formatPrayerTimes();
+      translatePage();
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+
+    const client = window.mezquitaSupabase;
+    if (client?.auth?.onAuthStateChange) {
+      client.auth.onAuthStateChange(() => setTimeout(loadProfileLanguage,300));
+      setTimeout(loadProfileLanguage,500);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded",start,{once:true});
+  } else start();
+})();

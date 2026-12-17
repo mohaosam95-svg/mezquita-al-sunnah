@@ -1,115 +1,340 @@
 (() => {
-"use strict";
-if (window.__ALSUNNAH_QURAN604__) return;
-window.__ALSUNNAH_QURAN604__ = true;
-const API="https://api.alquran.cloud/v1", $=id=>document.getElementById(id);
-const state={page:1,loading:false,visited:new Map(),bookmarks:read("quran_bookmarks",[]),reciter:"ar.alafasy",tafAr:"",tafEs:""};
-function read(k,d){try{return JSON.parse(localStorage.getItem("als_"+k))??d}catch{return d}}
-function save(k,v){try{localStorage.setItem("als_"+k,JSON.stringify(v))}catch{}}
-function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
-async function get(url){const r=await fetch(url);if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(j.code&&j.code!==200)throw Error(j.status);return j.data}
-function shell(){
- const s=$("quran");if(!s)return;
- s.innerHTML=`<button class="back" data-go="home">← Inicio</button>
- <style>
- #quran .qm{background:#f8f4e8;border:1px solid #d8c99e;border-radius:18px;padding:14px;color:#243528}
- #quran .qm-head{text-align:center;border-bottom:2px solid #d7c58f;padding:8px 0 14px}
- #quran .qm-head h3{margin:0;color:#14532d;font-size:23px}
- #quran .qm-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
- #quran .qm-tools select,#quran .qm-tools input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d9dfd5;border-radius:10px;background:white}
- #quran .qm-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
- #quran .qm button{border:0;border-radius:9px;padding:9px 11px;background:#14532d;color:white;font-weight:650}
- #quran .qm button:disabled{opacity:.4}
- #quran .qm-page{background:#fffdf7;border:1px solid #e3d8b8;border-radius:12px;padding:16px;min-height:300px;box-shadow:inset 0 0 0 5px #f7f0dc}
- #quran .qm-ayah{padding:14px 0;border-bottom:1px solid #eee6d2}
- #quran .qm-ar{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:27px;line-height:2;text-align:justify;direction:rtl;color:#172e20}
- #quran .qm-tr{font-size:14px;line-height:1.7;color:#5a625b;margin:8px 0}
- #quran .qm-actions{display:flex;flex-wrap:wrap;gap:7px}
- #quran .qm-actions button{border:1px solid #d8dfd7;background:#f4f7f2;color:#14532d;font-size:12px}
- #quran .qm-taf{display:none;background:#f2f6f0;border-left:3px solid #c6a84d;padding:10px;margin-top:8px;line-height:1.65;font-size:13px}
- #quran .qm-taf.open{display:block}
- #quran .qm-status{font-size:13px;color:#657368;min-height:20px;margin:8px 0}
- #quran .qm audio{width:100%;margin:12px 0}
- #quran .qm .saved{background:#f8e9b9}
- @media(max-width:420px){#quran .qm-tools{grid-template-columns:1fr}#quran .qm-ar{font-size:24px}}
- </style>
- <div class="qm"><div class="qm-head"><h3>القرآن الكريم</h3><div>El Sagrado Corán · Mushaf Madani · 604 páginas</div></div>
- <div class="qm-tools">
- <label>Página del Mushaf<input id="qmPage" type="number" min="1" max="604" value="1"></label>
- <label>Recitador<select id="qmReciter"><option value="ar.alafasy">Mishary Rashid Alafasy</option><option value="ar.abdurrahmaansudais">Abdul Rahman Al-Sudais</option><option value="ar.husary">Mahmoud Khalil Al-Husary</option><option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option></select></label>
- <label>Tafsir en árabe<select id="qmTafAr"><option value="">Cargando...</option></select></label>
- <label>Tafsir en español<select id="qmTafEs"><option value="">Cargando...</option></select></label></div>
- <div class="qm-nav"><button id="qmPrev">← Anterior</button><b id="qmLabel">Página 1 de 604</b><button id="qmNext">Siguiente →</button></div>
- <div class="qm-actions"><button id="qmSavePage">☆ Guardar página</button><button id="qmSaved">Marcadores</button></div>
- <audio id="qmAudio" controls preload="none"></audio><p id="qmStatus" class="qm-status" role="status">Cargando Corán...</p><div id="qmContent" class="qm-page"></div></div>`;
- $("qmReciter").value=state.reciter;
- $("qmPrev").onclick=()=>loadPage(Math.max(1,state.page-1));
- $("qmNext").onclick=()=>loadPage(Math.min(604,state.page+1));
- $("qmPage").onchange=()=>loadPage(Math.max(1,Math.min(604,Number($("qmPage").value)||1)));
- $("qmReciter").onchange=()=>state.reciter=$("qmReciter").value;
- $("qmTafAr").onchange=()=>{state.tafAr=$("qmTafAr").value;loadPage(state.page)};
- $("qmTafEs").onchange=()=>{state.tafEs=$("qmTafEs").value;loadPage(state.page)};
- $("qmSavePage").onclick=togglePage;
- $("qmSaved").onclick=showSaved;
-}
-async function tafsirOptions(lang,id){
- const sel=$(id);
- try{
-  const list=await get(API+"/edition?format=text&language="+lang+"&type=tafsir");
-  sel.replaceChildren();const blank=node("option","",list.length?"Selecciona un tafsir":"No disponible");blank.value="";sel.append(blank);
-  (list||[]).forEach(x=>{const o=node("option","",x.name);o.value=x.identifier;sel.append(o)});
-  if(lang==="ar"&&list.some(x=>x.identifier==="ar.muyassar")){sel.value="ar.muyassar";state.tafAr="ar.muyassar"}
- }catch{sel.replaceChildren(node("option","","Catálogo no disponible"))}
-}
-async function loadPage(p){
- if(state.loading)return;state.loading=true;state.page=p;
- $("qmPage").value=p;$("qmLabel").textContent="Página "+p+" de 604";
- $("qmPrev").disabled=p===1;$("qmNext").disabled=p===604;
- $("qmStatus").textContent="Cargando texto árabe y traducción...";$("qmContent").replaceChildren();
- try{
-  const pair=await Promise.all([get(API+"/page/"+p+"/quran-uthmani"),get(API+"/page/"+p+"/es.cortes").catch(()=>null)]);
-  const verses=pair[0].ayahs||[],esMap=new Map((pair[1]?.ayahs||[]).map(a=>[a.number,a.text]));
-  let arT=null,esT=null;
-  await Promise.all([
-   state.tafAr?get(API+"/page/"+p+"/"+encodeURIComponent(state.tafAr)).then(x=>arT=x).catch(()=>{}):Promise.resolve(),
-   state.tafEs?get(API+"/page/"+p+"/"+encodeURIComponent(state.tafEs)).then(x=>esT=x).catch(()=>{}):Promise.resolve()
-  ]);
-  const arMap=new Map((arT?.ayahs||[]).map(a=>[a.number,a.text])),esTMap=new Map((esT?.ayahs||[]).map(a=>[a.number,a.text]));
-  verses.forEach(a=>{
-   state.visited.set(a.number,{ayah:a.number,surah:a.surah.number,inSurah:a.numberInSurah});
-   const key=a.surah.number+":"+a.numberInSurah,card=node("article","qm-ayah");
-   card.append(node("div","qm-ar",a.text),node("small","qm-status",a.surah.number+". "+a.surah.name+" · Aleya "+a.numberInSurah));
-   card.append(node("p","qm-tr",esMap.get(a.number)||"Traducción española no disponible en este momento."));
-   const acts=node("div","qm-actions"),play=node("button","","▶ Escuchar aleya"),mark=node("button","",state.bookmarks.includes(key)?"★ Marcada":"☆ Marcar");
-   play.onclick=()=>playAyah(a.number);
-   if(state.bookmarks.includes(key))mark.classList.add("saved");
-   mark.onclick=()=>{state.bookmarks=state.bookmarks.includes(key)?state.bookmarks.filter(x=>x!==key):[...state.bookmarks,key];save("quran_bookmarks",state.bookmarks);mark.textContent=state.bookmarks.includes(key)?"★ Marcada":"☆ Marcar";mark.classList.toggle("saved",state.bookmarks.includes(key))};
-   acts.append(play,mark);card.append(acts);
-   const taf=node("div","qm-taf"),tb=node("button","","📚 Ver tafsir");
-   tb.onclick=()=>{const open=taf.classList.toggle("open");tb.textContent=open?"Ocultar tafsir":"📚 Ver tafsir";if(open&&!taf.dataset.loaded){const ar=arMap.get(a.number),es=esTMap.get(a.number);if(ar)taf.append(node("p","",ar));if(es)taf.append(node("p","",es));if(!ar&&!es)taf.textContent="No hay tafsir disponible para esta aleya en los catálogos consultados.";taf.dataset.loaded="1"}};
-   card.append(tb,taf);$("qmContent").append(card);
+  'use strict';
+
+  if (!window.ALS_QVP?.loadPage) {
+    console.error('Falta el motor vectorial QVP');
+    return;
+  }
+
+  window.__ALS_MUSHAF_STARTED__ = true;
+
+  document.getElementById('als-golden-reader')?.remove();
+  document.getElementById('als-golden-style')?.remove();
+
+  const TOTAL = 604;
+  const BASE = 'https://cdn.quran.ws/qvp/v0.8.0/';
+  const state = {
+    page: 1,
+    cache: new Map(),
+    busy: false,
+    timer: null
+  };
+
+  const style = document.createElement('style');
+  style.id = 'als-golden-style';
+  style.textContent = `
+#als-golden-reader {
+      position:fixed!important;
+      inset:0!important;
+      width:100vw!important;
+      height:100dvh!important;
+      z-index:2147483647!important;
+      overflow:hidden!important;
+      background:#171717!important;
+      margin:0!important;
+      padding:0!important;
+      touch-action:pan-x!important;
+    }
+
+    #als-golden-reader * {
+      box-sizing:border-box!important;
+    }
+
+    #als-golden-stage {
+      position:absolute!important;
+      inset:0!important;
+      width:100%!important;
+      height:100%!important;
+      overflow-x:hidden!important;
+      overflow-y:auto!important;
+      display:block!important;
+      -webkit-overflow-scrolling:touch!important;
+      overscroll-behavior:contain!important;
+      touch-action:pan-y!important;
+      background:#171717!important;
+    }
+
+    #als-golden-page {
+      position:relative!important;
+      width:100%!important;
+      min-height:100%!important;
+      height:auto!important;
+      display:block!important;
+      margin:0!important;
+      padding:0!important;
+      background:#171717!important;
+    }
+
+    #als-golden-page canvas {
+      display:block!important;
+      width:100vw!important;
+      max-width:100vw!important;
+      height:auto!important;
+      max-height:none!important;
+      margin:0!important;
+      padding:0!important;
+      object-fit:fill!important;
+      touch-action:pan-y!important;
+      user-select:none!important;
+      -webkit-user-select:none!important;
+    }
+
+    #als-golden-controls {
+      position:absolute!important;
+      inset:0!important;
+      pointer-events:none!important;
+      opacity:0!important;
+      visibility:hidden!important;
+      transition:opacity .2s ease;
+    }
+
+    #als-golden-controls.visible {
+      opacity:1!important;
+      visibility:visible!important;
+    }
+
+    .als-golden-button {
+      position:absolute!important;
+      top:50%!important;
+      transform:translateY(-50%)!important;
+      width:42px!important;
+      height:42px!important;
+      border:0!important;
+      border-radius:50%!important;
+      padding:0!important;
+      margin:0!important;
+      background:rgba(10,65,39,.88)!important;
+      color:#e5c46b!important;
+      font-size:30px!important;
+      line-height:1!important;
+      box-shadow:0 3px 14px #0006!important;
+      pointer-events:auto!important;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    #als-golden-prev {
+      right:12px!important;
+      left:auto!important;
+    }
+
+    #als-golden-next {
+      left:12px!important;
+      right:auto!important;
+    }
+
+    #als-golden-loading {
+      position:absolute!important;
+      inset:0!important;
+      z-index:5!important;
+      display:grid;
+      place-items:center;
+      color:#e5c46b;
+      background:#171717;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const root = document.createElement('div');
+  root.id = 'als-golden-reader';
+  root.innerHTML = `
+    <div id="als-golden-stage">
+      <div id="als-golden-page"></div>
+    </div>
+    <div id="als-golden-loading"></div>
+    <div id="als-golden-controls">
+      <button id="als-golden-prev" class="als-golden-button"
+        aria-label="Página anterior">›</button>
+      <button id="als-golden-next" class="als-golden-button"
+        aria-label="Página siguiente">‹</button>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  const stage = root.querySelector('#als-golden-stage');
+  const pageBox = root.querySelector('#als-golden-page');
+  const loading = root.querySelector('#als-golden-loading');
+  const controls = root.querySelector('#als-golden-controls');
+
+  function showButtons() {
+    controls.classList.add('visible');
+    clearTimeout(state.timer);
+  }
+
+  async function getPage(n) {
+    if (state.cache.has(n)) return state.cache.get(n);
+
+    const url = BASE + String(n).padStart(3, '0') + '.qvp';
+    const vector = await window.ALS_QVP.loadPage(url);
+
+    state.cache.set(n, vector);
+
+    while (state.cache.size > 5) {
+      state.cache.delete(state.cache.keys().next().value);
+    }
+    return vector;
+  }
+
+  async function drawPage(n, direction = 0) {
+    if (n < 1 || n > TOTAL || state.busy) return;
+
+    state.busy = true;
+    loading.style.display = 'grid';
+
+    try {
+      const vector = await getPage(n);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      // El Mushaf ocupa todo el ancho. Si queda más alto que la pantalla,
+      // el lector permite desplazamiento vertical.
+      const scale = vw / vector.width;
+      const pageWidth = vw;
+      const pageHeight = vector.height * scale;
+      pageBox.style.height = pageHeight + 'px';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(pageWidth * dpr);
+      canvas.height = Math.round(pageHeight * dpr);
+      canvas.style.width = pageWidth + 'px';
+      canvas.style.height = pageHeight + 'px';
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f7f0dc';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      vector.draw(ctx, {
+        scale: canvas.width / vector.width,
+        x: 0,
+        y: 0,
+        ink: '#17130f'
+      });
+
+
+      const oldCanvas = pageBox.querySelector('canvas');
+
+      if (direction === 0 || !oldCanvas) {
+        pageBox.replaceChildren(canvas);
+        canvas.style.transform = 'translateX(0)';
+      } else {
+        const incoming = canvas;
+        incoming.style.position = 'absolute';
+        incoming.style.left = '0';
+        incoming.style.top = '0';
+        incoming.style.transform =
+          direction < 0 ? 'translateX(100%)' : 'translateX(-100%)';
+
+        oldCanvas.style.position = 'absolute';
+        oldCanvas.style.left = '0';
+        oldCanvas.style.top = '0';
+        oldCanvas.style.transform = 'translateX(0)';
+
+        pageBox.appendChild(incoming);
+
+        await new Promise(resolve => requestAnimationFrame(() => {
+          incoming.style.transition = 'transform 260ms ease';
+          oldCanvas.style.transition = 'transform 260ms ease';
+
+          incoming.style.transform = 'translateX(0)';
+          oldCanvas.style.transform =
+            direction < 0 ? 'translateX(-100%)' : 'translateX(100%)';
+
+          setTimeout(resolve, 280);
+        }));
+
+        pageBox.replaceChildren(incoming);
+        incoming.style.position = '';
+        incoming.style.left = '';
+        incoming.style.top = '';
+        incoming.style.transition = '';
+        incoming.style.transform = '';
+      }
+
+      state.page = n;
+      root.dataset.page = String(n);
+      stage.scrollTop = 0;
+      window.dispatchEvent(new CustomEvent('als:mushaf-page-ready', {
+        detail: { page: n, vector, canvas: pageBox.querySelector('canvas') }
+      }));
+      showButtons();
+
+    } catch (error) {
+      console.error('Error del Mushaf:', error);
+      loading.textContent = 'No se pudo cargar la página';
+    } finally {
+      loading.style.display = 'none';
+      state.busy = false;
+    }
+  }
+
+  function next() {
+    if (state.page < TOTAL) drawPage(state.page + 1, -1);
+    else showButtons();
+  }
+
+  function previous() {
+    if (state.page > 1) drawPage(state.page - 1, 1);
+    else showButtons();
+  }
+
+
+  let startX = 0;
+  let startY = 0;
+
+  stage.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+  }, {passive:true});
+
+  stage.addEventListener('touchend', e => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+
+    if (
+      Math.abs(dx) > 55 &&
+      Math.abs(dx) > Math.abs(dy) * 1.2
+    ) {
+      if (dx > 0) next();
+      else previous();
+    } else if (Math.abs(dx) < 15 && Math.abs(dy) < 15) {
+      showButtons();
+    }
+  }, {passive:true});
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => drawPage(state.page), 200);
   });
-  $("qmStatus").textContent=verses.length+" aleyas · Página "+p+" de 604.";
-  $("qmSavePage").textContent=state.bookmarks.includes("page:"+p)?"★ Página guardada":"☆ Guardar página";
- }catch(e){$("qmStatus").textContent="No se pudo cargar la página. Comprueba Internet e inténtalo de nuevo.";console.error("Corán",e)}
- finally{state.loading=false}
-}
-async function playAyah(n){
- try{$("qmStatus").textContent="Cargando recitación...";const data=await get(API+"/ayah/"+n+"/"+encodeURIComponent(state.reciter));$("qmAudio").src=data.audio;await $("qmAudio").play();$("qmStatus").textContent="Reproduciendo recitación."}
- catch(e){$("qmStatus").textContent="No se pudo reproducir esta recitación.";console.error(e)}
-}
-function togglePage(){const k="page:"+state.page;state.bookmarks=state.bookmarks.includes(k)?state.bookmarks.filter(x=>x!==k):[...state.bookmarks,k];save("quran_bookmarks",state.bookmarks);$("qmSavePage").textContent=state.bookmarks.includes(k)?"★ Página guardada":"☆ Guardar página"}
-function showSaved(){const pages=state.bookmarks.filter(x=>x.startsWith("page:")).map(x=>Number(x.slice(5)));const ayahs=state.bookmarks.filter(x=>!x.startsWith("page:"));if(!pages.length&&!ayahs.length){alert("Todavía no tienes marcadores.");return}alert("Páginas: "+(pages.join(", ")||"ninguna")+"\nAleyas: "+(ayahs.join(", ")||"ninguna"));if(pages.length)loadPage(pages[0])}
-async function saveReading(){
- const items=[...state.visited.values()];if(!items.length)return;
- if(!confirm("¿Quieres contar las aleyas que has leído?"))return;
- const client=window.mezquitaSupabase;if(!client){$("qmStatus").textContent="Inicia sesión para guardar tu lectura.";return}
- const {data}=await client.auth.getSession();if(!data?.session){$("qmStatus").textContent="Inicia sesión para guardar tu lectura.";return}
- let ok=0,bad=0;
- for(const x of items){const {error}=await client.rpc("record_quran_ayah",{p_ayah_number:x.ayah,p_surah_number:x.surah,p_ayah_in_surah:x.inSurah});if(error)bad++;else ok++}
- state.visited.clear();$("qmStatus").textContent=bad?ok+" aleyas registradas; "+bad+" pendientes de sincronizar.":ok+" aleyas registradas en tu cuenta.";
-}
-function openQuran(){if(!$("qmContent"))shell();if(!$("qmContent").dataset.ready){$("qmContent").dataset.ready="1";Promise.all([tafsirOptions("ar","qmTafAr"),tafsirOptions("es","qmTafEs")]).finally(()=>loadPage(state.page))}}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-go]");if(!t)return;if(t.dataset.go==="quran")setTimeout(openQuran,180);if(t.dataset.go==="home"&&state.visited.size)setTimeout(saveReading,220)});
-document.addEventListener("DOMContentLoaded",()=>{if($("quran")?.classList.contains("show")){openQuran()}});
+
+  window.ALS_MUSHAF = {
+    open: n => {
+      root.style.setProperty('display', 'flex', 'important');
+      drawPage(n || state.page);
+    },
+    next,
+    previous,
+    close() {
+      clearTimeout(state.timer);
+      root.style.setProperty('display', 'none', 'important');
+    }
+  };
+
+  root.style.setProperty('display', 'none', 'important');
+
+  document.addEventListener('click', e => {
+    const trigger = e.target.closest('[data-go]');
+    if (!trigger) return;
+
+    if (trigger.dataset.go === 'quran') {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.ALS_MUSHAF.open();
+    } else {
+      window.ALS_MUSHAF.close();
+    }
+  }, true);
 })();

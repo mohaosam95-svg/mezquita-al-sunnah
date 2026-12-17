@@ -305,7 +305,9 @@
     });
   }
 
-  async function refreshPodiums() {
+  const refreshPodiums = async () => {};
+
+async function refreshPodiumsLegacy() {
     if (!document.getElementById("podiums")) return;
 
     createPeriodSelector();

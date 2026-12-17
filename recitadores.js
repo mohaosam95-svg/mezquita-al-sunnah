@@ -14,7 +14,21 @@ const css=document.createElement("style");css.textContent=`
 document.head.append(css);
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const name=p=>[p.first_name,p.last_name].filter(Boolean).join(" ")||p.display_name||"Miembro";
-async function context(){const c=db();if(!c)return null;const {data}=await c.auth.getUser();const u=data?.user;if(!u)return null;const role=u.app_metadata?.role||"member";return {c,u,role,admin:["admin","superadmin"].includes(role),root:role==="superadmin"}}
+async function context(){
+ const c=db();
+ if(!c)return null;
+ const {data,error}=await c.auth.getUser();
+ const u=data?.user;
+ if(error||!u)return null;
+ const {data:profile}=await c.from("profiles").select("role").eq("id",u.id).maybeSingle();
+ const role=profile?.role||u.app_metadata?.role||"member";
+ const appRole=u.app_metadata?.role||"";
+ return {
+  c,u,role,
+  admin:["admin","superadmin"].includes(role)||["admin","superadmin"].includes(appRole),
+  root:role==="superadmin"||appRole==="superadmin"
+ };
+}
 function build(section){
  if($("alsReciterArea"))return;
  const root=el("div");root.id="alsReciterArea";
@@ -97,6 +111,8 @@ async function removeMedia(ctx,m){
 }
 const observer=new MutationObserver(()=>{if($("community")?.querySelector(".member-directory")&&!$("alsReciterArea"))refresh()});
 observer.observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener("click",e=>{if(e.target.closest('[data-go="community"]'))setTimeout(refresh,250)});
+document.addEventListener("click",e=>{
+ if(e.target.closest('[data-go="community"],[data-go="reciters"]'))setTimeout(refresh,350);
+});
 document.addEventListener("DOMContentLoaded",refresh);
 })();
