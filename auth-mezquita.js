@@ -296,6 +296,7 @@
 
     const card = document.createElement("div");
     card.className = own ? "member-profile" : "member-list-card";
+    card.dataset.memberId = profile.id;
 
     card.appendChild(avatar(profile.avatar_url, name));
 
@@ -340,7 +341,7 @@
           return;
         }
 
-        if (file.size > 3 * 1024 * 1024) {
+        if (file.size > 10 * 1024 * 1024) {
           alert("La fotografía no puede superar los 3 MB.");
           return;
         }
@@ -461,6 +462,7 @@
       );
       list.appendChild(row);
     });
+    if (window.showCommunityBadges) await window.showCommunityBadges();
   }
 
   // Evita que varias actualizaciones de sesión dibujen la comunidad a la vez.
