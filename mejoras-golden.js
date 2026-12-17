@@ -873,36 +873,155 @@
     render();
   }
 
+
   function qiblaScreen() {
-    const section=$("qibla");
-    if(!section)return;
-    section.innerHTML=`
+    const section = $("qibla");
+    if (!section) return;
+    if (window.__alsQiblaCleanup) window.__alsQiblaCleanup();
+
+    section.innerHTML = `
       <button class="back" data-go="home">← Inicio</button>
-      <div class="g-panel"><div class="g-title">🧭 Dirección de la Qibla</div>
-      <p class="g-muted">La dirección se calcula desde la ubicación que autorices.</p>
-      <div class="g-compass"><div id="gQiblaNeedle" class="g-needle">↑</div></div>
-      <h2 id="gQiblaBearing" class="g-title">—</h2>
-      <p id="gQiblaStatus" class="g-status">Pulsa para calcular la dirección.</p>
-      <button id="gQiblaLocate" class="g-main-btn">Usar mi ubicación</button>
-      <p class="g-muted">La ubicación solo se solicita al pulsar el botón.</p></div>`;
-    $("gQiblaLocate").onclick=()=>{
-      if(!navigator.geolocation){$("gQiblaStatus").textContent="GPS no disponible.";return;}
-      $("gQiblaStatus").textContent="Obteniendo ubicación...";
-      navigator.geolocation.getCurrentPosition(pos=>{
-        const lat=pos.coords.latitude*Math.PI/180;
-        const lon=pos.coords.longitude*Math.PI/180;
-        const kaabaLat=21.422487*Math.PI/180;
-        const kaabaLon=39.826206*Math.PI/180;
-        const dLon=kaabaLon-lon;
-        const y=Math.sin(dLon);
-        const x=Math.cos(lat)*Math.tan(kaabaLat)-Math.sin(lat)*Math.cos(dLon);
-        const bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
-        $("gQiblaBearing").textContent=`${bearing.toFixed(1)}° desde el norte`;
-        $("gQiblaNeedle").style.transform=`rotate(${bearing}deg)`;
-        $("gQiblaStatus").textContent="Dirección calculada. Orienta el dispositivo hacia el indicador.";
-      },err=>{
-        $("gQiblaStatus").textContent=err.code===1?"Permiso de ubicación denegado.":"No se pudo obtener la ubicación.";
-      },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+      <div class="g-panel" style="max-width:560px;margin:12px auto;padding:20px">
+        <div class="g-title">🧭 Encuentra la Qibla</div>
+        <p class="g-muted" style="font-size:15px;line-height:1.6">La flecha te señala la dirección de la Kaaba, en La Meca.</p>
+        <div id="gQiblaCompass" style="width:min(78vw,300px);aspect-ratio:1;border:10px solid #e6eadf;border-radius:50%;margin:22px auto;position:relative;background:radial-gradient(circle,#fff 56%,#f0f5ef);box-shadow:0 8px 25px #163c2420;overflow:hidden">
+          <div id="gQiblaDial" style="position:absolute;inset:0;transition:transform .18s linear">
+            <span style="position:absolute;top:10px;left:50%;transform:translateX(-50%);font-weight:900;color:#b3261e;font-size:20px">N</span>
+            <span style="position:absolute;right:13px;top:50%;transform:translateY(-50%);font-weight:800;color:#526257">E</span>
+            <span style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-weight:800;color:#526257">S</span>
+            <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);font-weight:800;color:#526257">O</span>
+            <div style="position:absolute;left:50%;top:50%;width:2px;height:42%;background:#dce4dc;transform:translate(-50%,-50%)"></div>
+            <div id="gQiblaNeedle" style="position:absolute;left:50%;top:50%;height:43%;width:42px;transform:translate(-50%,-100%);transform-origin:50% 100%;display:flex;align-items:flex-start;justify-content:center">
+              <span style="font-size:46px;line-height:1;color:#0a4d2c;text-shadow:0 2px 3px #0002">▲</span>
+            </div>
+            <div style="position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:50%;background:#d5b65c;border:3px solid #fff;transform:translate(-50%,-50%);box-shadow:0 1px 5px #0004"></div>
+          </div>
+        </div>
+        <div style="text-align:center;margin:8px 0">
+          <div style="font-size:34px;font-weight:900;color:#174c32" id="gQiblaBearing">—</div>
+          <div style="font-size:14px;color:#66736a">rumbo desde el norte</div>
+        </div>
+        <div id="gQiblaStatus" role="status" aria-live="polite" style="background:#f3f7f1;border-radius:14px;padding:13px;text-align:center;color:#294b35;line-height:1.5;margin:14px 0">Pulsa el botón para obtener tu ubicación y orientar la brújula.</div>
+        <button id="gQiblaLocate" class="g-main-btn">📍 Activar brújula y localizarme</button>
+        <p class="g-muted" style="line-height:1.5">Coloca la tablet o el móvil horizontalmente. Si la brújula no se mueve, el dispositivo o el navegador puede no ofrecer el sensor.</p>
+        <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12px;color:#66736a;margin-top:8px"><span>▲ Norte</span><span style="color:#0a4d2c;font-weight:800">▲ Dirección de la Qibla</span></div>
+      </div>`;
+
+    const status = $("gQiblaStatus");
+    const button = $("gQiblaLocate");
+    const dial = $("gQiblaDial");
+    const needle = $("gQiblaNeedle");
+    let bearing = null;
+    let headingAvailable = false;
+    let sensorStarted = false;
+
+    const directionName = degrees => {
+      const names = ["Norte","Noreste","Este","Sureste","Sur","Suroeste","Oeste","Noroeste"];
+      return names[Math.round(degrees / 45) % 8];
+    };
+
+    const updateBearing = () => {
+      if (bearing === null) return;
+      $("gQiblaBearing").textContent = bearing.toFixed(1) + "°";
+      $("gQiblaBearing").setAttribute("aria-label", bearing.toFixed(1) + " grados, " + directionName(bearing));
+      $("gQiblaBearing").title = directionName(bearing);
+      needle.style.transform = "translate(-50%,-100%) rotate(" + bearing + "deg)";
+    };
+
+    const onOrientation = event => {
+      let heading = null;
+      if (Number.isFinite(event.webkitCompassHeading)) {
+        heading = event.webkitCompassHeading;
+      } else if (event.absolute === true && Number.isFinite(event.alpha)) {
+        heading = (360 - event.alpha) % 360;
+      }
+      if (heading === null) return;
+      headingAvailable = true;
+      dial.style.transform = "rotate(" + (-heading) + "deg)";
+      if (bearing !== null) {
+        status.textContent = "Brújula activa. Gira el dispositivo hasta que la flecha verde apunte hacia arriba.";
+        status.style.background = "#eaf5e9";
+      }
+    };
+
+    const onAbsoluteOrientation = event => onOrientation(event);
+
+    const cleanup = () => {
+      window.removeEventListener("deviceorientation", onOrientation, true);
+      window.removeEventListener("deviceorientationabsolute", onAbsoluteOrientation, true);
+      document.removeEventListener("click", onNavigation);
+      if (window.__alsQiblaCleanup === cleanup) window.__alsQiblaCleanup = null;
+    };
+
+    const onNavigation = event => {
+      const nav = event.target.closest?.("[data-go]");
+      if (nav && nav.dataset.go !== "qibla") cleanup();
+    };
+
+    window.__alsQiblaCleanup = cleanup;
+    document.addEventListener("click", onNavigation);
+
+    button.onclick = async () => {
+      button.disabled = true;
+      button.textContent = "Activando…";
+      status.textContent = "Solicitando permisos de brújula y ubicación…";
+
+      try {
+        if (typeof DeviceOrientationEvent !== "undefined" &&
+            typeof DeviceOrientationEvent.requestPermission === "function") {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission !== "granted") throw new Error("No se concedió permiso para usar la brújula.");
+        }
+
+        if (typeof DeviceOrientationEvent !== "undefined" && !sensorStarted) {
+          window.addEventListener("deviceorientation", onOrientation, true);
+          window.addEventListener("deviceorientationabsolute", onAbsoluteOrientation, true);
+          sensorStarted = true;
+        }
+
+        if (!navigator.geolocation) throw new Error("Este navegador no permite obtener la ubicación.");
+
+        const position = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true, timeout: 20000, maximumAge: 0
+          });
+        });
+
+        const lat = position.coords.latitude * Math.PI / 180;
+        const lon = position.coords.longitude * Math.PI / 180;
+        const kaabaLat = 21.422487 * Math.PI / 180;
+        const kaabaLon = 39.826206 * Math.PI / 180;
+        const dLon = kaabaLon - lon;
+        const y = Math.sin(dLon);
+        const x = Math.cos(lat) * Math.tan(kaabaLat) - Math.sin(lat) * Math.cos(dLon);
+        bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+
+        updateBearing();
+
+        if (headingAvailable) {
+          status.textContent = "Ubicación encontrada. Brújula activa: gira el dispositivo hasta que la flecha verde apunte hacia arriba.";
+          status.style.background = "#eaf5e9";
+        } else {
+          status.textContent = "Dirección calculada: " + directionName(bearing) + ". Tu dispositivo no está enviando datos de brújula; la flecha indica el rumbo desde el norte, pero no gira en tiempo real.";
+          status.style.background = "#fff6df";
+        }
+
+        button.textContent = "↻ Actualizar ubicación";
+      } catch (error) {
+        const message = error?.code === 1
+          ? "Permiso de ubicación denegado. Autoriza la ubicación en los ajustes del navegador."
+          : error?.code === 2
+            ? "No se pudo determinar tu ubicación. Comprueba el GPS y vuelve a intentarlo."
+            : error?.code === 3
+              ? "La ubicación tardó demasiado. Inténtalo de nuevo en un lugar con mejor señal."
+              : (error?.message || "No se pudo activar la brújula.");
+
+        status.textContent = message;
+        status.style.background = "#fff0ed";
+        button.textContent = "Intentar de nuevo";
+      } finally {
+        button.disabled = false;
+      }
     };
   }
 
