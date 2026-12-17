@@ -17,7 +17,8 @@
     page: 1,
     cache: new Map(),
     busy: false,
-    timer: null
+    timer: null,
+    theme: localStorage.getItem('als_mushaf_theme') === 'dark' ? 'dark' : 'light'
   };
 
   const style = document.createElement('style');
@@ -30,10 +31,10 @@
       height:100dvh!important;
       z-index:2147483647!important;
       overflow:hidden!important;
-      background:#171717!important;
+      background:var(--als-mushaf-bg,#fffdf5)!important;
       margin:0!important;
       padding:0!important;
-      touch-action:pan-x!important;
+      touch-action:pan-y!important;
     }
 
     #als-golden-reader * {
@@ -51,7 +52,7 @@
       -webkit-overflow-scrolling:touch!important;
       overscroll-behavior:contain!important;
       touch-action:pan-y!important;
-      background:#171717!important;
+      background:var(--als-mushaf-bg,#fffdf5)!important;
     }
 
     #als-golden-page {
@@ -62,13 +63,13 @@
       display:block!important;
       margin:0!important;
       padding:0!important;
-      background:#171717!important;
+      background:var(--als-mushaf-bg,#fffdf5)!important;
     }
 
     #als-golden-page canvas {
       display:block!important;
-      width:100vw!important;
-      max-width:100vw!important;
+      width:auto!important;
+      max-width:100%!important;
       height:auto!important;
       max-height:none!important;
       margin:0!important;
@@ -149,6 +150,8 @@
     </div>
   `;
   document.body.appendChild(root);
+  root.style.setProperty('--als-mushaf-bg',
+    state.theme === 'dark' ? '#171717' : '#fffdf5');
 
   const stage = root.querySelector('#als-golden-stage');
   const pageBox = root.querySelector('#als-golden-page');
@@ -158,6 +161,9 @@
   function showButtons() {
     controls.classList.add('visible');
     clearTimeout(state.timer);
+    state.timer = setTimeout(() => {
+      controls.classList.remove('visible');
+    }, 5000);
   }
 
   async function getPage(n) {
@@ -186,12 +192,18 @@
       const vh = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
-      // El Mushaf ocupa todo el ancho. Si queda más alto que la pantalla,
-      // el lector permite desplazamiento vertical.
-      const scale = vw / vector.width;
-      const pageWidth = vw;
+      // Vertical: página completa. Horizontal: ancho completo y scroll vertical.
+      const portrait = vh >= vw;
+      const scale = portrait
+        ? Math.min(vw / vector.width, vh / vector.height)
+        : vw / vector.width;
+      const pageWidth = vector.width * scale;
       const pageHeight = vector.height * scale;
-      pageBox.style.height = pageHeight + 'px';
+      pageBox.style.height = (portrait ? vh : pageHeight) + 'px';
+      pageBox.style.display = portrait ? 'flex' : 'block';
+      pageBox.style.alignItems = portrait ? 'center' : '';
+      pageBox.style.justifyContent = portrait ? 'center' : '';
+      pageBox.style.overflow = 'hidden';
 
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(pageWidth * dpr);
@@ -200,14 +212,14 @@
       canvas.style.height = pageHeight + 'px';
 
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#f7f0dc';
+      ctx.fillStyle = state.theme === 'dark' ? '#171717' : '#fffdf5';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       vector.draw(ctx, {
         scale: canvas.width / vector.width,
         x: 0,
         y: 0,
-        ink: '#17130f'
+        ink: state.theme === 'dark' ? '#f5f0df' : '#17130f'
       });
 
 
@@ -313,6 +325,13 @@
     open: n => {
       root.style.setProperty('display', 'flex', 'important');
       drawPage(n || state.page);
+    },
+    setTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      localStorage.setItem('als_mushaf_theme', state.theme);
+      root.style.setProperty('--als-mushaf-bg',
+        state.theme === 'dark' ? '#171717' : '#fffdf5');
+      drawPage(state.page);
     },
     next,
     previous,

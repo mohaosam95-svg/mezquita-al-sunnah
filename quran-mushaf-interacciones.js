@@ -11,6 +11,7 @@
   let vectorActual = null;
   let paginaActual = 1;
   let audioActual = null;
+  let recitadorActual = localStorage.getItem('als_mushaf_reciter') || 'ar.alafasy';
   let pulsacion = null;
   let temporizador = null;
 
@@ -33,8 +34,9 @@
   }
 
   function idiomaActual() {
-    const selector = $('selector-idioma');
-    const valor = selector?.value ||
+    const selector = $('language');
+    const valor = localStorage.getItem('als_mushaf_language') ||
+      selector?.value ||
       localStorage.getItem('als_idioma') ||
       localStorage.getItem('idioma') ||
       'es';
@@ -198,7 +200,7 @@
         try {
           detenerAudio();
           const dato = await consultar(
-            `${API}/ayah/${surah}:${ayah}/ar.alafasy`
+            `${API}/ayah/${surah}:${ayah}/${encodeURIComponent(recitadorActual)}`
           );
           if (!dato?.audio) throw new Error('Audio no disponible');
 
@@ -337,7 +339,7 @@
         } else {
           console.warn('No se encontró una aleya en esa posición.');
         }
-      }, 3000);
+      }, 2000);
     });
 
     canvas.addEventListener('pointermove', evento => {
@@ -406,6 +408,84 @@
     });
   }
 
+  function mostrarAjustes() {
+    $('als-mushaf-ajustes')?.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'als-mushaf-ajustes';
+    Object.assign(modal.style, {
+      position:'fixed', inset:'0', zIndex:'2147483646',
+      display:'flex', alignItems:'center', justifyContent:'center',
+      padding:'18px', background:'#000b'
+    });
+
+    const panel = document.createElement('section');
+    Object.assign(panel.style, {
+      width:'min(440px,100%)', maxHeight:'85dvh', overflowY:'auto',
+      display:'grid', gap:'10px', padding:'22px',
+      borderRadius:'18px', background:'#faf7ed', color:'#183c28'
+    });
+
+    const titulo = crearElemento('h2','Ajustes del Mushaf');
+    const cerrar = crearElemento('button','Cerrar');
+    cerrar.type = 'button';
+    cerrar.onclick = () => modal.remove();
+
+    const agregarSelect = (nombre, opciones, valor, cambio) => {
+      const label = crearElemento('label', nombre);
+      const select = document.createElement('select');
+      Object.assign(select.style, {
+        width:'100%', padding:'12px', borderRadius:'9px'
+      });
+      opciones.forEach(([v,t]) => {
+        const opcion = crearElemento('option', t);
+        opcion.value = v;
+        select.append(opcion);
+      });
+      select.value = valor;
+      select.onchange = () => cambio(select.value);
+      panel.append(label, select);
+    };
+
+    agregarSelect('Apariencia',
+      [['light','Claro'],['dark','Oscuro']],
+      localStorage.getItem('als_mushaf_theme') || 'light',
+      v => window.ALS_MUSHAF?.setTheme(v)
+    );
+
+    agregarSelect('Idioma de traducción',
+      [['es','Español'],['en','English'],['ar','العربية']],
+      idiomaActual(),
+      v => {
+        localStorage.setItem('als_mushaf_language', v);
+        const selector = document.getElementById('language');
+        if (selector) selector.value = v;
+      }
+    );
+
+    agregarSelect('Recitador',
+      [
+        ['ar.alafasy','Mishary Alafasy'],
+        ['ar.abdurrahmaansudais','Abdul Rahman Al-Sudais'],
+        ['ar.husary','Mahmoud Al-Husary'],
+        ['ar.minshawi','Mohamed Al-Minshawi']
+      ],
+      recitadorActual,
+      v => {
+        recitadorActual = v;
+        localStorage.setItem('als_mushaf_reciter', v);
+      }
+    );
+
+    panel.prepend(titulo);
+    panel.append(cerrar);
+    modal.append(panel);
+    document.body.append(modal);
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.remove();
+    });
+  }
+
   function crearControles() {
     const barra = $('als-golden-controls');
     if (!barra) return;
@@ -436,23 +516,8 @@
       if (inicio) inicio.click();
     });
 
-    crearBoton('als-mushaf-settings', '⚙', 'Ajustes', () => {
-      const botones = [...document.querySelectorAll('[data-go]')];
-      const destino = botones.find(b =>
-        /^(settings|ajustes|configuracion|configuración|preferences)$/i
-          .test(b.dataset.go || '')
-      ) || botones.find(b =>
-        /ajustes|settings|configuración/i.test(b.textContent || '')
-      );
-
-      window.ALS_MUSHAF?.close();
-
-      if (destino) {
-        destino.click();
-      } else {
-        alert('No he encontrado el acceso a Ajustes en la navegación de la aplicación.');
-      }
-    });
+    crearBoton('als-mushaf-settings', '⚙',
+      'Ajustes del Mushaf', mostrarAjustes);
 
     crearBoton('als-mushaf-marcador-pagina', '☆', 'Guardar página', () => {
       const datos = leerMarcadores();
