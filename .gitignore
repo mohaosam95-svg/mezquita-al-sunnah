@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.sesion/
+sesion_app/
+*.pem
+*.key
+service_role*

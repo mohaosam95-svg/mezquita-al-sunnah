@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a4d2c">
+  <meta name="description" content="Mezquita Al-Sunnah: oración, Corán, adhkar, tasbih y comunidad.">
+  <title>Mezquita Al-Sunnah مسجد السنة</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root{--green:#0a4d2c;--green2:#176b43;--gold:#e6c875;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#66736a;--line:#e1e8e2;--red:#a43b35}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px 14px}.brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:14px;background:var(--green);display:grid;place-items:center;color:var(--gold);font-size:25px}.brand h1{font-size:16px;margin:0}.brand small{color:var(--muted)}
+    .hero{background:linear-gradient(135deg,#073b22,#167447);color:white;padding:18px;border-radius:20px;margin-bottom:13px}.hero h2{margin:0 0 5px;font-size:23px}.hero p{margin:0;color:#e0eee4}.next{background:#ffffff18;border:1px solid #ffffff20;border-radius:14px;padding:12px;margin:14px 0}.next small{color:#e0eee4}.countdown{font-size:28px;font-weight:800;letter-spacing:1px}.prayers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prayer{padding:10px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff20}.prayer b{display:block;font-size:13px}.prayer span{font-size:18px;font-weight:750}.prayer.active{outline:2px solid var(--gold)}.hint{font-size:12px;color:#dfede3;margin-top:10px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #123b1e0a}.card h3{margin:0 0 12px;font-size:18px}.menu{display:grid;gap:9px}.menu button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:white;border:1px solid var(--line);border-radius:13px;padding:13px;color:var(--ink)}.menu .ico{width:30px;font-size:22px;text-align:center}.menu small{display:block;color:var(--muted);margin-top:2px}
+    .view{display:none}.view.show{display:block}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:13px}.btn{border:0;border-radius:11px;background:var(--green);color:white;padding:11px 14px;font-weight:650}.btn.secondary{background:#e8efe9;color:var(--green)}.btn.danger{background:#f8e9e7;color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px}.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;margin:5px 0 10px;color:var(--ink)}label{font-weight:650;font-size:14px}.bigcount{text-align:center;font-size:48px;font-weight:850;margin:10px}.progress{height:9px;border-radius:99px;background:#e8eee9;overflow:hidden}.progress i{display:block;height:100%;background:#16834d;width:0}.rank{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.rank:last-child{border:0}.badge{font-size:12px;background:#e9f2eb;color:#176b43;border-radius:99px;padding:4px 8px}.member{display:flex;align-items:center;gap:11px}.avatar{width:45px;height:45px;border-radius:50%;background:#e5eee7;display:grid;place-items:center;font-size:21px}.notice{background:#fff7df;border:1px solid #f1dfaa;border-radius:12px;padding:11px;color:#614b16;font-size:13px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}.bottom-inner{width:min(760px,100%);display:flex;justify-content:space-around}.bottom button{border:0;background:none;color:var(--muted);font-size:12px;display:grid;gap:2px;justify-items:center}.bottom button span{font-size:20px}.bottom button.selected{color:var(--green);font-weight:750}.back{border:0;background:none;color:var(--green);padding:5px 0 12px;font-weight:700}.small{font-size:12px}.hidden{display:none!important}
+    @media(min-width:600px){.prayers{grid-template-columns:repeat(6,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">☪</div><div><h1>Mezquita Al-Sunnah</h1><small>مسجد السنة · Valdepeñas</small></div></div>
+    <select id="language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="ar">العربية</option></select>
+  </header>
+
+  <main>
+    <section id="home" class="view show">
+      <div class="hero">
+        <h2 id="welcome">Una comunidad unida por la fe</h2><p id="todayText">Bienvenido a nuestra mezquita digital.</p>
+        <div class="next"><small id="nextLabel">Próxima oración</small><div class="row"><strong id="nextPrayer">Cargando...</strong><span class="countdown" id="countdown">--:--:--</span></div></div>
+        <div class="prayers" id="prayerGrid">
+          <div class="prayer"><b>Fajr</b><span>--:--</span></div><div class="prayer"><b>Shuruq</b><span>--:--</span></div><div class="prayer"><b>Dhuhr</b><span>--:--</span></div><div class="prayer"><b>Asr</b><span>--:--</span></div><div class="prayer"><b>Maghrib</b><span>--:--</span></div><div class="prayer"><b>Isha</b><span>--:--</span></div>
+        </div>
+        <div class="hint" id="prayerHint">Valdepeñas · Liga Mundial Islámica · Zona horaria local</div>
+      </div>
+      <div class="card"><h3>Servicios de la mezquita</h3><div class="menu">
+        <button data-go="tasbih"><span class="ico">📿</span><span><b>Tasbih</b><small>Elige tu dhikr y tu objetivo</small></span></button>
+        <button data-go="prayers"><span class="ico">🕌</span><span><b>Mis rezos</b><small>Registro personal diario</small></span></button>
+        <button data-go="podiums"><span class="ico">🏆</span><span><b>Podios</b><small>Asistencia, rezos y Tasbih</small></span></button>
+        <button data-go="qibla"><span class="ico">🧭</span><span><b>Qibla</b><small>Dirección hacia La Meca</small></span></button>
+        <button data-go="quran"><span class="ico">📖</span><span><b>Corán</b><small>Lectura y recursos</small></span></button>
+        <button data-go="adhkar"><span class="ico">🤲</span><span><b>Adhkar</b><small>Recuerdos y súplicas</small></span></button>
+        <button data-go="community"><span class="ico">👥</span><span><b>Comunidad y miembros</b><small>Foro, perfiles y anuncios</small></span></button>
+        <button data-go="settings"><span class="ico">⚙️</span><span><b>Ajustes</b><small>Ubicación y notificaciones</small></span></button>
+      </div></div>
+      <div class="notice">Primera versión de demostración. Los horarios se consultan en línea. Los perfiles, podios y registros todavía se guardan solo en este dispositivo.</div>
+    </section>
+
+    <section id="tasbih" class="view">
+      <button class="back" data-go="home">← Inicio</button><div class="card">
+        <h3>📿 Mi Tasbih</h3><label for="dhikr">Elige el dhikr</label>
+        <select class="field" id="dhikr"><option>Subhan Allah</option><option>Alhamdulillah</option><option>Allahu Akbar</option><option>Astaghfirullah</option><option>La ilaha illa Allah</option></select>
+        <label for="goal">Objetivo de repeticiones</label><select class="field" id="goal"><option value="33">33</option><option value="34">34</option><option value="100">100</option><option value="custom">Personalizado</option></select>
+        <input class="field hidden" id="customGoal" type="number" min="1" max="100000" placeholder="Escribe tu objetivo">
+        <div class="bigcount" id="tasbihCount">0</div><div class="progress"><i id="tasbihProgress"></i></div><p class="muted" id="tasbihStatus">0 de 33 repeticiones</p>
+        <button class="btn" id="countBtn" style="width:100%;font-size:18px;padding:17px">＋ Contar</button>
+        <div class="actions" style="margin-top:10px"><button class="btn secondary" id="undoBtn">Deshacer</button><button class="btn danger" id="resetTasbih">Reiniciar</button></div>
+      </div>
+    </section>
+
+    <section id="prayers" class="view">
+      <button class="back" data-go="home">← Inicio</button><div class="card"><h3>🕌 Mis rezos de hoy</h3><p class="muted">Marca los rezos que hayas realizado. Este registro es privado en esta demo.</p><div id="prayerChecklist"></div><div class="progress"><i id="dailyProgress"></i></div><p id="dailySummary" class="muted"></p></div>
+    </section>
+
+    <section id="podiums" class="view">
+      <button class="back" data-go="home">← Inicio</button><div class="card"><h3>🏆 Podio principal · Asistencia</h3><p class="muted">Se ordena por visitas registradas. Datos de demostración.</p><div id="attendancePodium"></div></div>
+      <div class="card"><h3>🕌 Podio de rezos completados</h3><p class="muted">Total de rezos marcados por cada miembro. Datos de ejemplo.</p><div id="prayerPodium"></div></div>
+      <div class="card"><h3>📿 Podio de Tasbih</h3><p class="muted">Repeticiones registradas. No representa una clasificación religiosa.</p><div id="tasbihPodium"></div></div>
+      <div class="notice">Los podios reales necesitarán cuentas verificadas y una base de datos central. No uses estos datos de ejemplo para clasificar a la comunidad.</div>
+    </section>
+
+    <section id="settings" class="view">
+      <button class="back" data-go="home">← Inicio</button>
+      <div class="card"><h3>⚙️ Horarios y ubicación</h3><label for="city">Ciudad</label><input id="city" class="field" value="Valdepeñas"><label for="lat">Latitud</label><input id="lat" class="field" type="number" step="any" value="38.7621"><label for="lon">Longitud</label><input id="lon" class="field" type="number" step="any" value="-3.3848"><label for="method">Método de cálculo</label><select id="method" class="field"><option value="3">Liga Mundial Islámica</option><option value="2">ISNA</option><option value="4">Umm al-Qura</option><option value="5">Autoridad Egipcia</option></select><label for="asr">Cálculo de Asr</label><select id="asr" class="field"><option value="0">Estándar (Shafi'i, Maliki, Hanbali)</option><option value="1">Hanafi</option></select><div class="actions"><button class="btn" id="saveLocation">Guardar y calcular</button><button class="btn secondary" id="gpsBtn">Usar GPS</button></div><p class="muted" id="locationStatus"></p></div>
+      <div class="card"><h3>🔔 Avisos de oración</h3><p class="muted">La web puede pedir permiso para notificaciones mientras está abierta. Para avisos fiables con la app cerrada se necesita configurar notificaciones push y un servidor.</p><label><input type="checkbox" id="preAlert" checked> Aviso 10 minutos antes</label><br><br><label><input type="checkbox" id="onTimeAlert" checked> Aviso al entrar el horario</label><br><br><label for="voice">Voz preferida para el Adhan</label><select class="field" id="voice"><option value="official">Voz oficial de la mezquita</option><option value="voice1">Grabación autorizada 1</option><option value="voice2">Grabación autorizada 2</option><option value="silent">Sin audio</option></select><p class="muted">Las opciones de voz son preferencias de interfaz; faltan las grabaciones reales con autorización.</p><button class="btn" id="enableNotifications">Permitir notificaciones</button><p class="muted" id="notificationStatus"></p></div>
+    </section>
+
+    <section id="community" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>👥 Comunidad</h3><p>En la versión conectada habrá foro, anuncios, eventos, perfiles de miembros, recitadores, roles e insignias.</p><div class="notice">Esta sección es una maqueta. No publica mensajes ni crea cuentas todavía.</div></div></section>
+    <section id="qibla" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>🧭 Qibla</h3><p>La dirección exacta requiere obtener la ubicación del dispositivo y, para brújula en directo, acceso a sus sensores.</p><button class="btn" id="qiblaGps">Calcular desde mi ubicación</button><p id="qiblaResult" class="muted"></p></div></section>
+    <section id="quran" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>📖 Corán</h3><p>Sección preparada para lectura árabe, traducciones, audio, favoritos, marcadores y tafsir con fuentes y licencias verificadas.</p></div></section>
+    <section id="adhkar" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>🤲 Adhkar</h3><p>Sección preparada para adhkar de mañana y tarde, súplicas, contador y audio autorizado.</p></div></section>
+  </main>
+</div>
+<nav class="bottom"><div class="bottom-inner"><button data-go="home" class="selected"><span>⌂</span>Inicio</button><button data-go="prayers"><span>🕌</span>Rezos</button><button data-go="tasbih"><span>📿</span>Tasbih</button><button data-go="podiums"><span>🏆</span>Podios</button><button data-go="settings"><span>⚙️</span>Ajustes</button></div></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const prayerNames=["Fajr","Shuruq","Dhuhr","Asr","Maghrib","Isha"];
+const salahNames=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+let prayerTimes={},nextTimer=null,notifyTimers=[];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("masjid_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("masjid_"+k,JSON.stringify(v))}};
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();if(id==="podiums")renderPodiums()}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+const todayKey=()=>new Date().toLocaleDateString("en-CA");
+function getGoal(){if($("goal").value==="custom")return Math.max(1,Number($("customGoal").value)||100);return Number($("goal").value)}
+let tasbih=store.get("tasbih",{count:0,dhikr:"Subhan Allah",goal:"33",custom:100});
+function saveTasbih(){store.set("tasbih",tasbih);renderTasbih()}
+function renderTasbih(){ $("tasbihCount").textContent=tasbih.count;let target=tasbih.goal==="custom"?Math.max(1,Number(tasbih.custom)||100):Number(tasbih.goal);$("tasbihProgress").style.width=Math.min(100,tasbih.count/target*100)+"%";$("tasbihStatus").textContent=`${tasbih.count} de ${target} repeticiones · ${tasbih.count>=target?"¡Objetivo completado!":"Sigue con tu dhikr"}`;$("dhikr").value=tasbih.dhikr;$("goal").value=tasbih.goal;$("customGoal").classList.toggle("hidden",tasbih.goal!=="custom");$("customGoal").value=tasbih.custom}
+$("dhikr").onchange=()=>{tasbih.dhikr=$("dhikr").value;tasbih.count=0;saveTasbih()};
+$("goal").onchange=()=>{tasbih.goal=$("goal").value;tasbih.count=0;saveTasbih()};
+$("customGoal").onchange=()=>{tasbih.custom=Math.max(1,Number($("customGoal").value)||100);saveTasbih()};
+$("countBtn").onclick=()=>{tasbih.count++;saveTasbih();};
+$("undoBtn").onclick=()=>{tasbih.count=Math.max(0,tasbih.count-1);saveTasbih()};
+$("resetTasbih").onclick=()=>{if(confirm("¿Reiniciar el contador?")){tasbih.count=0;saveTasbih()}};
+renderTasbih();
+
+function dailyData(){let d=store.get("daily",{});if(d.date!==todayKey())d={date:todayKey(),done:{}};return d}
+function renderPrayerChecks(){let d=dailyData();$("prayerChecklist").innerHTML="";salahNames.forEach(n=>{let label=document.createElement("label");label.className="rank";let left=document.createElement("span");left.textContent=n;let input=document.createElement("input");input.type="checkbox";input.checked=!!d.done[n];input.onchange=()=>{let x=dailyData();x.done[n]=input.checked;store.set("daily",x);renderPrayerChecks()};label.append(left,input);$("prayerChecklist").append(label)});let count=salahNames.filter(n=>d.done[n]).length;$("dailyProgress").style.width=(count/5*100)+"%";$("dailySummary").textContent=`${count} de 5 rezos registrados hoy. Este dato es privado en esta versión.`}
+function renderPodiums(){let demo=[{name:"Miembro A",visits:23,prayers:140,tasbih:820},{name:"Miembro B",visits:18,prayers:132,tasbih:760},{name:"Miembro C",visits:15,prayers:125,tasbih:690}];const draw=(id,key,unit)=>{$(id).innerHTML="";[...demo].sort((a,b)=>b[key]-a[key]).forEach((m,i)=>{let r=document.createElement("div");r.className="rank";let n=document.createElement("b");n.textContent=`${i+1}. ${m.name}`;let v=document.createElement("span");v.className="badge";v.textContent=`${m[key]} ${unit}`;r.append(n,v);$(id).append(r)})};draw("attendancePodium","visits","visitas");draw("prayerPodium","prayers","rezos");draw("tasbihPodium","tasbih","repeticiones")}
+renderPodiums();
+
+function timeToDate(time,date=new Date()){let [h,m]=time.split(":").map(Number);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m,0,0)}
+async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lon").value),method=$("method").value,asr=$("asr").value;let d=new Date();let stamp=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;$("locationStatus").textContent="Consultando horarios...";try{let url=`https://api.aladhan.com/v1/timings/${stamp}?latitude=${lat}&longitude=${lon}&method=${method}&school=${asr}`;let res=await fetch(url);if(!res.ok)throw Error("HTTP "+res.status);let json=await res.json();if(json.code!==200)throw Error("Respuesta de horarios no válida");let t=json.data.timings;prayerTimes={Fajr:t.Fajr,Shuruq:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha};renderTimes();scheduleVisibleNotifications();$("locationStatus").textContent=`Horarios actualizados para ${$("city").value}. Fuente: AlAdhan. Comprueba los ajustes locales de tu mezquita.`}catch(e){$("locationStatus").textContent="No se pudieron cargar los horarios. Comprueba Internet e inténtalo de nuevo.";console.error(e)}}
+function renderTimes(){let now=new Date(),upcoming=[];prayerNames.forEach(n=>{let el=timeToDate(prayerTimes[n]);if(el>now&&n!=="Shuruq")upcoming.push({n,at:el})});if(!upcoming.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);$("nextPrayer").textContent="Fajr";$("countdown").textContent="Próximo día";}else{upcoming.sort((a,b)=>a.at-b.at);$("nextPrayer").textContent=upcoming[0].n;$("countdown").dataset.target=upcoming[0].at.toISOString()}$("prayerGrid").innerHTML="";prayerNames.forEach(n=>{let d=document.createElement("div");d.className="prayer";d.innerHTML=`<b>${n}</b><span>${prayerTimes[n]||"--:--"}</span>`;if(upcoming[0]?.n===n)d.classList.add("active");$("prayerGrid").append(d)});$("todayText").textContent=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(now)}
+function tick(){let target=$("countdown").dataset.target;if(!target)return;let ms=new Date(target)-new Date();if(ms<=0){$("countdown").textContent="00:00:00";loadPrayerTimes();return}let s=Math.floor(ms/1000);$("countdown").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
+setInterval(tick,1000);
+function scheduleVisibleNotifications(){notifyTimers.forEach(clearTimeout);notifyTimers=[];if(!("Notification"in window)||Notification.permission!=="granted")return;let now=Date.now();["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(n=>{let at=timeToDate(prayerTimes[n]).getTime();[ {offset:10*60*1000,enabled:$("preAlert").checked,title:`Faltan 10 minutos para ${n}`,body:"Prepárate para la oración."},{offset:0,enabled:$("onTimeAlert").checked,title:`Ha llegado la hora de ${n}`,body:"Que Allah acepte tu oración."} ].forEach(a=>{let delay=at-a.offset-now;if(a.enabled&&delay>0&&delay<24*60*60*1000){let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{body:a.body,tag:n+"-"+a.offset}),delay);notifyTimers.push(id)}})})}
+$("enableNotifications").onclick=async()=>{if(!("Notification"in window)){$("notificationStatus").textContent="Este navegador no admite notificaciones.";return}let p=await Notification.requestPermission();$("notificationStatus").textContent=p==="granted"?"Permiso concedido. En esta demo los avisos funcionan mientras la página mantiene activos sus temporizadores.":"No se concedió permiso.";scheduleVisibleNotifications()};
+$("preAlert").onchange=scheduleVisibleNotifications;$("onTimeAlert").onchange=scheduleVisibleNotifications;
+$("saveLocation").onclick=()=>{store.set("location",{city:$("city").value,lat:$("lat").value,lon:$("lon").value,method:$("method").value,asr:$("asr").value});loadPrayerTimes()};
+$("gpsBtn").onclick=()=>{if(!navigator.geolocation){$("locationStatus").textContent="GPS no disponible.";return}navigator.geolocation.getCurrentPosition(p=>{$("lat").value=p.coords.latitude.toFixed(5);$("lon").value=p.coords.longitude.toFixed(5);$("city").value="Mi ubicación";loadPrayerTimes()},()=>{$("locationStatus").textContent="No se pudo obtener la ubicación. Revisa los permisos."},{enableHighAccuracy:true,timeout:12000})};
+$("qiblaGps").onclick=()=>{if(!navigator.geolocation){$("qiblaResult").textContent="GPS no disponible.";return}navigator.geolocation.getCurrentPosition(p=>{let lat=p.coords.latitude*Math.PI/180,lon=p.coords.longitude*Math.PI/180,kaabaLat=21.4225*Math.PI/180,kaabaLon=39.8262*Math.PI/180;let y=Math.sin(kaabaLon-lon),x=Math.cos(lat)*Math.tan(kaabaLat)-Math.sin(lat)*Math.cos(kaabaLon-lon);let deg=(Math.atan2(y,x)*180/Math.PI+360)%360;$("qiblaResult").textContent=`Dirección aproximada desde el norte: ${deg.toFixed(1)}°. La orientación física requiere una brújula calibrada.`},()=>{$("qiblaResult").textContent="No se pudo obtener la ubicación."})};
+let loc=store.get("location",null);if(loc){$("city").value=loc.city;$("lat").value=loc.lat;$("lon").value=loc.lon;$("method").value=loc.method;$("asr").value=loc.asr}
+loadPrayerTimes();
+if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
