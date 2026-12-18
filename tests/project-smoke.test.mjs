@@ -313,7 +313,7 @@ test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales
   }
   assert.match(sw, /const isStaticAsset =/);
   assert.match(sw, /caches\.match\(request\)/);
-  assert.ok(sw.includes("al-sunnah-shell-v10"));
+  assert.ok(sw.includes("al-sunnah-shell-v11"));
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
