@@ -201,7 +201,10 @@ async function scheduleVisibleNotifications(){
     ].forEach(a=>{
       let delay=at-a.offset-now;
       if(a.enabled&&delay>0&&delay<24*60*60*1000){
-        let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{body:a.body,tag:n+"-"+a.offset}),delay);
+        const silent=$("voice")?.value==="silent";
+        let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{
+          body:a.body,tag:n+"-"+a.offset,silent,vibrate:silent?[]:[160,80,160]
+        }),delay);
         notifyTimers.push(id);
       }
     });
