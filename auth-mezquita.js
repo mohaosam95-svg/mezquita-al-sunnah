@@ -284,12 +284,14 @@
 
       const changeButton = document.createElement("button");
       changeButton.type = "button";
+      changeButton.id = "als-account-change-password";
       changeButton.className = "btn";
       changeButton.textContent = "Cambiar contraseña";
       host.insertBefore(changeButton, logout);
 
       const resetButton = document.createElement("button");
       resetButton.type = "button";
+      resetButton.id = "als-account-reset-password";
       resetButton.className = "btn";
       resetButton.textContent = "Enviar enlace de recuperación";
       host.insertBefore(resetButton, logout);
@@ -378,6 +380,8 @@
     $("als-account-email").textContent = session?.user?.email
       ? "Sesión iniciada como: " + session.user.email
       : "";
+    $("als-account-change-password").hidden = !session;
+    $("als-account-reset-password").hidden = !session;
     if (!session) {
       $("als-account-password-form").hidden = true;
       $("als-account-password-form").style.display = "none";
