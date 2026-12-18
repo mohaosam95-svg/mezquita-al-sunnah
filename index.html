@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="als-auth-pending">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,6 +16,7 @@
   <style>
     :root{--green:#0a4d2c;--green2:#176b43;--gold:#e6c875;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#66736a;--line:#e1e8e2;--red:#a43b35}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    html.als-auth-pending body>.app,html.als-auth-pending body>.bottom{visibility:hidden!important}html.als-auth-pending body::before{content:"Comprobando tu sesión…";position:fixed;inset:0;z-index:999998;display:flex;align-items:center;justify-content:center;padding:24px;background:#f4f1e8;color:#183d2b;font:600 16px system-ui,sans-serif}
     button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
     header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px 14px}.header-language{max-width:118px;min-width:88px;padding:9px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:13px}.brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-size:25px}.brand h1{font-size:16px;margin:0}.logo img{display:block;width:84%;height:84%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:10px;background:transparent;padding:0;flex:none}.brand small{color:var(--muted)}
     .hero{background:linear-gradient(135deg,#073b22,#167447);color:white;padding:18px;border-radius:20px;margin-bottom:13px}.hero h2{margin:0 0 5px;font-size:23px}.hero p{margin:0;color:#e0eee4}.next{background:#ffffff18;border:1px solid #ffffff20;border-radius:14px;padding:12px;margin:14px 0}.next small{color:#e0eee4}.countdown{font-size:28px;font-weight:800;letter-spacing:1px}.prayers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prayer{padding:10px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff20}.prayer b{display:block;font-size:13px}.prayer span{font-size:18px;font-weight:750}.prayer.active{outline:2px solid var(--gold)}.hint{font-size:12px;color:#dfede3;margin-top:10px}
@@ -231,7 +232,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="mejoras-golden.js?v=20261218-audit2"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth-mezquita.js?v=20261218-guest7"></script>
+<script src="auth-mezquita.js?v=20261218-guest8"></script>
 <script src="dynamic-translation.js?v=20261218-dynamic1"></script>
 <script src="member-search.js?v=20261218-search1"></script>
 <script src="adhkar-flow.js?v=20261218-flow4"></script>
