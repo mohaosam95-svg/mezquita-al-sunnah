@@ -1279,7 +1279,9 @@
           ? previous.source : current;
         const translated = dict[source.trim()];
         if (translated) {
-          element.setAttribute(attribute, translated);
+          // No escribir el mismo valor: el observer vigila estos atributos y
+          // una escritura redundante puede volver a disparar el propio observer.
+          if (current !== translated) element.setAttribute(attribute, translated);
           saved[attribute] = {source, rendered:translated};
         } else {
           saved[attribute] = {source, rendered:source};
@@ -1297,9 +1299,12 @@
       ar: ["البريد الإلكتروني","كلمة المرور"]
     };
     const values = placeholders[lang] || placeholders.es;
-    if ($("auth-email")) $("auth-email").placeholder = values[0];
-    if ($("auth-password")) $("auth-password").placeholder = values[1];
-    if ($("auth-email-register")) $("auth-email-register").placeholder = values[0];
+    const authEmail = $("auth-email");
+    const authPassword = $("auth-password");
+    const authEmailRegister = $("auth-email-register");
+    if (authEmail && authEmail.placeholder !== values[0]) authEmail.placeholder = values[0];
+    if (authPassword && authPassword.placeholder !== values[1]) authPassword.placeholder = values[1];
+    if (authEmailRegister && authEmailRegister.placeholder !== values[0]) authEmailRegister.placeholder = values[0];
   }
 
   async function saveLanguage(lang) {
