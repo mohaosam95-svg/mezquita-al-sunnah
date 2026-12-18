@@ -597,8 +597,15 @@
 
     if (respuesta !== null && respuesta.trim() !== '') {
       const cantidad = Number(respuesta.trim());
+      if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 6236) {
+        alert('Introduce un número entero entre 1 y 6236. No se ha registrado ninguna lectura.');
+        return;
+      }
 
-      if (Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 6236) {
+      const confirmar = confirm(
+        `¿Confirmas registrar ${cantidad} aleyas leídas en tu historial y en el podio?`
+      );
+      if (confirmar) {
         const queue = readQueue();
         queue.push({ id: newSessionId(), count: cantidad });
         writeQueue(queue);
