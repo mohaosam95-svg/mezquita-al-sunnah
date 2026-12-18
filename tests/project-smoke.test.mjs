@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v32/);
+  assert.match(sw, /masjid-al-sunnah-shell-v33/);
 });
 
 
@@ -749,4 +749,12 @@ test("los ajustes dependientes solo aparecen cuando su opción principal está a
   assert.match(prayerSettings,/node\.hidden=!active/);
   assert.match(adhkar,/sizeWrap\.hidden = prefs\.show_arabic === false/);
   assert.match(notification,/upsert\(\{user_id:data\.user\.id/);
+});
+
+test("las imágenes del foro se optimizan antes de aplicar el máximo del almacenamiento",()=>{
+  const forum=read("comunidad-foro.js");
+  assert.match(forum,/optimizeForumImage/);
+  assert.match(forum,/createImageBitmap/);
+  assert.match(forum,/canvas\.toBlob/);
+  assert.match(forum,/MAX_FILE/);
 });
