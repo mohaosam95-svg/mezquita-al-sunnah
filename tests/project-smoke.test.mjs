@@ -881,3 +881,14 @@ test("los errores no controlados del navegador se registran sin enviar texto pri
   assert.match(account, /writeAudit\("admin_password_reset"/);
   assert.match(account, /email_provider_rejected/);
 });
+
+
+test("la eliminación de miembros registra éxitos y fallos sin guardar datos personales", () => {
+  const remove = read("supabase/functions/admin-delete-member/index.ts");
+  assert.match(remove, /async function auditDelete/);
+  assert.match(remove, /status,\s*source: "admin_delete_member"/);
+  assert.match(remove, /protected_superadmin/);
+  assert.match(remove, /related_records_update_failed/);
+  assert.match(remove, /await auditDelete\(targetId,"success"\)/);
+  assert.doesNotMatch(remove, /details:\{display_name:/);
+});
