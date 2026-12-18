@@ -376,7 +376,10 @@
 
   if (db) {
     db.auth.onAuthStateChange(() => {
-      setTimeout(refreshAll, 100);
+      setTimeout(() => {
+        void refreshAll();
+        void checkAutomaticAttendance();
+      }, 100);
     });
   }
 
