@@ -351,6 +351,11 @@ async function refreshPodiumsLegacy() {
   }
 
   document.addEventListener("click", event => {
+    const classicTasbih = event.target.closest("#countBtn, #undoBtn");
+    if (classicTasbih) {
+      queueTasbih(classicTasbih.id === "countBtn" ? 1 : -1);
+    }
+
     const target = event.target.closest("[data-go]");
     if (!target) return;
 
