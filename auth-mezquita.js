@@ -26,6 +26,7 @@
       text-align:center;color:#183d2b;
     }
     #masjid-auth-gate h2 {margin:8px 0}
+    #masjid-auth-gate .auth-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 12px;border-radius:24px;background:#fff;box-shadow:0 5px 18px #123b1e18;padding:5px;}
     #masjid-auth-gate input {
       box-sizing:border-box;width:100%;padding:14px;margin:7px 0;
       border:1px solid #ddd;border-radius:12px;font-size:16px;
@@ -112,7 +113,7 @@
   gate.id = "masjid-auth-gate";
   gate.innerHTML = `
     <div class="auth-card">
-      <div style="font-size:45px">🕌</div>
+      <img class="auth-logo" src="logo-alsunnah.jpg" alt="Logotipo de la Mezquita Al-Sunnah" width="112" height="112">
       <h2>Mezquita Al-Sunnah</h2>
       <p>Bienvenido a nuestra comunidad</p>
 
