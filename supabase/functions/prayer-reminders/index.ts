@@ -145,7 +145,7 @@ async function createDelivery(
   setting: Record<string, any>,
   prayerDate: string,
   prayer: PrayerName,
-  alertType: "pre_10" | "on_time" | "after_20",
+  alertType: "pre_10" | "on_time" | "after_20" | "after_20",
   scheduledAt: Date
 ) {
   const { data, error } = await admin.from("prayer_reminder_deliveries").upsert({
@@ -176,7 +176,7 @@ const PRAYER_NAMES: Record<"es" | "en" | "ar", Record<PrayerName, string>> = {
   ar: { Fajr: "الفجر", Shuruq: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" }
 };
 
-function prayerCopy(prayer: PrayerName, alertType: "pre_10" | "on_time" | "after_20", language: "es" | "en" | "ar") {
+function prayerCopy(prayer: PrayerName, alertType: "pre_10" | "on_time" | "after_20" | "after_20", language: "es" | "en" | "ar") {
   const name = PRAYER_NAMES[language][prayer];
   if (alertType === "after_20") return {
     title: language === "en" ? `Have you prayed ${name}?` : language === "ar" ? `هل صليت صلاة ${name}؟` : `¿Has rezado ${name}?`,
@@ -200,7 +200,7 @@ async function deliverReminder(
   setting: Record<string, any>,
   deliveryId: string,
   prayer: PrayerName,
-  alertType: "pre_10" | "on_time",
+  alertType: "pre_10" | "on_time" | "after_20",
   prayerDate: string
 ) {
   const { data: devices, error } = await admin.from("push_devices")
