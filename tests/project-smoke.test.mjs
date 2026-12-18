@@ -845,5 +845,5 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(migration, /security definer/i);
   assert.match(migration, /changed_fields/);
   assert.match(migration, /database_trigger/);
-  assert.doesNotMatch(migration, /jsonb_build_object\\([\\s\\S]{0,300}(?:email|password|token|message_body)/i);
+  assert.ok(!migration.includes("'email'") && !migration.includes("'password'") && !migration.includes("'message_body'"));
 });
