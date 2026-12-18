@@ -213,7 +213,7 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
   assert.ok(html.includes("comunidad-foro.js?v=20261218-forum-fix2"));
   assert.ok(sw.includes("./comunidad-foro.js?v=20261218-forum-fix2"));
-  assert.ok(sw.includes("al-sunnah-shell-v14"));
+  assert.match(sw, /const CACHE = "al-sunnah-shell-v\\d+";/);
 });
 
 
@@ -357,7 +357,7 @@ test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales
   }
   assert.match(sw, /const isStaticAsset =/);
   assert.match(sw, /caches\.match\(request\)/);
-  assert.ok(sw.includes("al-sunnah-shell-v14"));
+  assert.match(sw, /const CACHE = "al-sunnah-shell-v\\d+";/);
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
