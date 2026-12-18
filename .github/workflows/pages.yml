@@ -30,19 +30,19 @@ jobs:
           # La aplicación estática vive en la raíz. Copiamos los archivos
           # necesarios y excluimos código de servidor, historial y desarrollo.
           rsync -a ./ ./dist/ \
-            --exclude './.git/' \
-            --exclude './.github/' \
-            --exclude './supabase/' \
-            --exclude './tests/' \
-            --exclude './node_modules/' \
-            --exclude './dist/' \
-            --exclude './.env' \
-            --exclude './.env.*' \
-            --exclude './README*' \
-            --exclude './package.json' \
-            --exclude './package-lock.json' \
-            --exclude './pnpm-lock.yaml' \
-            --exclude './yarn.lock'
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'supabase/' \
+            --exclude 'tests/' \
+            --exclude 'node_modules/' \
+            --exclude 'dist/' \
+            --exclude '.env' \
+            --exclude '.env.*' \
+            --exclude 'README*' \
+            --exclude 'package.json' \
+            --exclude 'package-lock.json' \
+            --exclude 'pnpm-lock.yaml' \
+            --exclude 'yarn.lock'
           touch dist/.nojekyll
           test -s dist/index.html
           test -s dist/manifest.json
