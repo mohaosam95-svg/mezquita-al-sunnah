@@ -177,6 +177,18 @@ public final class PrayerAlarmScheduler {
             }
             JSONObject root = new JSONObject(body.toString());
             JSONArray days = root.getJSONArray("data");
+            ZoneId prayerZone = ZoneId.systemDefault();
+            JSONObject meta = root.optJSONObject("meta");
+            if (meta != null) {
+                String timezone = meta.optString("timezone", "");
+                if (!timezone.isEmpty()) {
+                    try {
+                        prayerZone = ZoneId.of(timezone);
+                    } catch (Exception ignored) {
+                        prayerZone = ZoneId.systemDefault();
+                    }
+                }
+            }
             int count = 0;
             for (int i = 0; i < days.length(); i++) {
                 JSONObject day = days.getJSONObject(i);
@@ -191,7 +203,7 @@ public final class PrayerAlarmScheduler {
                     String rawTime = timings.optString(PRAYERS[prayer], "");
                     if (rawTime.length() < 5) continue;
                     LocalTime time = LocalTime.parse(rawTime.substring(0, 5));
-                    long triggerAt = date.atTime(time).atZone(ZoneId.systemDefault())
+                    long triggerAt = date.atTime(time).atZone(prayerZone)
                         .toInstant().toEpochMilli();
                     if (triggerAt > System.currentTimeMillis() + 5000L) {
                         schedulePrayer(context, date, prayer, triggerAt);
