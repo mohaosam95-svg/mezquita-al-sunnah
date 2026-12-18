@@ -1,0 +1,317 @@
+(() => {
+  "use strict";
+  if (window.__ALS_COMMUNITY_CONTENT__) return;
+  window.__ALS_COMMUNITY_CONTENT__ = true;
+
+  const db = () => window.mezquitaSupabase;
+  const $ = id => document.getElementById(id);
+  const lang = () => ["es","en","ar"].includes(localStorage.getItem("alsunnah_language"))
+    ? localStorage.getItem("alsunnah_language") : "es";
+
+  async function isAdmin() {
+    const client = db();
+    if (!client) return false;
+    const { data, error } = await client.auth.getUser();
+    if (error || !data?.user) return false;
+    const { data: profile, error: profileError } = await client.from("profiles")
+      .select("role").eq("id", data.user.id).maybeSingle();
+    if (profileError) return false;
+    return ["admin","superadmin"].includes(profile?.role) ||
+      data.user.app_metadata?.role === "superadmin";
+  }
+
+  const style = document.createElement("style");
+  style.textContent =
+    ".als-content-card{background:#fff;border:1px solid #e1e8e2;border-radius:15px;padding:14px;margin:12px 0}" +
+    ".als-content-card h3{margin:0 0 8px;color:#164b30}" +
+    ".als-content-meta{font-size:12px;color:#718075;margin:7px 0}" +
+    ".als-content-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}" +
+    ".als-content-form{background:#f7faf7;border:1px solid #e1e8e2;border-radius:13px;padding:13px;margin:14px 0}" +
+    ".als-content-form label{display:block;font-weight:650;font-size:13px;margin:9px 0 4px}" +
+    ".als-content-form input,.als-content-form textarea,.als-content-form select{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5e0d7;border-radius:9px;background:#fff;font:inherit}" +
+    ".als-content-form textarea{min-height:90px;resize:vertical}" +
+    ".als-content-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}" +
+    ".als-content-actions button{border:0;border-radius:9px;padding:9px 12px;background:#0a4d2c;color:#fff;font-weight:650}" +
+    ".als-content-actions button.secondary{background:#e8eee9;color:#244431}" +
+    ".als-content-actions button.danger{background:#f8e9e7;color:#9b342e}" +
+    ".als-content-status{min-height:20px;font-size:13px;color:#66736a}";
+  document.head.append(style);
+
+  function el(tag, text, cls) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (cls) element.className = cls;
+    return element;
+  }
+
+  function navigate(id) {
+    document.querySelectorAll(".view").forEach(view => view.classList.toggle("show", view.id === id));
+    document.querySelectorAll("[data-go]").forEach(button => button.classList.toggle("selected", button.dataset.go === id));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (id === "announcements") void loadAnnouncements();
+    if (id === "events") void loadEvents();
+  }
+
+  function addSection(id, icon, title, description) {
+    if ($(id)) return;
+    const section = el("section");
+    section.id = id;
+    section.className = "view";
+    const back = el("button", "← Inicio", "back");
+    back.type = "button";
+    back.addEventListener("click", () => navigate("home"));
+    const intro = el("div", undefined, "card");
+    intro.append(el("h3", icon + " " + title), el("p", description, "muted"));
+    const content = el("div");
+    content.id = "als-" + id + "-content";
+    section.append(back, intro, content);
+    document.querySelector("main")?.append(section);
+  }
+
+  function addMenuItem(id, icon, title, subtitle) {
+    const menu = document.querySelector("#home .menu");
+    if (!menu || menu.querySelector('[data-go="' + id + '"]')) return;
+    const button = el("button");
+    button.dataset.go = id;
+    button.append(el("span", icon, "ico"));
+    const text = el("span");
+    text.append(el("b", title), el("small", subtitle));
+    button.append(text);
+    button.addEventListener("click", () => navigate(id));
+    menu.append(button);
+  }
+
+  function field(form, labelText, type, value, placeholder) {
+    form.append(el("label", labelText));
+    const input = document.createElement(type === "textarea" ? "textarea" : type === "select" ? "select" : "input");
+    if (type !== "textarea" && type !== "select") input.type = type;
+    if (value !== undefined && value !== null) input.value = value;
+    if (placeholder) input.placeholder = placeholder;
+    form.append(input);
+    return input;
+  }
+
+  function statusNode(container) {
+    const status = el("p", "", "als-content-status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    container.append(status);
+    return status;
+  }
+
+  function formatDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat(lang() === "ar" ? "ar" : lang() === "en" ? "en-GB" : "es-ES", {
+      dateStyle: "medium", timeStyle: "short"
+    }).format(date);
+  }
+
+  function contentCard(item, kind, admin) {
+    const card = el("article", undefined, "als-content-card");
+    card.append(el("h3", item.title));
+    if (kind === "announcement") {
+      card.append(el("p", formatDate(item.published_at || item.created_at), "als-content-meta"));
+      if (item.language) card.append(el("p", "Idioma: " + item.language.toUpperCase(), "als-content-meta"));
+      card.append(el("p", item.body, "als-content-body"));
+    } else {
+      card.append(el("p", "🗓️ " + formatDate(item.starts_at), "als-content-meta"));
+      if (item.ends_at) card.append(el("p", "Hasta: " + formatDate(item.ends_at), "als-content-meta"));
+      if (item.location) card.append(el("p", "📍 " + item.location, "als-content-meta"));
+      if (item.description) card.append(el("p", item.description, "als-content-body"));
+    }
+    if (admin) {
+      const actions = el("div", undefined, "als-content-actions");
+      const edit = el("button", "Editar", "secondary");
+      edit.type = "button";
+      edit.addEventListener("click", () => kind === "announcement" ? loadAnnouncements(item) : loadEvents(item));
+      const remove = el("button", "Eliminar", "danger");
+      remove.type = "button";
+      remove.addEventListener("click", () => kind === "announcement" ? removeAnnouncement(item) : removeEvent(item));
+      actions.append(edit, remove);
+      card.append(actions);
+    }
+    return card;
+  }
+
+  async function loadAnnouncements(editing = null) {
+    const host = $("als-announcements-content"), client = db();
+    if (!host) return;
+    host.replaceChildren();
+    if (!client) { host.append(el("p", "No se pudo conectar con la comunidad.", "muted")); return; }
+    const admin = await isAdmin();
+    if (admin) buildAnnouncementForm(host, editing);
+    const query = client.from("announcements")
+      .select("id,title,body,language,published,published_at,created_at")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (!admin) query.eq("published", true);
+    const { data, error } = await query;
+    if (error) { host.append(el("p", "No se pudieron cargar los avisos: " + error.message, "muted")); return; }
+    const list = el("div");
+    if (!data?.length) list.append(el("p", "Todavía no hay avisos publicados.", "muted"));
+    (data || []).forEach(item => list.append(contentCard(item, "announcement", admin)));
+    host.append(list);
+  }
+
+  function buildAnnouncementForm(host, editing) {
+    const client = db(), form = el("form", undefined, "als-content-form");
+    form.append(el("h3", editing ? "Editar aviso" : "Crear aviso"));
+    const title = field(form, "Título", "text", editing?.title || "", "Título del aviso");
+    title.maxLength = 180;
+    const body = field(form, "Mensaje", "textarea", editing?.body || "", "Escribe el aviso para la comunidad");
+    body.maxLength = 8000;
+    const language = field(form, "Idioma", "select");
+    [["es","Español"],["en","English"],["ar","العربية"]].forEach(([value,label]) => {
+      const option = el("option", label); option.value = value; language.append(option);
+    });
+    language.value = editing?.language || lang();
+    const publishLabel = el("label", "Publicar aviso");
+    const publish = document.createElement("input");
+    publish.type = "checkbox"; publish.checked = editing ? !!editing.published : true;
+    publishLabel.prepend(publish); form.append(publishLabel);
+    const actions = el("div", undefined, "als-content-actions");
+    const save = el("button", editing ? "Guardar cambios" : "Publicar aviso");
+    save.type = "submit"; actions.append(save);
+    if (editing) {
+      const cancel = el("button", "Cancelar", "secondary"); cancel.type = "button";
+      cancel.addEventListener("click", () => loadAnnouncements()); actions.append(cancel);
+    }
+    const status = statusNode(form); form.append(actions);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!title.value.trim() || !body.value.trim()) { status.textContent = "Escribe el título y el contenido del aviso."; return; }
+      save.disabled = true; status.textContent = "Guardando aviso...";
+      try {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || !auth?.user) throw new Error("Inicia sesión para continuar.");
+        const payload = {
+          title: title.value.trim(), body: body.value.trim(), language: language.value,
+          published: publish.checked,
+          published_at: publish.checked ? (editing?.published_at || new Date().toISOString()) : null,
+          created_by: auth.user.id
+        };
+        const result = editing
+          ? await client.from("announcements").update(payload).eq("id", editing.id)
+          : await client.from("announcements").insert(payload);
+        if (result.error) throw result.error;
+        await loadAnnouncements();
+      } catch (error) {
+        status.textContent = "No se pudo guardar el aviso: " + (error.message || "Error desconocido.");
+      } finally { save.disabled = false; }
+    });
+    host.append(form);
+  }
+
+  async function removeAnnouncement(item) {
+    if (!confirm("¿Eliminar este aviso?")) return;
+    const { error } = await db().from("announcements").delete().eq("id", item.id);
+    if (error) { alert("No se pudo eliminar: " + error.message); return; }
+    await loadAnnouncements();
+  }
+
+  async function loadEvents(editing = null) {
+    const host = $("als-events-content"), client = db();
+    if (!host) return;
+    host.replaceChildren();
+    if (!client) { host.append(el("p", "No se pudo conectar con la comunidad.", "muted")); return; }
+    const admin = await isAdmin();
+    if (admin) buildEventForm(host, editing);
+    const { data, error } = await client.from("events")
+      .select("id,title,description,starts_at,ends_at,location,created_at")
+      .order("starts_at", { ascending: true });
+    if (error) { host.append(el("p", "No se pudieron cargar los eventos: " + error.message, "muted")); return; }
+    const list = el("div");
+    const visible = admin ? (data || []) : (data || []).filter(item => new Date(item.starts_at).getTime() >= Date.now());
+    if (!visible.length) list.append(el("p", "Todavía no hay eventos próximos.", "muted"));
+    visible.forEach(item => list.append(contentCard(item, "event", admin)));
+    host.append(list);
+  }
+
+  function toLocalInput(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  function buildEventForm(host, editing) {
+    const client = db(), form = el("form", undefined, "als-content-form");
+    form.append(el("h3", editing ? "Editar evento" : "Crear evento"));
+    const title = field(form, "Título", "text", editing?.title || "", "Nombre del evento");
+    title.maxLength = 180;
+    const description = field(form, "Descripción", "textarea", editing?.description || "", "Información del evento");
+    description.maxLength = 8000;
+    const starts = field(form, "Fecha y hora de inicio", "datetime-local", toLocalInput(editing?.starts_at));
+    const ends = field(form, "Fecha y hora de finalización (opcional)", "datetime-local", toLocalInput(editing?.ends_at));
+    const location = field(form, "Lugar", "text", editing?.location || "", "Lugar del evento");
+    location.maxLength = 300;
+    const actions = el("div", undefined, "als-content-actions");
+    const save = el("button", editing ? "Guardar cambios" : "Crear evento");
+    save.type = "submit"; actions.append(save);
+    if (editing) {
+      const cancel = el("button", "Cancelar", "secondary"); cancel.type = "button";
+      cancel.addEventListener("click", () => loadEvents()); actions.append(cancel);
+    }
+    const status = statusNode(form); form.append(actions);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!title.value.trim() || !starts.value) { status.textContent = "Escribe el título y la fecha de inicio."; return; }
+      const startDate = new Date(starts.value), endDate = ends.value ? new Date(ends.value) : null;
+      if (Number.isNaN(startDate.getTime()) || (endDate && (Number.isNaN(endDate.getTime()) || endDate <= startDate))) {
+        status.textContent = "La fecha de finalización debe ser posterior al inicio."; return;
+      }
+      save.disabled = true; status.textContent = "Guardando evento...";
+      try {
+        let userId = null;
+        if (!editing) {
+          const { data, error } = await client.auth.getUser();
+          if (error || !data?.user) throw new Error("Inicia sesión para continuar.");
+          userId = data.user.id;
+        }
+        const payload = {
+          title: title.value.trim(), description: description.value.trim() || null,
+          starts_at: startDate.toISOString(), ends_at: endDate ? endDate.toISOString() : null,
+          location: location.value.trim() || null
+        };
+        const result = editing
+          ? await client.from("events").update(payload).eq("id", editing.id)
+          : await client.from("events").insert({ ...payload, created_by: userId });
+        if (result.error) throw result.error;
+        await loadEvents();
+      } catch (error) {
+        status.textContent = "No se pudo guardar el evento: " + (error.message || "Error desconocido.");
+      } finally { save.disabled = false; }
+    });
+    host.append(form);
+  }
+
+  async function removeEvent(item) {
+    if (!confirm("¿Eliminar este evento?")) return;
+    const { error } = await db().from("events").delete().eq("id", item.id);
+    if (error) { alert("No se pudo eliminar: " + error.message); return; }
+    await loadEvents();
+  }
+
+  function start() {
+    addSection("announcements", "📣", "Avisos de la mezquita", "Información y comunicados oficiales de la comunidad.");
+    addSection("events", "📅", "Próximos eventos", "Actividades, encuentros y acontecimientos de la mezquita.");
+    addMenuItem("announcements", "📣", "Avisos", "Comunicados de la comunidad");
+    addMenuItem("events", "📅", "Eventos", "Actividades y encuentros");
+    document.addEventListener("click", event => {
+      const target = event.target.closest("[data-go]");
+      if (target && ["announcements","events"].includes(target.dataset.go)) navigate(target.dataset.go);
+    });
+    const client = db();
+    client?.auth?.onAuthStateChange(() => {
+      if ($("announcements")?.classList.contains("show")) void loadAnnouncements();
+      if ($("events")?.classList.contains("show")) void loadEvents();
+    });
+    if ($("announcements")?.classList.contains("show")) void loadAnnouncements();
+    if ($("events")?.classList.contains("show")) void loadEvents();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
