@@ -1,0 +1,197 @@
+(() => {
+  "use strict";
+
+  if (window.__ALS_IMMEDIATE_PUSH__) return;
+  window.__ALS_IMMEDIATE_PUSH__ = true;
+
+  const $ = id => document.getElementById(id);
+  const sb = () => window.mezquitaSupabase;
+
+  function el(tag, text, cls) {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+
+  async function montar() {
+    const host = $("als-admin-tools");
+    const client = sb();
+
+    if (!host || !client || $("als-immediate-push")) return;
+
+    try {
+      const { data: auth, error: authError } = await client.auth.getUser();
+      if (authError || !auth?.user) return;
+
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .select("role")
+        .eq("id", auth.user.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      const roles = [
+        profile?.role,
+        auth.user.app_metadata?.role
+      ];
+
+      if (!roles.some(r => ["admin", "superadmin"].includes(r))) return;
+
+      const box = el("section");
+      box.id = "als-immediate-push";
+      box.className = "card";
+      box.style.cssText =
+        "margin:16px 0;padding:16px;border:1px solid #d9e5dc;border-radius:14px";
+
+      box.append(
+        el("h3", "📨 Enviar notificación ahora"),
+        el("p",
+          "Envía un aviso inmediato a todos los miembros o solo a los seleccionados.",
+          "muted")
+      );
+
+      const titleLabel = el("label", "Título");
+      const title = el("input");
+      title.className = "field";
+      title.maxLength = 100;
+      title.placeholder = "Ej.: Aviso de la mezquita";
+
+      const messageLabel = el("label", "Mensaje");
+      const message = el("textarea");
+      message.className = "field";
+      message.rows = 4;
+      message.maxLength = 1200;
+      message.placeholder = "Escribe el contenido de la notificación";
+
+      const recipientsLabel = el("label", "Destinatarios");
+      const recipients = el("select");
+      recipients.className = "field";
+      recipients.multiple = true;
+      recipients.size = 6;
+      recipients.setAttribute("aria-label", "Seleccionar miembros");
+
+      const help = el("p",
+        "Sin seleccionar ningún miembro, el aviso se enviará a todos.",
+        "muted");
+
+      const status = el("p", "", "muted");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+
+      const send = el("button", "Enviar notificación", "btn");
+      send.type = "button";
+
+      box.append(
+        titleLabel, title,
+        messageLabel, message,
+        recipientsLabel, recipients,
+        help, send, status
+      );
+
+      host.append(box);
+
+      const { data: members, error: membersError } = await client
+        .from("profiles")
+        .select("id,first_name,last_name,display_name")
+        .order("display_name");
+
+      if (membersError) throw membersError;
+
+      (members || []).forEach(member => {
+        const name = [
+          member.first_name,
+          member.last_name
+        ].filter(Boolean).join(" ") ||
+          member.display_name ||
+          "Miembro";
+
+        const option = el("option", name);
+        option.value = member.id;
+        recipients.append(option);
+      });
+
+      send.onclick = async () => {
+        const heading = title.value.trim();
+        const body = message.value.trim();
+
+        if (!heading || heading.length > 100) {
+          status.textContent = "Escribe un título de entre 1 y 100 caracteres.";
+          return;
+        }
+
+        if (!body || body.length > 1200) {
+          status.textContent = "Escribe un mensaje de entre 1 y 1200 caracteres.";
+          return;
+        }
+
+        const userIds = Array.from(recipients.selectedOptions)
+          .map(option => option.value);
+
+        send.disabled = true;
+        status.textContent = "Enviando a los dispositivos suscritos…";
+
+        try {
+          const { data, error } = await client.functions.invoke(
+            "push-notifications",
+            {
+              body: {
+                title: heading,
+                message: body,
+                user_ids: userIds
+              }
+            }
+          );
+
+          if (error) throw error;
+          if (!data?.ok) {
+            throw new Error(data?.error || "El servidor no confirmó el envío.");
+          }
+
+          status.textContent =
+            `Resultado: ${data.sent || 0} dispositivos enviados; ` +
+            `${data.expired || 0} suscripciones caducadas; ` +
+            `${data.failed || 0} fallos. ` +
+            `${data.devices || 0} dispositivos encontrados.`;
+
+          if (!(data.sent > 0)) {
+            status.textContent +=
+              " No se ha confirmado ningún envío: los miembros deben activar las notificaciones.";
+          } else {
+            title.value = "";
+            message.value = "";
+            recipients.selectedIndex = -1;
+          }
+        } catch (error) {
+          console.error("Error enviando notificación:", error);
+          status.textContent =
+            "No se pudo enviar: " + (error.message || "Error desconocido.");
+        } finally {
+          send.disabled = false;
+        }
+      };
+    } catch (error) {
+      console.error("Panel de envío inmediato:", error);
+    }
+  }
+
+  function iniciar() {
+    montar();
+
+    const observer = new MutationObserver(() => {
+      if ($("als-admin-tools") && !$("als-immediate-push")) montar();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar, { once: true });
+  } else {
+    iniciar();
+  }
+})();

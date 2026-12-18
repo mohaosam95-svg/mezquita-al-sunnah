@@ -880,201 +880,304 @@
   function qiblaScreen() {
     const section = $("qibla");
     if (!section) return;
+
     if (window.__alsQiblaCleanup) window.__alsQiblaCleanup();
 
-    section.style.background = "#000";
-    section.style.color = "#eee";
+    section.style.background = "#080c10";
+    section.style.color = "#fff";
 
     section.innerHTML = `
-      <div style="min-height:100%;background:#000;color:#eee;padding:10px;box-sizing:border-box;text-align:center">
-        <button class="back" data-go="home" style="position:absolute;left:12px;top:12px;background:transparent;color:#ddd;border:0;font-size:25px;z-index:2">←</button>
-        <div style="padding-top:45px;font-size:24px;font-weight:600">Qibla</div>
-        <div style="font-size:15px;color:#aaa;margin:8px 0 18px">Orienta tu dispositivo hacia la Kaaba</div>
+      <div style="min-height:100%;padding:16px 12px 28px;background:radial-gradient(circle at 50% 38%,#25333b,#080c10 72%);color:white;text-align:center;box-sizing:border-box">
+        <div style="max-width:440px;margin:auto;display:flex;align-items:center;justify-content:space-between">
+          <button class="back" data-go="home" style="background:#ffffff12;color:white;border:1px solid #ffffff30;border-radius:12px;padding:8px 14px;font-size:21px">←</button>
+          <div style="text-align:right">
+            <div style="font-size:23px;font-weight:800">BRÚJULA QIBLA</div>
+            <div style="font-size:13px;color:#aab8c0">بوصلة القبلة</div>
+          </div>
+        </div>
 
-        <div id="gQiblaCompass" role="button" tabindex="0"
-          aria-label="Toca la brújula para activar la ubicación y orientación"
-          style="width:min(88vw,430px);aspect-ratio:1;margin:0 auto;cursor:pointer">
-          <svg viewBox="0 0 360 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <div style="font-size:13px;color:#b5c1c7;margin:20px auto 8px">
+          Gira la tablet hasta que la aguja verde señale la Kaaba.
+        </div>
+
+        <div style="width:min(94vw,440px);margin:auto">
+          <svg viewBox="0 0 400 400" width="100%" role="img" aria-label="Brújula Qibla con indicador de la Kaaba">
             <defs>
-              <radialGradient id="qiblaBeam" cx="50%" cy="80%" r="80%">
-                <stop offset="0%" stop-color="#aaa" stop-opacity=".72"/>
-                <stop offset="100%" stop-color="#555" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="qiblaCubeTop" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#ddd"/>
-                <stop offset="100%" stop-color="#888"/>
-              </linearGradient>
-              <linearGradient id="qiblaCubeSide" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#aaa"/>
-                <stop offset="100%" stop-color="#555"/>
-              </linearGradient>
+              <radialGradient id="qbg"><stop stop-color="#293941"/><stop offset=".75" stop-color="#111c22"/><stop offset="1" stop-color="#070b0e"/></radialGradient>
+              <linearGradient id="qmetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f3f4"/><stop offset=".45" stop-color="#77858d"/><stop offset="1" stop-color="#dfe5e7"/></linearGradient>
+              <linearGradient id="qgreen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8affc1"/><stop offset=".5" stop-color="#23d987"/><stop offset="1" stop-color="#087647"/></linearGradient>
+              <filter id="qglow"><feGaussianBlur stdDeviation="4"/></filter>
             </defs>
 
-            <circle cx="180" cy="180" r="165" fill="#000" stroke="#bdbdbd" stroke-width="4"/>
+            <circle cx="200" cy="200" r="190" fill="#000" opacity=".35"/>
+            <circle cx="200" cy="200" r="184" fill="url(#qbg)" stroke="url(#qmetal)" stroke-width="5"/>
+            <circle cx="200" cy="200" r="169" fill="none" stroke="#73828a" stroke-width="1.5"/>
 
-            <g id="gQiblaTarget" transform="rotate(0 180 180)">
-              <path d="M180 180 L95 55 Q180 8 265 55 Z" fill="url(#qiblaBeam)"/>
-              <g transform="translate(180 75)">
-                <path d="M-23 -10 L0 -23 L23 -10 L0 3 Z" fill="url(#qiblaCubeTop)" stroke="#777" stroke-width="2"/>
-                <path d="M-23 -10 L0 3 L0 35 L-23 22 Z" fill="#999" stroke="#555" stroke-width="2"/>
-                <path d="M0 3 L23 -10 L23 22 L0 35 Z" fill="#777" stroke="#444" stroke-width="2"/>
-                <path d="M-22 2 L0 14 L22 2" fill="none" stroke="#333" stroke-width="3"/>
+            <!-- Escala geográfica: gira con la orientación del dispositivo -->
+            <g id="gQiblaDial">
+              <circle cx="200" cy="200" r="157" fill="none" stroke="#65757e" stroke-width="1"/>
+              <g id="gQiblaTicks" stroke="#c1cbd0" stroke-linecap="round">
+                ${Array.from({length:72},(_,i)=>{
+                  const angle=i*5*Math.PI/180;
+                  const major=i%18===0;
+                  const medium=i%3===0;
+                  const r1=major?145:(medium?150:153);
+                  const r2=major?161:160;
+                  const x1=200+Math.sin(angle)*r1;
+                  const y1=200-Math.cos(angle)*r1;
+                  const x2=200+Math.sin(angle)*r2;
+                  const y2=200-Math.cos(angle)*r2;
+                  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke-width="'+(major?3:(medium?2:1))+'" opacity="'+(major?1:.65)+'"/>';
+                }).join("")}
+              </g>
+              <g fill="#e1e9ed" font-size="16" font-weight="800" text-anchor="middle">
+                <text x="200" y="65">N</text>
+                <text x="200" y="344">S</text>
+                <text x="345" y="205">E</text>
+                <text x="55" y="205">O</text>
               </g>
             </g>
 
-            <g fill="#aaa">
-              <circle cx="91" cy="128" r="4"/>
-              <circle cx="268" cy="95" r="4"/>
-              <circle cx="278" cy="204" r="6"/>
-              <circle cx="249" cy="257" r="4"/>
-              <circle cx="120" cy="286" r="4"/>
-              <circle cx="202" cy="302" r="6"/>
+            <!-- Kaaba fija en la parte superior: punto al que debe llegar la aguja -->
+            <g id="gQiblaKaaba">
+              <circle cx="200" cy="38" r="25" fill="#20d987" opacity=".20" filter="url(#qglow)"/>
+              <circle cx="200" cy="38" r="22" fill="#101a1f" stroke="#e1c77b" stroke-width="2.5"/>
+              <g transform="translate(200 38)">
+                <path d="M-12 -7 L0 -14 L12 -7 L0 0Z" fill="#d5d9d9" stroke="#fff" stroke-width=".8"/>
+                <path d="M-12 -7 L0 0 V13 L-12 6Z" fill="#090d10" stroke="#b8c2c7" stroke-width=".8"/>
+                <path d="M0 0 L12 -7 V6 L0 13Z" fill="#303a40" stroke="#c1c9cd" stroke-width=".8"/>
+                <path d="M-11 -1 L0 5 L11 -1" fill="none" stroke="#d8b65e" stroke-width="2"/>
+              </g>
             </g>
 
-            <g id="gQiblaNorth" transform="rotate(0 180 180)">
-              <text x="78" y="215" fill="#bbb" font-size="27" font-family="Arial,sans-serif"
-                text-anchor="middle" transform="rotate(-15 78 215)">N</text>
+            <!-- Aguja verde móvil: apunta hacia la Kaaba al alinear el dispositivo -->
+            <g id="gQiblaNeedle">
+              <path d="M200 200 L188 65 Q200 48 212 65 Z" fill="#20d987" opacity=".35" filter="url(#qglow)"/>
+              <path d="M200 200 L188 73 Q200 56 212 73 Z" fill="url(#qgreen)" stroke="#b9ffda" stroke-width="1.5"/>
+              <path d="M200 200 L200 73 L212 73 Z" fill="#a5ffd0" opacity=".35"/>
+              <path d="M200 200 L188 73 L200 88 Z" fill="#e1fff0" opacity=".28"/>
             </g>
 
-            <circle cx="180" cy="180" r="24" fill="#aaa"/>
+            <circle cx="200" cy="200" r="19" fill="url(#qmetal)" stroke="#fff" stroke-width="2"/>
+            <circle cx="200" cy="200" r="6" fill="#1b292e"/>
           </svg>
         </div>
 
-        <div id="gQiblaStatus" role="status" aria-live="polite"
-          style="margin:15px auto 0;max-width:430px;color:#aaa;font-size:14px;line-height:1.5">
-          Toca la brújula para activar los permisos necesarios.
+        <div style="max-width:420px;margin:10px auto;padding:16px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:18px">
+          <div id="gQiblaStatus" aria-live="polite" style="font-size:14px;color:#dce7eb">Obteniendo ubicación…</div>
+          <div style="display:flex;justify-content:center;gap:28px;margin-top:12px">
+            <div>
+              <div id="gQiblaBearing" style="font-size:29px;font-weight:800;color:#6cebad">—°</div>
+              <div style="font-size:11px;color:#9eabb2">RUMBO QIBLA</div>
+            </div>
+            <div>
+              <div id="gQiblaHeading" style="font-size:29px;font-weight:800;color:#fff">—°</div>
+              <div style="font-size:11px;color:#9eabb2">TU ORIENTACIÓN</div>
+            </div>
+          </div>
+          <div id="gQiblaSource" style="font-size:11px;color:#9eabb2;margin-top:10px">Esperando GPS y brújula</div>
         </div>
-        <div id="gQiblaBearing" style="font-size:13px;color:#777;margin-top:7px"></div>
+
+        <div id="gQiblaAlignment" style="font-size:15px;font-weight:800;color:#f0d58b;margin:12px auto">
+          Esperando orientación…
+        </div>
+
+        <button id="gQiblaRecalibrate" type="button" style="display:block;width:min(100%,420px);margin:14px auto;padding:15px;border:0;border-radius:14px;background:linear-gradient(110deg,#08794d,#20bd7a);color:white;font-size:16px;font-weight:800">
+          ↻ Recalibrar brújula
+        </button>
       </div>`;
 
-    const compass = $("gQiblaCompass");
-    const target = $("gQiblaTarget");
-    const north = $("gQiblaNorth");
+    const needle = $("gQiblaNeedle");
+    const dial = $("gQiblaDial");
     const status = $("gQiblaStatus");
-    const bearingText = $("gQiblaBearing");
+    const bearingLabel = $("gQiblaBearing");
+    const headingLabel = $("gQiblaHeading");
+    const source = $("gQiblaSource");
+    const alignment = $("gQiblaAlignment");
+    const button = $("gQiblaRecalibrate");
 
     let bearing = null;
-    let heading = 0;
-    let headingAvailable = false;
+    let heading = null;
+    let busy = false;
     let sensorStarted = false;
-    let activating = false;
+    let destroyed = false;
 
-    const updateCompass = () => {
+    const norm = n => (n % 360 + 360) % 360;
+
+    function render() {
       if (bearing === null) return;
-      target.setAttribute("transform", "rotate(" + (bearing - heading) + " 180 180)");
-      north.setAttribute("transform", "rotate(" + (-heading) + " 180 180)");
-    };
 
-    const onOrientation = event => {
+      bearingLabel.textContent = bearing.toFixed(1) + "°";
+
+      if (heading === null) {
+        needle.setAttribute("transform", "rotate(" + bearing + " 200 200)");
+        dial.setAttribute("transform", "rotate(0 200 200)");
+        headingLabel.textContent = "—°";
+        alignment.textContent = "Esperando señal de la brújula…";
+        return;
+      }
+
+      // La aguja apunta al rumbo de la Qibla respecto al dispositivo.
+      const relative = norm(bearing - heading);
+      const signed = ((relative + 180) % 360) - 180;
+
+      needle.setAttribute("transform", "rotate(" + signed + " 200 200)");
+      dial.setAttribute("transform", "rotate(" + (-heading) + " 200 200)");
+      headingLabel.textContent = heading.toFixed(0) + "°";
+
+      if (Math.abs(signed) <= 5) {
+        alignment.textContent = "✓ ¡QIBLA ALINEADA! Estás mirando hacia la Kaaba.";
+        alignment.style.color = "#65f0a8";
+        status.textContent = "Dirección correcta hacia la Kaaba.";
+        status.style.color = "#65f0a8";
+      } else {
+        alignment.textContent = Math.abs(signed) <= 15
+          ? "Casi alineado · gira suavemente"
+          : (signed > 0 ? "Gira hacia la derecha →" : "← Gira hacia la izquierda");
+        alignment.style.color = "#f0d58b";
+        status.textContent = "Mueve el dispositivo hasta hacer coincidir la aguja con la Kaaba.";
+        status.style.color = "#dce7eb";
+      }
+    }
+
+    function onOrientation(event) {
       let value = null;
 
       if (Number.isFinite(event.webkitCompassHeading)) {
         value = event.webkitCompassHeading;
-      } else if (event.absolute === true && Number.isFinite(event.alpha)) {
-        value = (360 - event.alpha + 360) % 360;
+      } else if (
+        Number.isFinite(event.alpha) &&
+        (event.absolute === true || event.type === "deviceorientationabsolute")
+      ) {
+        value = 360 - event.alpha;
       }
 
-      if (value === null) return;
+      if (value === null || !Number.isFinite(value)) return;
 
-      heading = value;
-      headingAvailable = true;
-      updateCompass();
+      heading = norm(value);
+      render();
+    }
 
-      if (bearing !== null) {
-        status.textContent = "Brújula activa · Sigue la Kaaba";
-        status.style.color = "#20d875";
-      }
-    };
-
-    const onNavigation = event => {
-      const nav = event.target.closest?.("[data-go]");
-      if (nav && nav.dataset.go !== "qibla") cleanup();
-    };
-
-    const onKeyDown = event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        activateCompass();
-      }
-    };
-
-    const cleanup = () => {
+    function cleanup() {
+      destroyed = true;
       window.removeEventListener("deviceorientation", onOrientation, true);
       window.removeEventListener("deviceorientationabsolute", onOrientation, true);
       document.removeEventListener("click", onNavigation);
-      compass.removeEventListener("keydown", onKeyDown);
       if (window.__alsQiblaCleanup === cleanup) window.__alsQiblaCleanup = null;
-    };
+    }
+
+    function onNavigation(event) {
+      const nav = event.target.closest?.("[data-go]");
+      if (nav && nav.dataset.go !== "qibla") cleanup();
+    }
 
     window.__alsQiblaCleanup = cleanup;
     document.addEventListener("click", onNavigation);
-    compass.addEventListener("keydown", onKeyDown);
 
-    const activateCompass = async () => {
-      if (activating) return;
-      activating = true;
-      status.textContent = "Activando ubicación y brújula…";
-      status.style.color = "#ccc";
+    async function startSensor(fromTap) {
+      if (typeof DeviceOrientationEvent === "undefined") {
+        source.textContent = "El navegador no ofrece sensor de orientación.";
+        return false;
+      }
+
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        if (!fromTap) {
+          source.textContent = "Pulsa recalibrar para autorizar el sensor.";
+          return false;
+        }
+        const permission = await DeviceOrientationEvent.requestPermission();
+        if (permission !== "granted") throw new Error("Permiso de brújula denegado.");
+      }
+
+      if (!sensorStarted) {
+        window.addEventListener("deviceorientation", onOrientation, true);
+        window.addEventListener("deviceorientationabsolute", onOrientation, true);
+        sensorStarted = true;
+      }
+      return true;
+    }
+
+    function fallbackBearing(lat, lon) {
+      const rad = Math.PI / 180;
+      const p1 = lat * rad;
+      const p2 = 21.422487 * rad;
+      const dl = (39.826206 - lon) * rad;
+      const y = Math.sin(dl);
+      const x = Math.cos(p1) * Math.tan(p2) -
+                Math.sin(p1) * Math.cos(dl);
+      return norm(Math.atan2(y, x) / rad);
+    }
+
+    async function getBearing(lat, lon) {
+      try {
+        const url = "https://api.aladhan.com/v1/qibla/" +
+          encodeURIComponent(lat) + "/" + encodeURIComponent(lon);
+        const response = await fetch(url, {cache:"no-store"});
+        if (!response.ok) throw new Error("API HTTP " + response.status);
+        const json = await response.json();
+        const value = Number(json?.data?.direction);
+        if (json.code !== 200 || !Number.isFinite(value)) throw new Error("Respuesta inválida");
+        source.textContent = "Rumbo obtenido de la API AlAdhan.";
+        return norm(value);
+      } catch (error) {
+        source.textContent = "API no disponible: cálculo geográfico alternativo.";
+        return fallbackBearing(lat, lon);
+      }
+    }
+
+    async function activate(fromTap) {
+      if (busy || destroyed) return;
+      busy = true;
+      button.disabled = true;
+      status.textContent = "Calculando dirección y activando sensores…";
 
       try {
-        if (typeof DeviceOrientationEvent !== "undefined" &&
-            typeof DeviceOrientationEvent.requestPermission === "function") {
-          const permission = await DeviceOrientationEvent.requestPermission();
-          if (permission !== "granted") {
-            throw new Error("No se concedió permiso para la brújula.");
-          }
-        }
-
-        if (typeof DeviceOrientationEvent !== "undefined" && !sensorStarted) {
-          window.addEventListener("deviceorientation", onOrientation, true);
-          window.addEventListener("deviceorientationabsolute", onOrientation, true);
-          sensorStarted = true;
-        }
+        await startSensor(fromTap);
 
         if (!navigator.geolocation) {
-          throw new Error("La ubicación no está disponible en este dispositivo.");
+          throw new Error("La ubicación GPS no está disponible.");
         }
 
-        const position = await new Promise((resolve, reject) => {
+        const pos = await new Promise((resolve, reject) => {
           navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: true,
-            timeout: 20000,
-            maximumAge: 0
+            enableHighAccuracy:true,
+            timeout:25000,
+            maximumAge:0
           });
         });
 
-        const lat = position.coords.latitude * Math.PI / 180;
-        const lon = position.coords.longitude * Math.PI / 180;
-        const kaabaLat = 21.422487 * Math.PI / 180;
-        const kaabaLon = 39.826206 * Math.PI / 180;
-        const dLon = kaabaLon - lon;
-        const y = Math.sin(dLon);
-        const x = Math.cos(lat) * Math.tan(kaabaLat) -
-                  Math.sin(lat) * Math.cos(dLon);
+        bearing = await getBearing(pos.coords.latitude, pos.coords.longitude);
+        render();
 
-        bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
-        bearingText.textContent = bearing.toFixed(1) + "°";
-        updateCompass();
-
-        status.textContent = headingAvailable
-          ? "Brújula activa · Sigue la Kaaba"
-          : "Ubicación obtenida · Esperando señal de brújula…";
-        status.style.color = headingAvailable ? "#20d875" : "#ccc";
+        if (heading === null) {
+          status.textContent = "Rumbo calculado. Esperando señal del sensor.";
+          alignment.textContent = "Activa la brújula para orientar la aguja.";
+        }
       } catch (error) {
         status.textContent = error?.code === 1
-          ? "Permite el acceso a tu ubicación para encontrar la Qibla."
+          ? "Permite el acceso a la ubicación GPS."
           : error?.code === 2
-            ? "No se pudo obtener la ubicación. Comprueba el GPS."
+            ? "No se pudo obtener GPS. Comprueba la ubicación."
             : error?.code === 3
-              ? "La ubicación tardó demasiado. Inténtalo otra vez."
+              ? "Tiempo de espera agotado. Inténtalo de nuevo."
               : (error?.message || "No se pudo activar la brújula.");
-        status.style.color = "#ddd";
+        alignment.textContent = "Pulsa recalibrar para volver a intentarlo.";
       } finally {
-        activating = false;
+        busy = false;
+        button.disabled = false;
       }
-    };
+    }
 
-    compass.addEventListener("click", activateCompass);
+    button.addEventListener("click", () => {
+      heading = null;
+      render();
+      activate(true);
+    });
+
+    // Arranque automático al entrar en la pantalla.
+    setTimeout(() => {
+      if (!destroyed) activate(false);
+    }, 100);
   }
 
   /* ---------------- PODIOS ---------------- */
@@ -1132,9 +1235,6 @@
     if(!target)return;
     const page=target.dataset.go;
 
-    if(page==="home" && quranRead.size > 0){
-      setTimeout(askSaveQuranReading,80);
-    }
     setTimeout(()=>{
       if(page==="tasbih")tasbihScreen();
       if(page==="prayers")prayerScreen();

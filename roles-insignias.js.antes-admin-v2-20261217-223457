@@ -1,0 +1,370 @@
+(() => {
+  "use strict";
+  if (window.__ROLES_INSIGNIAS__) return;
+  window.__ROLES_INSIGNIAS__ = true;
+
+  const db = () => window.mezquitaSupabase;
+  const $ = id => document.getElementById(id);
+  const make = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  };
+  const slug = value => String(value || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const imageTypes = ["image/png", "image/jpeg", "image/webp"];
+  const extension = file => file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+
+  const style = make("style");
+  style.textContent = `
+    #roles-insignias .ri-nav{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+    #roles-insignias .ri-nav button{flex:1;min-width:100px;border:1px solid #dce5dd;border-radius:10px;padding:10px;background:#f5f8f5;color:#183d2b;font-weight:700}
+    #roles-insignias .ri-nav button[aria-pressed="true"]{background:#14532d;color:#fff}
+    #roles-insignias .ri-box{border:1px solid #dfe8df;border-radius:13px;padding:13px;margin:12px 0}
+    #roles-insignias input,#roles-insignias select{display:block;width:100%;padding:11px;margin:7px 0 11px;border:1px solid #dce5dd;border-radius:9px;background:white;color:#17231b}
+    #roles-insignias label{display:block;font-weight:650;font-size:13px;margin-top:8px}
+    #roles-insignias button{margin:5px 5px 5px 0}
+    #roles-insignias .ri-status{font-size:13px;overflow-wrap:anywhere;min-height:20px}
+    #roles-insignias .ri-pane[hidden]{display:none!important}
+    #roles-insignias .ri-item{border:1px solid #e1e9e2;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+    #roles-insignias .ri-preview{width:58px;height:58px;object-fit:contain;border:1px solid #e6e9e6;border-radius:10px;background:#fafafa;display:block;margin:5px 0}
+    #roles-insignias .ri-member-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    #roles-insignias .ri-member-badges img{width:30px;height:30px;object-fit:contain;border-radius:50%;border:1px solid #e6c875;background:#fff8df;padding:2px}
+  `;
+  document.head.append(style);
+
+  async function getContext() {
+    const client = db();
+    if (!client) throw Error("Supabase no está conectado.");
+    const { data: userData, error: userError } = await client.auth.getUser();
+    if (userError || !userData.user) throw Error("Debes iniciar sesión.");
+    const user = userData.user;
+    const { data: profile, error } = await client.from("profiles")
+      .select("id,role").eq("id", user.id).single();
+    if (error || !profile) throw Error("No se pudo verificar tu perfil.");
+    const role = profile.role || user.app_metadata?.role || "member";
+    return { client, user, role, isRoot: role === "superadmin" || user.app_metadata?.role === "superadmin",
+      admin: ["admin", "superadmin"].includes(role) || ["admin", "superadmin"].includes(user.app_metadata?.role) };
+  }
+
+  async function showBadges() {
+    const client = db();
+    if (!client) return;
+    const cards = [...document.querySelectorAll("[data-member-id]")];
+    if (!cards.length) return;
+    const { data, error } = await client.from("member_badges")
+      .select("member_id,community_badges(name,image_url)");
+    if (error) { console.warn("Insignias:", error.message); return; }
+    const grouped = {};
+    (data || []).forEach(row => {
+      if (row.community_badges) (grouped[row.member_id] ||= []).push(row.community_badges);
+    });
+    cards.forEach(card => {
+      card.querySelector(".ri-member-badges")?.remove();
+      const badges = grouped[card.dataset.memberId] || [];
+      if (!badges.length) return;
+      const wrap = make("div", undefined, "ri-member-badges");
+      badges.forEach(badge => {
+        const img = make("img");
+        img.src = badge.image_url;
+        img.alt = badge.name;
+        img.title = badge.name;
+        wrap.append(img);
+      });
+      card.querySelector(".member-info")?.append(wrap);
+    });
+  }
+  window.showCommunityBadges = showBadges;
+
+  async function init() {
+    const settings = $("settings");
+    if (!settings || !db()) return;
+    let panel = $("roles-insignias");
+    if (!panel) {
+      panel = make("div", undefined, "card");
+      panel.id = "roles-insignias";
+      settings.append(panel);
+    }
+    try {
+      const ctx = await getContext();
+      if (!ctx.admin) { panel.hidden = true; return; }
+      panel.hidden = false;
+      if (panel.dataset.ready === "1") return;
+      panel.dataset.ready = "1";
+      panel.replaceChildren();
+      panel.append(make("h3", "🛡️ Administración"),
+        make("p", "Gestiona miembros, insignias y roles de la comunidad.", "muted"));
+
+      const nav = make("div", undefined, "ri-nav");
+      const panes = {};
+      const buttons = {};
+      const status = make("p", "", "ri-status");
+      ["miembros", "insignias", "roles"].forEach((key, index) => {
+        const title = ["Miembros", "Insignias", "Roles"][index];
+        const button = make("button", title);
+        button.type = "button";
+        button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+        const pane = make("div", undefined, "ri-pane");
+        pane.hidden = index !== 0;
+        button.addEventListener("click", () => {
+          Object.entries(panes).forEach(([name, item]) => item.hidden = name !== key);
+          Object.entries(buttons).forEach(([name, item]) => item.setAttribute("aria-pressed", String(name === key)));
+          status.textContent = "";
+        });
+        nav.append(button);
+        buttons[key] = button;
+        panes[key] = pane;
+      });
+      panel.append(nav, panes.miembros, panes.insignias, panes.roles, status);
+
+      // MIEMBROS
+      const memberBox = make("div", undefined, "ri-box");
+      memberBox.append(make("h4", "Gestionar miembros"));
+      const member = make("select");
+      const memberRole = make("select");
+      const saveRole = make("button", "Guardar rol", "btn");
+      const deleteMember = make("button", "Eliminar miembro", "btn danger");
+      memberBox.append(make("label", "Miembro"), member,
+        make("label", "Asignar rol"), memberRole, saveRole, deleteMember);
+      panes.miembros.append(memberBox);
+
+      // INSIGNIAS
+      const createBadgeBox = make("div", undefined, "ri-box");
+      createBadgeBox.append(make("h4", "Crear insignia"));
+      const badgeName = make("input"); badgeName.placeholder = "Nombre de la insignia";
+      const badgeDesc = make("input"); badgeDesc.placeholder = "Descripción";
+      const badgeImage = make("input"); badgeImage.type = "file"; badgeImage.accept = "image/png,image/jpeg,image/webp";
+      const createBadge = make("button", "Subir imagen y crear insignia", "btn");
+      createBadgeBox.append(make("label", "Nombre"), badgeName, make("label", "Descripción"), badgeDesc,
+        make("label", "Imagen (PNG, JPG o WebP)"), badgeImage, createBadge);
+      panes.insignias.append(createBadgeBox);
+      const assignBox = make("div", undefined, "ri-box");
+      assignBox.append(make("h4", "Asignar o retirar insignias"));
+      const badgeMember = make("select");
+      const badgeSelect = make("select");
+      const assignBadge = make("button", "Asignar insignia", "btn");
+      const removeBadge = make("button", "Retirar insignia", "btn secondary");
+      assignBox.append(make("label", "Miembro"), badgeMember, make("label", "Insignia"), badgeSelect, assignBadge, removeBadge);
+      panes.insignias.append(assignBox);
+      const badgeList = make("div");
+      panes.insignias.append(make("h4", "Insignias existentes"), badgeList);
+
+      // ROLES
+      const createRoleBox = make("div", undefined, "ri-box");
+      createRoleBox.append(make("h4", "Crear rol"));
+      const roleName = make("input"); roleName.placeholder = "Nombre del rol";
+      const roleDesc = make("input"); roleDesc.placeholder = "Descripción del rol";
+      const createRole = make("button", "Crear rol", "btn");
+      createRoleBox.append(make("label", "Nombre"), roleName, make("label", "Descripción"), roleDesc, createRole);
+      panes.roles.append(createRoleBox);
+      const roleList = make("div");
+      panes.roles.append(make("h4", "Roles existentes"), roleList);
+
+      let members = [], roles = [], badges = [];
+      const standardRoles = [
+        ["member", "Miembro"], ["reciter", "Recitador"], ["imam", "Imam"],
+        ["teacher", "Profesor"], ["volunteer", "Voluntario"], ["admin", "Administrador"]
+      ];
+
+      function fillSelect(select, items, placeholder) {
+        select.replaceChildren();
+        const first = make("option", placeholder); first.value = ""; first.disabled = true; first.selected = true;
+        select.append(first);
+        items.forEach(item => { const option = make("option", item.label); option.value = item.value; select.append(option); });
+      }
+
+      async function refresh() {
+        const [roleResult, memberResult, badgeResult] = await Promise.all([
+          ctx.client.from("community_roles").select("id,name,slug,description,color").order("name"),
+          ctx.client.from("profiles").select("id,first_name,last_name,display_name,role").order("first_name"),
+          ctx.client.from("community_badges").select("id,name,description,image_url,storage_path").order("name")
+        ]);
+        if (roleResult.error) throw roleResult.error;
+        if (memberResult.error) throw memberResult.error;
+        if (badgeResult.error) throw badgeResult.error;
+        roles = roleResult.data || [];
+        members = memberResult.data || [];
+        badges = badgeResult.data || [];
+        const memberOptions = members.map(x => ({ value: x.id, label: ([x.first_name, x.last_name].filter(Boolean).join(" ") || x.display_name || "Miembro") + " · " + (x.role || "member") }));
+        fillSelect(member, memberOptions, "Selecciona un miembro");
+        fillSelect(badgeMember, memberOptions, "Selecciona un miembro");
+        const roleOptions = standardRoles.filter(([value]) => value !== "admin" || ctx.isRoot).map(([value, label]) => ({ value, label }));
+        roles.forEach(x => roleOptions.push({ value: x.slug, label: x.name }));
+        fillSelect(memberRole, roleOptions, "Selecciona un rol");
+        fillSelect(badgeSelect, badges.map(x => ({ value: x.id, label: x.name })), "Selecciona una insignia");
+
+        badgeList.replaceChildren();
+        badges.forEach(badge => {
+          const row = make("div", undefined, "ri-item");
+          const preview = make("img"); preview.className = "ri-preview"; preview.src = badge.image_url; preview.alt = badge.name;
+          const nameInput = make("input"); nameInput.value = badge.name; nameInput.maxLength = 50;
+          const descInput = make("input"); descInput.value = badge.description || ""; descInput.placeholder = "Descripción";
+          const replaceImage = make("input"); replaceImage.type = "file"; replaceImage.accept = "image/png,image/jpeg,image/webp";
+          const save = make("button", "Guardar cambios", "btn");
+          const remove = make("button", "Eliminar insignia", "btn danger");
+          row.append(preview, make("label", "Nombre"), nameInput, make("label", "Descripción"), descInput,
+            make("label", "Cambiar imagen (opcional)"), replaceImage, save, remove);
+          save.onclick = async () => {
+            const name = nameInput.value.trim();
+            if (name.length < 2) { status.textContent = "El nombre debe tener al menos 2 caracteres."; return; }
+            save.disabled = true;
+            try {
+              const changes = { name, description: descInput.value.trim() };
+              const file = replaceImage.files?.[0];
+              let newPath = null;
+              if (file) {
+                if (!imageTypes.includes(file.type) || file.size > 10 * 1024 * 1024) throw Error("Usa PNG, JPG o WebP de máximo 10 MB.");
+                newPath = (crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(16).slice(2)) + "." + extension(file);
+                const { error: uploadError } = await ctx.client.storage.from("badge-images")
+                  .upload(newPath, file, { contentType: file.type, upsert: false });
+                if (uploadError) throw uploadError;
+                changes.image_url = ctx.client.storage.from("badge-images").getPublicUrl(newPath).data.publicUrl;
+                changes.storage_path = newPath;
+              }
+              const { error } = await ctx.client.from("community_badges").update(changes).eq("id", badge.id);
+              if (error) {
+                if (newPath) await ctx.client.storage.from("badge-images").remove([newPath]);
+                throw error;
+              }
+              if (newPath && badge.storage_path) await ctx.client.storage.from("badge-images").remove([badge.storage_path]);
+              status.textContent = "Insignia actualizada.";
+              await refresh(); await showBadges();
+            } catch (error) { status.textContent = "No se pudo guardar: " + error.message; }
+            finally { save.disabled = false; }
+          };
+          remove.onclick = async () => {
+            if (!confirm("¿Eliminar esta insignia y retirarla de todos los miembros?")) return;
+            remove.disabled = true;
+            const { error: assignmentsError } = await ctx.client.from("member_badges").delete().eq("badge_id", badge.id);
+            if (assignmentsError) { status.textContent = assignmentsError.message; remove.disabled = false; return; }
+            const { error } = await ctx.client.from("community_badges").delete().eq("id", badge.id);
+            if (error) { status.textContent = error.message; remove.disabled = false; return; }
+            if (badge.storage_path) await ctx.client.storage.from("badge-images").remove([badge.storage_path]);
+            status.textContent = "Insignia eliminada.";
+            await refresh(); await showBadges();
+          };
+          badgeList.append(row);
+        });
+
+        roleList.replaceChildren();
+        roles.forEach(roleItem => {
+          const row = make("div", undefined, "ri-item");
+          const nameInput = make("input"); nameInput.value = roleItem.name; nameInput.maxLength = 50;
+          const descInput = make("input"); descInput.value = roleItem.description || ""; descInput.placeholder = "Descripción";
+          const slugText = make("p", "Identificador: " + roleItem.slug, "muted");
+          const save = make("button", "Guardar cambios", "btn");
+          const remove = make("button", "Eliminar rol", "btn danger");
+          row.append(make("label", "Nombre del rol"), nameInput, make("label", "Descripción"), descInput, slugText, save, remove);
+          save.onclick = async () => {
+            const name = nameInput.value.trim();
+            if (name.length < 2) { status.textContent = "El nombre debe tener al menos 2 caracteres."; return; }
+            const { error } = await ctx.client.from("community_roles")
+              .update({ name, description: descInput.value.trim() }).eq("id", roleItem.id);
+            status.textContent = error ? error.message : "Rol actualizado.";
+            if (!error) await refresh();
+          };
+          remove.onclick = async () => {
+            const assigned = members.filter(x => x.role === roleItem.slug);
+            const message = assigned.length
+              ? `Este rol está asignado a ${assigned.length} miembro(s). Al eliminarlo, volverán al rol Miembro. ¿Continuar?`
+              : "¿Eliminar este rol?";
+            if (!confirm(message)) return;
+            remove.disabled = true;
+            for (const person of assigned) {
+              const { error } = await ctx.client.rpc("admin_set_member_role", { p_user_id: person.id, p_role: "member" });
+              if (error) { status.textContent = "No se pudo reasignar a todos: " + error.message; remove.disabled = false; return; }
+            }
+            const { error } = await ctx.client.from("community_roles").delete().eq("id", roleItem.id);
+            status.textContent = error ? error.message : "Rol eliminado.";
+            if (!error) await refresh(); else remove.disabled = false;
+          };
+          roleList.append(row);
+        });
+      }
+
+      createBadge.onclick = async () => {
+        const file = badgeImage.files?.[0], name = badgeName.value.trim();
+        if (name.length < 2 || !file) { status.textContent = "Escribe el nombre y selecciona una imagen."; return; }
+        if (!imageTypes.includes(file.type) || file.size > 10 * 1024 * 1024) { status.textContent = "Usa PNG, JPG o WebP de máximo 10 MB."; return; }
+        createBadge.disabled = true;
+        const path = (crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(16).slice(2)) + "." + extension(file);
+        try {
+          const { error: uploadError } = await ctx.client.storage.from("badge-images")
+            .upload(path, file, { contentType: file.type, upsert: false });
+          if (uploadError) throw uploadError;
+          const imageUrl = ctx.client.storage.from("badge-images").getPublicUrl(path).data.publicUrl;
+          const { error } = await ctx.client.from("community_badges").insert({
+            name, description: badgeDesc.value.trim(), image_url: imageUrl, storage_path: path
+          });
+          if (error) { await ctx.client.storage.from("badge-images").remove([path]); throw error; }
+          badgeName.value = ""; badgeDesc.value = ""; badgeImage.value = "";
+          status.textContent = "Insignia creada.";
+          await refresh();
+        } catch (error) { status.textContent = "No se pudo crear: " + error.message; }
+        finally { createBadge.disabled = false; }
+      };
+
+      createRole.onclick = async () => {
+        const name = roleName.value.trim(), roleSlug = slug(name);
+        if (name.length < 2 || roleSlug.length < 2) { status.textContent = "Escribe un nombre válido."; return; }
+        if (["member","reciter","imam","teacher","volunteer","admin","superadmin"].includes(roleSlug)) { status.textContent = "Ese identificador está reservado. Elige otro nombre."; return; }
+        createRole.disabled = true;
+        const { error } = await ctx.client.from("community_roles").insert({ name, slug: roleSlug, description: roleDesc.value.trim() });
+        status.textContent = error ? error.message : "Rol creado.";
+        if (!error) { roleName.value = ""; roleDesc.value = ""; await refresh(); }
+        createRole.disabled = false;
+      };
+
+      saveRole.onclick = async () => {
+        if (!member.value || !memberRole.value) { status.textContent = "Selecciona un miembro y un rol."; return; }
+        saveRole.disabled = true;
+        const { error } = await ctx.client.rpc("admin_set_member_role", { p_user_id: member.value, p_role: memberRole.value });
+        status.textContent = error ? "No se pudo asignar el rol: " + error.message : "Rol asignado correctamente.";
+        if (!error) await refresh();
+        saveRole.disabled = false;
+      };
+
+      deleteMember.onclick = async () => {
+        if (!member.value) { status.textContent = "Selecciona un miembro."; return; }
+        const target = members.find(x => x.id === member.value);
+        const targetName = target ? ([target.first_name, target.last_name].filter(Boolean).join(" ") || target.display_name || "este miembro") : "este miembro";
+        if (!confirm(`¿Eliminar definitivamente la cuenta de ${targetName}? También se borrarán sus registros personales, publicaciones y asignaciones.`)) return;
+        deleteMember.disabled = true;
+        const { data, error } = await ctx.client.functions.invoke("admin-delete-member", { body: { userId: member.value } });
+        status.textContent = error ? "No se pudo eliminar: " + error.message : (data?.message || "Miembro eliminado.");
+        if (!error) { await refresh(); await showBadges(); }
+        deleteMember.disabled = false;
+      };
+
+      assignBadge.onclick = async () => {
+        if (!badgeMember.value || !badgeSelect.value) { status.textContent = "Selecciona un miembro y una insignia."; return; }
+        const { error } = await ctx.client.from("member_badges").upsert({
+          member_id: badgeMember.value, badge_id: badgeSelect.value, assigned_by: ctx.user.id
+        });
+        status.textContent = error ? error.message : "Insignia asignada.";
+        if (!error) await showBadges();
+      };
+      removeBadge.onclick = async () => {
+        if (!badgeMember.value || !badgeSelect.value) { status.textContent = "Selecciona un miembro y una insignia."; return; }
+        const { error } = await ctx.client.from("member_badges").delete()
+          .eq("member_id", badgeMember.value).eq("badge_id", badgeSelect.value);
+        status.textContent = error ? error.message : "Insignia retirada.";
+        if (!error) await showBadges();
+      };
+
+      await refresh();
+    } catch (error) {
+      panel.hidden = false;
+      panel.append(make("p", "No se pudo cargar Administración: " + error.message, "ri-status"));
+      console.error(error);
+    }
+  }
+
+  document.addEventListener("click", event => {
+    if (event.target.closest('[data-go="settings"]')) setTimeout(init, 180);
+  });
+  window.addEventListener("load", () => setTimeout(init, 500));
+  document.addEventListener("DOMContentLoaded", () => setTimeout(init, 500));
+})();

@@ -1,0 +1,377 @@
+(() => {
+  "use strict";
+
+  if (window.__ALS_SETTINGS_V3__) return;
+  window.__ALS_SETTINGS_V3__ = true;
+
+  const $ = id => document.getElementById(id);
+
+  const categories = [
+    {
+      id: "location",
+      icon: "📍",
+      title: "Horarios y ubicación",
+      description: "Ciudad, localización GPS y cálculo de los horarios."
+    },
+    {
+      id: "alerts",
+      icon: "🔔",
+      title: "Notificaciones y Adhan",
+      description: "Avisos de oración, notificaciones y preferencias de sonido."
+    },
+    {
+      id: "language",
+      icon: "🌐",
+      title: "Idiomas",
+      description: "Idioma de la aplicación y preferencias lingüísticas."
+    },
+    {
+      id: "account",
+      icon: "👤",
+      title: "Mi cuenta",
+      description: "Perfil personal, correo electrónico y seguridad."
+    },
+    {
+      id: "admin",
+      icon: "🛡️",
+      title: "Administración",
+      description: "Miembros, roles, insignias, cuentas y notificaciones."
+    },
+    {
+      id: "quran",
+      icon: "📖",
+      title: "Corán y Mushaf",
+      description: "Preferencias de lectura, traducción, recitación y tafsir."
+    },
+    {
+      id: "adhkar",
+      icon: "🤲",
+      title: "Adhkar",
+      description: "Preferencias de adhkar, contadores y progreso."
+    }
+  ];
+
+  function create(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function identifyCategory(card) {
+    if (card.dataset.alsCategory) return card.dataset.alsCategory;
+
+    const id = (card.id || "").toLowerCase();
+    const text = (card.innerText || "").toLowerCase();
+
+    if (id === "alslanguagesettings" ||
+        /idioma|language|español|english|العربية/.test(text)) {
+      return "language";
+    }
+
+    if (id === "roles-insignias" ||
+        id === "als-admin-tools" ||
+        /administración|gestión de miembros|crear rol|insignia|administrador/.test(text)) {
+      return "admin";
+    }
+
+    if (/adhan|notificaci|aviso de oración|sonido|alerta/.test(text)) {
+      return "alerts";
+    }
+
+    if (/horarios|ubicación|ciudad|gps|método de cálculo/.test(text)) {
+      return "location";
+    }
+
+    if (/corán|quran|mushaf|recitador|tafsir|traducción/.test(text)) {
+      return "quran";
+    }
+
+    if (/adhkar|súplicas|recuerdos islámicos/.test(text)) {
+      return "adhkar";
+    }
+
+    if (/cuenta|perfil|correo electrónico|contraseña|seguridad/.test(text)) {
+      return "account";
+    }
+
+    return "account";
+  }
+
+  function openModule(id) {
+    const target = $(id);
+    if (!target) {
+      alert("Esta sección todavía no está disponible.");
+      return;
+    }
+
+    if (typeof window.go === "function") {
+      window.go(id);
+      return;
+    }
+
+    const button = document.querySelector(`[data-go="${id}"]`);
+    if (button) button.click();
+  }
+
+  function addModuleLink(container, module, label) {
+    const button = create("button", label, "btn secondary");
+    button.type = "button";
+    button.addEventListener("click", () => openModule(module));
+    container.append(button);
+  }
+
+  function init() {
+    const settings = $("settings");
+
+    if (!settings || settings.dataset.alsCategoriesReady === "1") {
+      return;
+    }
+
+    const cards = [...settings.children].filter(element =>
+      element.classList?.contains("card") ||
+      element.classList?.contains("als-admin-panel") ||
+      element.id === "roles-insignias" ||
+      element.id === "als-admin-tools"
+    );
+
+    const grouped = Object.fromEntries(
+      categories.map(category => [category.id, []])
+    );
+
+    cards.forEach(card => {
+      const category = identifyCategory(card);
+      if (grouped[category]) {
+        grouped[category].push(card);
+      } else {
+        grouped.account.push(card);
+      }
+    });
+
+    const style = create("style");
+    style.textContent = `
+      #als-settings-categories {
+        margin-top: 16px;
+      }
+
+      #als-settings-categories .als-settings-nav {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+      }
+
+      #als-settings-categories .als-category {
+        display: block;
+        width: 100%;
+        min-height: 92px;
+        padding: 16px;
+        text-align: left;
+        border: 1px solid #dce5dd;
+        border-radius: 14px;
+        background: var(--card, #fff);
+        color: var(--text, #183d2b);
+        cursor: pointer;
+        transition: transform .15s ease, border-color .15s ease;
+      }
+
+      #als-settings-categories .als-category:active {
+        transform: scale(.98);
+      }
+
+      #als-settings-categories .als-category strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 7px;
+      }
+
+      #als-settings-categories .als-category small {
+        display: block;
+        line-height: 1.45;
+        opacity: .75;
+      }
+
+      #als-settings-categories .als-detail {
+        display: none;
+      }
+
+      #als-settings-categories .als-detail.active {
+        display: block;
+      }
+
+      #als-settings-categories .als-detail-title {
+        margin: 12px 0;
+      }
+
+      #als-settings-categories .als-detail-description {
+        opacity: .75;
+        margin-bottom: 16px;
+      }
+
+      #als-settings-categories .als-empty {
+        padding: 16px;
+        border: 1px solid #dce5dd;
+        border-radius: 12px;
+        margin: 12px 0;
+      }
+
+      #als-settings-categories .als-empty p {
+        line-height: 1.55;
+      }
+
+      #als-settings-categories .als-back {
+        margin-bottom: 12px;
+      }
+
+      #als-settings-categories .als-detail > .card {
+        margin: 12px 0;
+      }
+
+      @media (max-width: 480px) {
+        #als-settings-categories .als-settings-nav {
+          grid-template-columns: 1fr;
+        }
+      }
+    `;
+    document.head.append(style);
+
+    const shell = create("div");
+    shell.id = "als-settings-categories";
+
+    const nav = create("div");
+    nav.className = "als-settings-nav";
+
+    const detail = create("div");
+    detail.className = "als-settings-detail";
+
+    const back = create("button", "← Volver a los 7 ajustes", "btn secondary als-back");
+    back.type = "button";
+    detail.append(back);
+
+    const panels = {};
+
+    function showHome() {
+      detail.classList.remove("active");
+      nav.hidden = false;
+
+      Object.values(panels).forEach(panel => {
+        panel.classList.remove("active");
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showCategory(category) {
+      const panel = panels[category.id];
+      if (!panel) return;
+
+      nav.hidden = true;
+
+      Object.values(panels).forEach(item => {
+        item.classList.remove("active");
+      });
+
+      panel.classList.add("active");
+      detail.classList.add("active");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    categories.forEach(category => {
+      const button = create("button", undefined, "als-category");
+      button.type = "button";
+
+      const title = create(
+        "strong",
+        `${category.icon} ${category.title}`
+      );
+
+      const description = create("small", category.description);
+
+      button.append(title, description);
+      button.addEventListener("click", () => showCategory(category));
+
+      nav.append(button);
+
+      const panel = create("div");
+      panel.className = "als-detail";
+      panel.dataset.category = category.id;
+
+      const heading = create(
+        "h3",
+        `${category.icon} ${category.title}`,
+        "als-detail-title"
+      );
+
+      const intro = create(
+        "p",
+        category.description,
+        "als-detail-description"
+      );
+
+      panel.append(heading, intro);
+
+      grouped[category.id].forEach(card => {
+        card.hidden = false;
+        panel.append(card);
+      });
+
+      if (grouped[category.id].length === 0) {
+        const empty = create("div", undefined, "als-empty");
+
+        const messages = {
+          account: "Aquí se agruparán los ajustes del perfil, correo electrónico y seguridad de la cuenta.",
+          quran: "Aquí se agruparán los ajustes del lector del Corán y del Mushaf.",
+          adhkar: "Aquí se agruparán los ajustes de los adhkar, sus contadores y el progreso.",
+          admin: "Las herramientas administrativas aparecerán aquí cuando estén disponibles para tu cuenta.",
+          language: "Aquí se mostrarán las preferencias de idioma disponibles."
+        };
+
+        empty.append(create("p", messages[category.id] ||
+          "Todavía no hay controles configurados en este apartado."));
+
+        if (category.id === "account") {
+          addModuleLink(empty, "community", "Abrir comunidad y miembros");
+        } else if (category.id === "quran") {
+          addModuleLink(empty, "quran", "Abrir el Corán");
+        } else if (category.id === "adhkar") {
+          addModuleLink(empty, "adhkar", "Abrir Adhkar");
+        }
+
+        panel.append(empty);
+      }
+
+      panels[category.id] = panel;
+      detail.append(panel);
+    });
+
+    back.addEventListener("click", showHome);
+
+    cards.forEach(card => {
+      card.hidden = true;
+    });
+
+    shell.append(nav, detail);
+    settings.append(shell);
+
+    settings.dataset.alsCategoriesReady = "1";
+    showHome();
+  }
+
+  function start() {
+    setTimeout(init, 1800);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+
+  window.addEventListener("load", start, { once: true });
+
+  document.addEventListener("click", event => {
+    if (event.target.closest('[data-go="settings"]')) {
+      setTimeout(init, 500);
+    }
+  });
+})();

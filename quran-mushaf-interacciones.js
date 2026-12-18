@@ -593,56 +593,16 @@
   }
 
   async function salirAlInicio() {
-    const sb = window.mezquitaSupabase;
+    const respuesta = prompt('¿Cuántas ayat has leído?');
 
-    if (!sb) {
-      alert('No se ha conectado la cuenta. No se puede registrar la lectura.');
-      window.ALS_MUSHAF?.close();
-      document.querySelector('[data-go="home"]')?.click();
-      return;
-    }
-
-    try {
-      const { data, error } = await sb.auth.getSession();
-
-      if (error || !data?.session) {
-        alert('Inicia sesión para registrar tu lectura en el podio.');
-        window.ALS_MUSHAF?.close();
-        document.querySelector('[data-go="home"]')?.click();
-        return;
-      }
-    } catch (error) {
-      console.error(error);
-      alert('No se pudo comprobar tu sesión.');
-      window.ALS_MUSHAF?.close();
-      document.querySelector('[data-go="home"]')?.click();
-      return;
-    }
-
-    const respuesta = prompt('¿Cuántas aleyas has leído? (1–6236)');
-
-    if (respuesta !== null) {
+    if (respuesta !== null && respuesta.trim() !== '') {
       const cantidad = Number(respuesta.trim());
 
-      if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 6236) {
-        alert('Introduce un número entero entre 1 y 6236. No se ha registrado nada.');
-        return;
-      }
-
-      if (confirm('¿Confirmas registrar ' + cantidad +
-          ' aleyas en el podio de la comunidad?')) {
+      if (Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 6236) {
         const queue = readQueue();
         queue.push({ id: newSessionId(), count: cantidad });
         writeQueue(queue);
-
         await sincronizarLecturas();
-
-        if (readQueue().length) {
-          alert('La lectura queda pendiente en este dispositivo y se sincronizará cuando vuelva la conexión.');
-        } else {
-          alert('Se han registrado ' + cantidad +
-            ' aleyas. El podio se actualizará con este registro.');
-        }
       }
     }
 

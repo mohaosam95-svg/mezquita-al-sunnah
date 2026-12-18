@@ -1,0 +1,160 @@
+(() => {
+  "use strict";
+  if (window.__ALS_SETTINGS_V2__) return;
+  window.__ALS_SETTINGS_V2__ = true;
+
+  const $ = id => document.getElementById(id);
+  const make = (tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  };
+
+  function splitPrayerCard(settings) {
+    const card = [...settings.children].find(el =>
+      el.classList?.contains("card") &&
+      /horarios|ubicaci/i.test(el.innerText || "")
+    );
+    if (!card || card.dataset.alsSplit) return;
+    const children = [...card.childNodes];
+    const secondHeading = children.findIndex((node, i) =>
+      i > 0 && node.nodeType === 1 && node.tagName === "H3"
+    );
+    if (secondHeading < 0) return;
+
+    const first = make("div", undefined, "card");
+    const second = make("div", undefined, "card");
+    children.forEach((node, i) => {
+      (i < secondHeading ? first : second).append(node);
+    });
+    card.replaceWith(first, second);
+    first.dataset.alsCategory = "location";
+    second.dataset.alsCategory = "alerts";
+    card.dataset.alsSplit = "1";
+  }
+
+  function init() {
+    const settings = $("settings");
+    if (!settings || settings.dataset.alsCategoriesReady) return;
+    splitPrayerCard(settings);
+
+    const originalCards = [...settings.children].filter(el =>
+      el.classList?.contains("card") || el.classList?.contains("als-admin-panel") ||
+      el.id === "roles-insignias" || el.id === "als-admin-tools"
+    );
+
+    const shell = make("div");
+    shell.id = "als-settings-categories";
+    const nav = make("div");
+    nav.className = "als-settings-nav";
+    const detail = make("div");
+    detail.className = "als-settings-detail";
+    const back = make("button", "← Volver a ajustes");
+    back.type = "button";
+    back.hidden = true;
+    detail.append(back);
+    shell.append(nav, detail);
+
+    const style = make("style");
+    style.textContent = `
+      #als-settings-categories .als-settings-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+      #als-settings-categories .als-category{display:block;width:100%;text-align:left;padding:16px;border:1px solid #dce5dd;border-radius:13px;background:#fff;color:#183d2b}
+      #als-settings-categories .als-category strong{display:block;font-size:16px}
+      #als-settings-categories .als-category small{display:block;margin-top:5px;color:#68776c}
+      #als-settings-categories .als-settings-detail>.card{margin-top:12px}
+    `;
+    document.head.append(style);
+
+    const categories = [
+      ["location","📍 Horarios y ubicación","Ciudad, método de cálculo y localización"],
+      ["alerts","🔔 Notificaciones y Adhan","Avisos de oración, sonido y notificaciones"],
+      ["language","🌐 Idiomas","Español, inglés y árabe"],
+      ["account","👤 Mi cuenta","Tu perfil y la comunidad"],
+      ["quran","📖 Corán y Mushaf","Lectura, traducción y preferencias"],
+      ["adhkar","🤲 Adhkar","Recuerdos y súplicas"],
+      ["admin","🛡️ Administración","Gestión de miembros, roles, insignias y avisos"]
+    ];
+
+    function categoryOf(card) {
+      if (card.dataset.alsCategory) return card.dataset.alsCategory;
+      if (card.id === "alsLanguageSettings") return "language";
+      if (["roles-insignias","als-admin-tools"].includes(card.id)) return "admin";
+      const text = (card.innerText || "").toLowerCase();
+      if (/notific|adhan|aviso de oración|sonido|alerta/.test(text)) return "alerts";
+      if (/idioma|language|اللغة/.test(text)) return "language";
+      if (/horario|ubicación|ciudad|gps|cálculo/.test(text)) return "location";
+      if (/cuenta|perfil/.test(text)) return "account";
+      return "account";
+    }
+
+    const grouped = {};
+    categories.forEach(([id]) => grouped[id] = []);
+    originalCards.forEach(card => {
+      const id = categoryOf(card);
+      (grouped[id] || grouped.account).push(card);
+    });
+
+    categories.forEach(([id, title, description]) => {
+      const button = make("button", undefined, "als-category");
+      button.type = "button";
+      const strong = make("strong", title);
+      const small = make("small", description);
+      button.append(strong, small);
+      if (id === "admin") {
+        button.hidden = !grouped.admin.length;
+      }
+      button.onclick = () => {
+        nav.hidden = true;
+        detail.replaceChildren(back);
+        back.hidden = false;
+
+        if (grouped[id].length) {
+          grouped[id].forEach(card => {
+            card.hidden = false;
+            detail.append(card);
+          });
+        } else {
+          const message = {
+            account: "Puedes consultar tu perfil en Comunidad y miembros.",
+            quran: "Abre la sección Corán desde el menú principal para leer.",
+            adhkar: "Abre la sección Adhkar desde el menú principal."
+          }[id] || "No hay opciones disponibles en esta sección todavía.";
+          detail.append(make("p", message));
+          const destination = id === "quran" ? "quran" : id === "adhkar" ? "adhkar" : "community";
+          const go = make("button", "Abrir sección");
+          go.onclick = () => {
+            document.querySelector(`[data-go="${destination}"]`)?.click();
+          };
+          detail.append(go);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      nav.append(button);
+    });
+
+    back.onclick = () => {
+      detail.replaceChildren(back);
+      back.hidden = true;
+      nav.hidden = false;
+      originalCards.forEach(card => {
+        card.hidden = true;
+        settings.append(card);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    originalCards.forEach(card => {
+      card.hidden = true;
+      detail.append(card);
+    });
+    settings.append(shell);
+    settings.dataset.alsCategoriesReady = "1";
+  }
+
+  window.addEventListener("load", () => setTimeout(init, 1600));
+  document.addEventListener("DOMContentLoaded", () => setTimeout(init, 1600));
+  document.addEventListener("click", e => {
+    if (e.target.closest('[data-go="settings"]')) setTimeout(init, 400);
+  });
+})();

@@ -1,7 +1,14 @@
 (() => {
   const URL = "https://faqfipofrexhbyhycjfq.supabase.co";
   const KEY = "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
-  const sb = window.supabase.createClient(URL, KEY);
+  const sb = window.supabase.createClient(URL, KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: window.localStorage
+    }
+  });
   window.mezquitaSupabase = sb;
 
   const style = document.createElement("style");
@@ -32,11 +39,6 @@
     #masjid-auth-gate .auth-status {
       font-size:14px;min-height:40px;margin-top:12px;
       overflow-wrap:anywhere;
-    }
-    #masjid-logout {
-      position:fixed;right:12px;top:12px;z-index:99999;
-      border:0;border-radius:20px;padding:10px 14px;
-      background:#14532d;color:white;
     }
 
     .member-profile {
@@ -240,10 +242,27 @@
   logout.id = "masjid-logout";
   logout.textContent = "Cerrar sesión";
   logout.hidden = true;
-  document.body.appendChild(logout);
+  logout.className = "btn danger";
+  logout.style.marginTop = "12px";
+  logout.style.width = "100%";
+  const accountActions = document.getElementById("settingsAccountActions");
+  (accountActions || document.body).appendChild(logout);
 
   logout.onclick = async () => {
-    await sb.auth.signOut();
+    if (!confirm("¿Quieres cerrar sesión en este dispositivo?")) return;
+
+    logout.disabled = true;
+    logout.textContent = "Cerrando sesión...";
+
+    const { error } = await sb.auth.signOut({ scope: "local" });
+
+    if (error) {
+      alert("No se pudo cerrar la sesión: " + error.message);
+      logout.disabled = false;
+      logout.textContent = "Cerrar sesión";
+      return;
+    }
+
     location.reload();
   };
 

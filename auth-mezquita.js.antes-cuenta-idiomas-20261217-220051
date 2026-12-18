@@ -1,0 +1,500 @@
+(() => {
+  const URL = "https://faqfipofrexhbyhycjfq.supabase.co";
+  const KEY = "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
+  const sb = window.supabase.createClient(URL, KEY);
+  window.mezquitaSupabase = sb;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #masjid-auth-gate {
+      position:fixed;inset:0;z-index:999999;background:#f4f1e8;
+      display:flex;align-items:center;justify-content:center;
+      padding:20px;font-family:system-ui,sans-serif;
+    }
+    #masjid-auth-gate .auth-card {
+      width:100%;max-width:420px;background:white;padding:28px;
+      border-radius:22px;box-shadow:0 12px 45px #0002;
+      text-align:center;color:#183d2b;
+    }
+    #masjid-auth-gate h2 {margin:8px 0}
+    #masjid-auth-gate input {
+      box-sizing:border-box;width:100%;padding:14px;margin:7px 0;
+      border:1px solid #ddd;border-radius:12px;font-size:16px;
+    }
+    #masjid-auth-gate button {
+      width:100%;padding:14px;margin-top:10px;border:0;
+      border-radius:12px;background:#14532d;color:white;
+      font-size:16px;font-weight:600;
+    }
+    #masjid-auth-gate .auth-secondary {
+      background:#eee;color:#183d2b;
+    }
+    #masjid-auth-gate .auth-status {
+      font-size:14px;min-height:40px;margin-top:12px;
+      overflow-wrap:anywhere;
+    }
+    #masjid-logout {
+      position:fixed;right:12px;top:12px;z-index:99999;
+      border:0;border-radius:20px;padding:10px 14px;
+      background:#14532d;color:white;
+    }
+
+    .member-profile {
+      display:flex;align-items:center;gap:15px;
+      padding:17px;margin:14px 0;border-radius:17px;
+      background:#fff;border:1px solid #e1e9e2;
+      box-shadow:0 4px 14px #173c2810;
+    }
+    .member-avatar {
+      width:88px;height:88px;min-width:88px;
+      border-radius:15px;overflow:hidden;
+      background:#e9eee9;display:flex;
+      align-items:center;justify-content:center;
+    }
+    .member-avatar img {
+      width:100%;height:100%;object-fit:cover;
+    }
+    .member-avatar svg {
+      width:55px;height:55px;fill:#829487;
+    }
+    .member-info {min-width:0;flex:1}
+    .member-info strong {
+      display:block;color:#183d2b;font-size:16px;
+      overflow-wrap:anywhere;
+    }
+    .member-info small {
+      display:block;color:#718075;margin-top:5px;
+    }
+    .member-role {
+      display:inline-block;margin-top:7px;padding:5px 9px;
+      background:#e8f1e9;color:#245b37;
+      border-radius:20px;font-size:11px;font-weight:700;
+    }
+    .member-upload {
+      margin-top:10px;border:0;border-radius:10px;
+      background:#14532d;color:white;padding:9px 12px;
+      font-size:12px;font-weight:700;
+    }
+    .member-list-title {
+      margin:22px 0 8px;color:#183d2b;
+    }
+    .member-list-card {
+      display:flex;align-items:center;gap:12px;
+      background:white;border:1px solid #e5eae5;
+      padding:12px;border-radius:14px;margin:9px 0;
+    }
+    .member-list-card .member-avatar {
+      width:54px;height:54px;min-width:54px;border-radius:12px;
+    }
+    .member-list-card .member-avatar svg {
+      width:36px;height:36px;
+    }
+    .member-status {
+      font-size:13px;color:#64756a;margin:10px 0;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const gate = document.createElement("div");
+  gate.id = "masjid-auth-gate";
+  gate.innerHTML = `
+    <div class="auth-card">
+      <div style="font-size:45px">🕌</div>
+      <h2>Mezquita Al-Sunnah</h2>
+      <p>Bienvenido a nuestra comunidad</p>
+
+      <form id="masjid-login">
+        <input id="auth-email" type="email"
+          placeholder="Correo electrónico" required>
+        <input id="auth-password" type="password"
+          placeholder="Contraseña" required minlength="6">
+        <button type="submit">Iniciar sesión</button>
+      </form>
+
+      <form id="masjid-register" hidden>
+        <input id="auth-name" placeholder="Nombre completo" required>
+        <input id="auth-name-ar" placeholder="الاسم بالعربية">
+        <input id="auth-email-register" type="email"
+          placeholder="Correo electrónico" required>
+        <input id="auth-password-register" type="password"
+          placeholder="Crear contraseña" required minlength="8">
+        <button type="submit">Crear cuenta</button>
+      </form>
+
+      <button id="auth-toggle" class="auth-secondary">
+        Crear una cuenta nueva
+      </button>
+      <button id="auth-reset" class="auth-secondary">
+        He olvidado mi contraseña
+      </button>
+      <p id="auth-status" class="auth-status" role="status"></p>
+    </div>
+  `;
+  document.body.appendChild(gate);
+
+  const $ = id => document.getElementById(id);
+  const status = message => $("auth-status").textContent = message;
+
+  $("auth-toggle").onclick = () => {
+    const registering = $("masjid-register").hidden;
+    $("masjid-register").hidden = !registering;
+    $("masjid-login").hidden = registering;
+    $("auth-reset").hidden = registering;
+    $("auth-toggle").textContent = registering
+      ? "Ya tengo una cuenta"
+      : "Crear una cuenta nueva";
+    status("");
+  };
+
+  $("masjid-register").onsubmit = async e => {
+    e.preventDefault();
+
+    const name = $("auth-name").value.trim();
+    const arabic = $("auth-name-ar").value.trim();
+    const email = $("auth-email-register").value.trim();
+    const password = $("auth-password-register").value;
+
+    status("Creando tu cuenta...");
+
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: location.origin + location.pathname,
+        data: {
+          full_name: name,
+          name,
+          display_name_ar: arabic
+        }
+      }
+    });
+
+    if (error) {
+      status("No se pudo crear la cuenta: " + error.message);
+      return;
+    }
+
+    if (data.session) {
+      await saveProfile(data.user.id, name, arabic);
+      status("Cuenta creada correctamente.");
+      return;
+    }
+
+    const card = gate.querySelector(".auth-card");
+    card.innerHTML = `
+      <div style="font-size:55px">✉️</div>
+      <h2>¡Ya casi estás dentro!</h2>
+      <p>Hemos registrado tu cuenta.</p>
+      <p>Revisa tu correo electrónico y pulsa el enlace de confirmación para activar tu cuenta.</p>
+      <p style="font-weight:bold;overflow-wrap:anywhere"></p>
+      <p style="font-size:13px;color:#718075">
+        Si no aparece, revisa también la carpeta de spam.
+      </p>
+      <button id="auth-back">Volver al inicio de sesión</button>
+    `;
+    card.querySelector("p:nth-of-type(3)").textContent = email;
+    $("auth-back").onclick = () => location.reload();
+  };
+
+  async function saveProfile(id, name, arabic) {
+    const parts = name.split(/\s+/);
+    const { error } = await sb.from("profiles").update({
+      first_name: parts[0] || "",
+      last_name: parts.slice(1).join(" "),
+      display_name: name,
+      display_name_ar: arabic || null
+    }).eq("id", id);
+
+    if (error) console.error("Perfil:", error.message);
+  }
+
+  $("masjid-login").onsubmit = async e => {
+    e.preventDefault();
+    status("Iniciando sesión...");
+
+    const { error } = await sb.auth.signInWithPassword({
+      email: $("auth-email").value.trim(),
+      password: $("auth-password").value
+    });
+
+    if (error) status("Error: " + error.message);
+  };
+
+  $("auth-reset").onclick = async () => {
+    const email = $("auth-email").value.trim();
+    if (!email) {
+      status("Escribe primero tu correo electrónico.");
+      return;
+    }
+
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: location.origin + location.pathname
+    });
+
+    status(error
+      ? error.message
+      : "Revisa tu correo para restablecer la contraseña.");
+  };
+
+  const logout = document.createElement("button");
+  logout.id = "masjid-logout";
+  logout.textContent = "Cerrar sesión";
+  logout.hidden = true;
+  document.body.appendChild(logout);
+
+  logout.onclick = async () => {
+    await sb.auth.signOut();
+    location.reload();
+  };
+
+  function avatar(url, name) {
+    const box = document.createElement("div");
+    box.className = "member-avatar";
+
+    if (url) {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Foto de " + name;
+      img.onerror = () => {
+        box.innerHTML = personIcon;
+      };
+      box.appendChild(img);
+    } else {
+      box.innerHTML = personIcon;
+    }
+
+    return box;
+  }
+
+  const personIcon = `
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="21" r="13"></circle>
+      <path d="M7 60c0-15 10-24 25-24s25 9 25 24z"></path>
+    </svg>
+  `;
+
+  function roleName(role, isSuperadmin) {
+    if (isSuperadmin) return "Administrador principal";
+    const roles = {
+      admin: "Administrador",
+      member: "Miembro",
+      reciter: "Recitador",
+      imam: "Imam",
+      teacher: "Profesor",
+      volunteer: "Voluntario"
+    };
+    return roles[role] || "Miembro";
+  }
+
+  function makeMemberCard(profile, own = false, superadmin = false) {
+    const name = [
+      profile.first_name,
+      profile.last_name
+    ].filter(Boolean).join(" ") ||
+      profile.display_name ||
+      "Miembro";
+
+    const card = document.createElement("div");
+    card.className = own ? "member-profile" : "member-list-card";
+    card.dataset.memberId = profile.id;
+
+    card.appendChild(avatar(profile.avatar_url, name));
+
+    const info = document.createElement("div");
+    info.className = "member-info";
+
+    const strong = document.createElement("strong");
+    strong.textContent = name;
+
+    const role = document.createElement("span");
+    role.className = "member-role";
+    role.textContent = roleName(profile.role, superadmin);
+
+    info.append(strong, role);
+
+    if (profile.display_name_ar) {
+      const arabic = document.createElement("small");
+      arabic.textContent = profile.display_name_ar;
+      info.appendChild(arabic);
+    }
+
+    if (own) {
+      const upload = document.createElement("button");
+      upload.className = "member-upload";
+      upload.textContent = profile.avatar_url
+        ? "Cambiar fotografía"
+        : "＋ Subir mi fotografía";
+
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/jpeg,image/png,image/webp";
+      input.hidden = true;
+
+      upload.onclick = () => input.click();
+
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          alert("Elige una imagen JPG, PNG o WebP.");
+          return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+          alert("La fotografía no puede superar los 3 MB.");
+          return;
+        }
+
+        upload.disabled = true;
+        upload.textContent = "Subiendo fotografía...";
+
+        try {
+          const ext = file.type === "image/png" ? "png" :
+            file.type === "image/webp" ? "webp" : "jpg";
+
+          const path = `${profile.id}/avatar.${ext}`;
+
+          const { error: uploadError } = await sb.storage
+            .from("avatars")
+            .upload(path, file, {
+              upsert: true,
+              contentType: file.type,
+              cacheControl: "3600"
+            });
+
+          if (uploadError) throw uploadError;
+
+          const { data } = sb.storage
+            .from("avatars")
+            .getPublicUrl(path);
+
+          const { error: profileError } = await sb
+            .from("profiles")
+            .update({ avatar_url: data.publicUrl })
+            .eq("id", profile.id);
+
+          if (profileError) throw profileError;
+
+          alert("¡Fotografía actualizada!");
+          await loadCommunity();
+        } catch (error) {
+          console.error(error);
+          alert("No se pudo subir la fotografía: " + error.message);
+          upload.disabled = false;
+          upload.textContent = "＋ Subir mi fotografía";
+        }
+      };
+
+      info.append(upload, input);
+    }
+
+    card.appendChild(info);
+    return card;
+  }
+
+  async function renderCommunity() {
+    const section = document.getElementById("community");
+    if (!section) return;
+
+    const back = section.querySelector(".back");
+    section.innerHTML = "";
+    if (back) section.appendChild(back);
+
+    const title = document.createElement("h3");
+    title.textContent = "👥 Comunidad y miembros";
+    section.appendChild(title);
+
+    const { data: userData } = await sb.auth.getUser();
+    const user = userData.user;
+    if (!user) return;
+
+    const { data: profile, error } = await sb
+      .from("profiles")
+      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url")
+      .eq("id", user.id)
+      .single();
+
+    if (error || !profile) {
+      const msg = document.createElement("p");
+      msg.className = "member-status";
+      msg.textContent = "No se pudo cargar tu perfil.";
+      section.appendChild(msg);
+      console.error(error);
+      return;
+    }
+
+    const isSuperadmin = user.app_metadata?.role === "superadmin";
+    const myTitle = document.createElement("h4");
+    myTitle.className = "member-list-title";
+    myTitle.textContent = "Mi tarjeta de miembro";
+    section.appendChild(myTitle);
+    section.appendChild(makeMemberCard(profile, true, isSuperadmin));
+
+    const listTitle = document.createElement("h4");
+    listTitle.className = "member-list-title";
+    listTitle.textContent = "Miembros de la comunidad";
+    section.appendChild(listTitle);
+
+    const list = document.createElement("div");
+    list.className = "member-directory";
+    section.appendChild(list);
+
+    const { data: members, error: membersError } = await sb
+      .from("profiles")
+      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url")
+      .order("first_name", { ascending: true });
+
+    if (membersError) {
+      const msg = document.createElement("p");
+      msg.className = "member-status";
+      msg.textContent = "No se pudo cargar el directorio de miembros.";
+      list.appendChild(msg);
+      console.error(membersError);
+      return;
+    }
+
+    (members || []).forEach(member => {
+      const row = makeMemberCard(
+        member,
+        false,
+        member.id === user.id && isSuperadmin
+      );
+      list.appendChild(row);
+    });
+    if (window.showCommunityBadges) await window.showCommunityBadges();
+  }
+
+  // Evita que varias actualizaciones de sesión dibujen la comunidad a la vez.
+  let communityLoadPromise = null;
+
+  async function loadCommunity() {
+    if (communityLoadPromise) return communityLoadPromise;
+
+    communityLoadPromise = renderCommunity();
+
+    try {
+      await communityLoadPromise;
+    } finally {
+      communityLoadPromise = null;
+    }
+  }
+
+  async function refreshSession(session) {
+    gate.style.display = session ? "none" : "flex";
+    logout.hidden = !session;
+
+    if (session) {
+      await loadCommunity();
+    }
+  }
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => refreshSession(session), 0);
+  });
+
+  sb.auth.getSession().then(({ data, error }) => {
+    if (error) status(error.message);
+    refreshSession(data.session);
+  });
+})();
