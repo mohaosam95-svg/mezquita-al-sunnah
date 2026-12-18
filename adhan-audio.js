@@ -85,6 +85,8 @@
     window.location.href = "alsunnah://configure-adhan?" + params.toString();
   }
   document.getElementById("activateNativeAdhan")?.addEventListener("click", activateNativeAdhan);
+  const nativeAdhanButton = document.getElementById("activateNativeAdhan");
+  if (nativeAdhanButton && !/Android/i.test(navigator.userAgent)) nativeAdhanButton.hidden = true;
 
   window.activateNativeAdhan = activateNativeAdhan;
   window.playSelectedAdhan = playSelectedAdhan;
