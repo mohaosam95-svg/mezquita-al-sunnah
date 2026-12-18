@@ -77,7 +77,22 @@
       "Muy grande":"Very large",
       "Extra grande":"Extra large",
       "Preferencias de oración sincronizadas con tu cuenta.":"Prayer preferences synced to your account.",
-      "Preferencias de oración cargadas desde tu cuenta.":"Prayer preferences loaded from your account."
+      "Preferencias de oración cargadas desde tu cuenta.":"Prayer preferences loaded from your account.",
+      "Cambiar contraseña":"Change password",
+      "Enviar enlace de recuperación":"Send recovery link",
+      "Nueva contraseña":"New password",
+      "Repite la nueva contraseña":"Repeat new password",
+      "Guardar contraseña":"Save password",
+      "Cancelar":"Cancel",
+      "Cerrar sesión":"Sign out",
+      "La contraseña debe tener al menos 8 caracteres.":"The password must contain at least 8 characters.",
+      "Las contraseñas no coinciden.":"The passwords do not match.",
+      "Actualizando contraseña...":"Updating password...",
+      "Contraseña actualizada correctamente.":"Password updated successfully.",
+      "No se pudo identificar tu correo.":"Could not identify your email address.",
+      "Te hemos enviado un enlace para cambiar la contraseña.":"We sent you a link to change your password.",
+      "No se pudo enviar el enlace:":"Could not send the link:",
+      "No se pudo actualizar la contraseña:":"Could not update the password:"
     },
     ar: {
       "Servicios de la mezquita":"خدمات المسجد",
@@ -147,7 +162,22 @@
       "Muy grande":"كبير جداً",
       "Extra grande":"كبير جداً جداً",
       "Preferencias de oración sincronizadas con tu cuenta.":"تمت مزامنة تفضيلات الصلاة مع حسابك.",
-      "Preferencias de oración cargadas desde tu cuenta.":"تم تحميل تفضيلات الصلاة من حسابك."
+      "Preferencias de oración cargadas desde tu cuenta.":"تم تحميل تفضيلات الصلاة من حسابك.",
+      "Cambiar contraseña":"تغيير كلمة المرور",
+      "Enviar enlace de recuperación":"إرسال رابط الاستعادة",
+      "Nueva contraseña":"كلمة المرور الجديدة",
+      "Repite la nueva contraseña":"أعد كتابة كلمة المرور الجديدة",
+      "Guardar contraseña":"حفظ كلمة المرور",
+      "Cancelar":"إلغاء",
+      "Cerrar sesión":"تسجيل الخروج",
+      "La contraseña debe tener al menos 8 caracteres.":"يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "Las contraseñas no coinciden.":"كلمتا المرور غير متطابقتين.",
+      "Actualizando contraseña...":"جارٍ تحديث كلمة المرور...",
+      "Contraseña actualizada correctamente.":"تم تحديث كلمة المرور بنجاح.",
+      "No se pudo identificar tu correo.":"تعذر تحديد بريدك الإلكتروني.",
+      "Te hemos enviado un enlace para cambiar la contraseña.":"أرسلنا إليك رابطاً لتغيير كلمة المرور.",
+      "No se pudo enviar el enlace:":"تعذر إرسال الرابط:",
+      "No se pudo actualizar la contraseña:":"تعذر تحديث كلمة المرور:"
     }
   };
 
