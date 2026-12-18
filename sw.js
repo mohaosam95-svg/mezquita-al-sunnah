@@ -1,4 +1,4 @@
-const CACHE = "al-sunnah-shell-v14";
+const CACHE = "al-sunnah-shell-v15";
 const FILES = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ const FILES = [
   "./visitas-gps.js?v=20261218-session-guard1",
   "./podios-sincronizados.js?v=20261218-prayer-queue1",
   "./integracion-total.js?v=20261218-audit1",
-  "./actualizacion-integral-alsunnah.js?v=20261218-language8",
+  "./actualizacion-integral-alsunnah.js?v=20261218-language9",
   "./cargando-global.js",
   "./podios-vistas.js?v=20261218-audit1",
   "./quran-vector-engine.bundle.js",
