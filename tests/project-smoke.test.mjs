@@ -133,6 +133,33 @@ test("la aplicación conserva exactamente las siete categorías de ajustes", () 
   assert.deepEqual(ids, ["location","alerts","language","account","admin","quran","adhkar"]);
 });
 
+test("los idiomas incluyen traducciones para las funciones principales de la interfaz", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  const html = read("index.html");
+  for (const phrase of [
+    "📿 Tasbih digital",
+    "🕌 Mis rezos de hoy",
+    "⚙️ Horarios y ubicación",
+    "🔔 Avisos de oración",
+    "👥 Comunidad y miembros",
+    "Calcular desde mi ubicación",
+    "Abre el Mushaf para leer el Corán",
+    "Consulta los adhkar disponibles"
+  ]) assert.ok(html.includes(phrase), "Falta el texto base: " + phrase);
+  for (const phrase of [
+    "📿 Tasbih digital",
+    "🕌 Mis rezos de hoy",
+    "⚙️ Horarios y ubicación",
+    "🔔 Avisos de oración",
+    "👥 Comunidad y miembros",
+    "Calcular desde mi ubicación",
+    "Abre el Mushaf para leer el Corán",
+    "Consulta los adhkar disponibles"
+  ]) assert.ok(language.includes(phrase), "Falta traducir: " + phrase);
+  assert.match(language, /"📿 Tasbih digital":"📿 Digital Tasbih"/);
+  assert.match(language, /"📿 Tasbih digital":"📿 التسبيح الرقمي"/);
+});
+
 test("la preferencia de idioma se mantiene separada por cuenta", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.match(language, /LANG_USER_KEY/);
