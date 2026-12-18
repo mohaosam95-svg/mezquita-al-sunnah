@@ -3,6 +3,7 @@
   if (window.__ALSUNNAH_FORUM__) return;
   window.__ALSUNNAH_FORUM__ = true;
   const $=id=>document.getElementById(id),db=()=>window.mezquitaSupabase;
+  const t=value=>window.alsTranslateText?window.alsTranslateText(value):value;
   const MAX_FILE=50*1024*1024,RESUMABLE_AT=6*1024*1024;
   const SUPABASE_KEY="sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
   const style=document.createElement("style");
@@ -114,7 +115,7 @@
       recorderStream=await navigator.mediaDevices.getUserMedia({audio:true});recordingChunks=[];recorder=new MediaRecorder(recorderStream);
       recorder.ondataavailable=e=>{if(e.data?.size)recordingChunks.push(e.data)};
       recorder.onstop=async()=>{
-        const mime=recorder.mimeType||"audio/webm",blob=new Blob(recordingChunks,{type:mime});
+        const mime=(recorder.mimeType||"audio/webm").split(";")[0],blob=new Blob(recordingChunks,{type:mime});
         const file=new File([blob],"mensaje-voz."+ext({type:mime}),{type:mime});
         recorderStream?.getTracks().forEach(track=>track.stop());recorderStream=null;
         button.disabled=false;button.textContent="🎙️ Grabar audio";await sendFile(file);
@@ -148,7 +149,7 @@
     }box.scrollTop=box.scrollHeight;
   }
   async function deleteMessage(post){
-    if(!confirm("¿Eliminar este mensaje?"))return;
+    if(!confirm(t("¿Eliminar este mensaje?")))return;
     const c=db(),{error}=await c.from("forum_posts").delete().eq("id",post.id);
     if(error){status("No se pudo eliminar: "+error.message);return}
     if(post.attachment_path)await c.storage.from("forum-media").remove([post.attachment_path]);
