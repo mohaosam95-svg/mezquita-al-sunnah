@@ -53,6 +53,8 @@ Las migraciones de base de datos están en `supabase/migrations/`. Las claves pr
 - En iPhone, Web Push requiere iOS/iPadOS 16.4 o posterior y la PWA instalada en la pantalla de inicio.
 - La infraestructura de servidor y los cron están configurados, pero la entrega real debe verificarse registrando al menos un dispositivo.
 - Las opciones de voz de Adhan están preparadas como preferencias; todavía no se han incorporado grabaciones personalizadas de audio.
+- Los contadores de Adhkar y los marcadores/preferencias del Mushaf se conservan localmente en el dispositivo; las preferencias de visualización de Adhkar se sincronizan por cuenta.
+- Los trabajos cron de Push están activos, pero la última auditoría encontró cero dispositivos registrados. Por tanto, no se puede certificar todavía la entrega a móviles.
 
 ## Despliegue web
 
