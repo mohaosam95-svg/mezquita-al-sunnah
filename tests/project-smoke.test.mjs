@@ -812,11 +812,11 @@ test("la identidad visual usa el emblema oficial sin texto y conserva los colore
   const logo = read("logo-alsunnah.svg");
   const icon = read("icon.svg");
   const sw = read("sw.js");
-  assert.match(html, /logo-alsunnah\\.svg/);
-  assert.match(logo, /#d9ad36/);
-  assert.match(logo, /#17834a/);
-  assert.match(logo, /#647f91/);
-  assert.doesNotMatch(logo, /<text\\b/);
-  assert.match(icon, /viewBox="0 0 512 512"/);
-  assert.match(sw, /logo-alsunnah\\.svg/);
+  assert.ok(html.includes("logo-alsunnah.svg"));
+  assert.ok(logo.includes("#d9ad36"));
+  assert.ok(logo.includes("#17834a"));
+  assert.ok(logo.includes("#647f91"));
+  assert.ok(!logo.includes("<text"));
+  assert.ok(icon.includes('viewBox="0 0 512 512"'));
+  assert.ok(sw.includes("logo-alsunnah.svg"));
 });
