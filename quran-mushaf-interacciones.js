@@ -69,6 +69,7 @@
         window.dispatchEvent(new CustomEvent('als:quran-reading-saved', {
           detail: { count: item.count }
         }));
+        window.dispatchEvent(new CustomEvent('als:podiums-refresh'));
       }
     } catch (error) {
       console.error('Error sincronizando lectura:', error);
