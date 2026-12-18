@@ -82,6 +82,16 @@ test("el clic de una notificación permanece dentro del alcance de la PWA", () =
   assert.match(sw, /url\.pathname\.startsWith\(scope\.pathname\)/);
 });
 
+test("las preferencias de oración se sincronizan con Supabase", () => {
+  const settings = read("prayer-notification-settings.js");
+  const html = read("index.html");
+  assert.match(html, /prayer-notification-settings\.js/);
+  assert.match(settings, /prayer_notification_settings/);
+  assert.match(settings, /onConflict: "user_id"/);
+  assert.match(settings, /pre_alert/);
+  assert.match(settings, /on_time_alert/);
+});
+
 test("el Service Worker incluye recepción de Web Push", () => {
   const sw = read("sw.js");
   assert.match(sw, /addEventListener\(["']push["']/);
