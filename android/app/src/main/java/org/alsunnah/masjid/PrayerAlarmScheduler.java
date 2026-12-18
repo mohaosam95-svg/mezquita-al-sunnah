@@ -154,8 +154,9 @@ public final class PrayerAlarmScheduler {
                     + (exact ? ". Alarmas exactas activas." : ". Android puede retrasar los avisos porque no se concedió «Alarmas y recordatorios».");
                 if (callback != null) callback.accept(message);
             } catch (Exception error) {
+                scheduleRefresh(appContext, LocalDateTime.now().plusMinutes(30));
                 if (callback != null) callback.accept(
-                    "No se pudieron calcular los horarios. Comprueba Internet y vuelve a activar el Adhan."
+                    "No se pudieron calcular los horarios. Se volverá a intentar automáticamente en 30 minutos; comprueba Internet."
                 );
             }
         });
