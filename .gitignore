@@ -7,3 +7,8 @@ sesion_app/
 *.pem
 *.key
 service_role*
+
+# Claves privadas de firma Android (nunca subir a GitHub)
+*.jks
+*.keystore
+*.base64
