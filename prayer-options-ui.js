@@ -3,7 +3,7 @@
   if (window.__ALS_PRAYER_OPTIONS_UI__) return;
   window.__ALS_PRAYER_OPTIONS_UI__ = true;
   const prayers = ["Fajr","Shuruq","Dhuhr","Asr","Maghrib","Isha"];
-  const defaults = Object.fromEntries(prayers.map(name => [name,{pre_alert:name!=="Shuruq",on_time:name!=="Shuruq"}]));
+  const defaults = Object.fromEntries(prayers.map(name => [name,{pre_alert:name!=="Shuruq",on_time:name!=="Shuruq",after_20:name!=="Shuruq"}]));
   const $ = id => document.getElementById(id);
   const sb = () => window.mezquitaSupabase;
   let options = JSON.parse(JSON.stringify(defaults));
@@ -13,7 +13,7 @@
     const box=$("als-prayer-options");if(!box)return;
     const before=$("preAlert")?.checked!==false;
     const onTime=$("onTimeAlert")?.checked!==false;
-    box.hidden=!before&&!onTime;
+    box.hidden=false;
     box.querySelectorAll('input[data-kind="pre_alert"]').forEach(input=>{const label=input.closest("label");if(label)label.hidden=!before;});
     box.querySelectorAll('input[data-kind="on_time"]').forEach(input=>{const label=input.closest("label");if(label)label.hidden=!onTime;});
   }
@@ -28,9 +28,9 @@
     box.append(title,intro);
     prayers.forEach(name => {
       const row=document.createElement("div");
-      row.style.cssText="display:grid;grid-template-columns:75px 1fr 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e6ece6";
+      row.style.cssText="display:grid;grid-template-columns:75px repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e6ece6";
       const label=document.createElement("strong");label.textContent=name;row.append(label);
-      [["pre_alert","10 min antes"],["on_time","A la hora"]].forEach(([key,text])=>{
+      [["pre_alert","10 min antes"],["on_time","A la hora"],["after_20","20 min después · ¿Has rezado?"]].forEach(([key,text])=>{
         const lab=document.createElement("label");lab.style.cssText="font-size:12px;font-weight:500;display:flex;gap:5px;align-items:center";
         const input=document.createElement("input");input.type="checkbox";input.dataset.prayer=name;input.dataset.kind=key;input.checked=!!options[name][key];
         input.addEventListener("change",()=>{options[name][key]=input.checked;void save();});
