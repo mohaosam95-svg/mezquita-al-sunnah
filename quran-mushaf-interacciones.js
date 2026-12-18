@@ -7,6 +7,7 @@
   const API = 'https://api.alquran.cloud/v1';
   const STORE = 'als_mushaf_marcadores';
   const $ = id => document.getElementById(id);
+  const t = value => window.alsTranslateText ? window.alsTranslateText(value) : value;
 
   let vectorActual = null;
   let paginaActual = 1;
@@ -269,7 +270,7 @@
           await audioActual.play();
         } catch (error) {
           console.error(error);
-          alert('No se pudo reproducir esta aleya.');
+          alert(t('No se pudo reproducir esta aleya.'));
         }
       };
 
@@ -595,18 +596,18 @@
   }
 
   async function salirAlInicio() {
-    const respuesta = prompt('¿Cuántas ayat has leído?');
+    const respuesta = prompt(t('¿Cuántas ayat has leído?'));
 
     if (respuesta !== null && respuesta.trim() !== '') {
       const cantidad = Number(respuesta.trim());
       if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 6236) {
-        alert('Introduce un número entero entre 1 y 6236. No se ha registrado ninguna lectura.');
+        alert(t('Introduce un número entero entre 1 y 6236. No se ha registrado ninguna lectura.'));
         return;
       }
 
-      const confirmar = confirm(
+      const confirmar = confirm(t(
         `¿Confirmas registrar ${cantidad} aleyas leídas en tu historial y en el podio?`
-      );
+      ));
       if (confirmar) {
         const queue = readQueue();
         queue.push({
