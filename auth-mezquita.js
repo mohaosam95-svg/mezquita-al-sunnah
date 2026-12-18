@@ -886,8 +886,25 @@
     setTimeout(() => refreshSession(session), 0);
   });
 
+  // No bloquear toda la aplicación si la lectura inicial de sesión se queda pendiente.
+  // Si Supabase responde más tarde, la sesión real sustituirá este acceso provisional.
+  let initialSessionResolved = false;
+  const initialSessionFallback = setTimeout(() => {
+    if (!initialSessionResolved) {
+      status("La comprobación de sesión está tardando. Puedes continuar iniciando sesión.");
+      refreshSession(null);
+    }
+  }, 8000);
+
   sb.auth.getSession().then(({ data, error }) => {
-    if (error) status(error.message);
-    refreshSession(data.session);
+    initialSessionResolved = true;
+    clearTimeout(initialSessionFallback);
+    if (error) status("No se pudo recuperar la sesión: " + error.message);
+    return refreshSession(data?.session || null);
+  }).catch(error => {
+    initialSessionResolved = true;
+    clearTimeout(initialSessionFallback);
+    status("No se pudo comprobar la sesión: " + (error?.message || "Error de conexión."));
+    refreshSession(null);
   });
 })();
