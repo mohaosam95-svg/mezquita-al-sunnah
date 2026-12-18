@@ -114,6 +114,8 @@
 
       if (saveError) throw saveError;
 
+      window.__ALS_PUSH_SUBSCRIBED__ = true;
+      window.dispatchEvent(new CustomEvent("als:push-subscription-changed"));
       say("¡Notificaciones activadas! Este móvil ya está registrado.");
       button.textContent = "Notificaciones activadas";
 
@@ -127,6 +129,67 @@
       button.disabled = false;
     }
   }
+
+  async function syncExistingSubscription() {
+    try {
+      const sb = window.mezquitaSupabase;
+      if (!sb || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      const { data, error } = await sb.auth.getSession();
+      if (error || !data?.session) return;
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+
+      const { error: saveError } = await sb.from("push_devices").upsert({
+        user_id: data.session.user.id,
+        endpoint: subscription.endpoint,
+        subscription: subscription.toJSON(),
+        platform: "web",
+        enabled: true,
+        user_agent: navigator.userAgent.slice(0, 500),
+        last_seen_at: new Date().toISOString()
+      }, { onConflict: "endpoint" });
+      if (saveError) throw saveError;
+
+      window.__ALS_PUSH_SUBSCRIBED__ = true;
+      button.textContent = "Notificaciones activadas";
+      say("Este dispositivo ya tiene las notificaciones activadas.");
+      window.dispatchEvent(new CustomEvent("als:push-subscription-changed"));
+    } catch (error) {
+      console.warn("No se pudo actualizar la suscripción push:", error);
+    }
+  }
+
+  window.disableAlsPushForCurrentUser = async function() {
+    try {
+      const sb = window.mezquitaSupabase;
+      if (!sb || !("serviceWorker" in navigator)) return;
+      const { data } = await sb.auth.getSession();
+      const session = data?.session;
+      if (!session) return;
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) return;
+      const { error } = await sb.from("push_devices")
+        .update({ enabled: false, last_seen_at: new Date().toISOString() })
+        .eq("user_id", session.user.id)
+        .eq("endpoint", subscription.endpoint);
+      if (error) throw error;
+    } catch (error) {
+      console.warn("No se pudo desactivar la suscripción antes del cierre de sesión:", error);
+    } finally {
+      window.__ALS_PUSH_SUBSCRIBED__ = false;
+      window.dispatchEvent(new CustomEvent("als:push-subscription-changed"));
+    }
+  };
+
+  const authClient = window.mezquitaSupabase;
+  authClient?.auth?.onAuthStateChange((event, session) => {
+    if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) {
+      setTimeout(() => void syncExistingSubscription(), 0);
+    }
+  });
+  setTimeout(() => void syncExistingSubscription(), 900);
 
   // Reemplaza el antiguo comportamiento basado solo en temporizadores.
   button.onclick = activatePush;
