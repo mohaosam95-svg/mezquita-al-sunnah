@@ -62,6 +62,12 @@ test("las sesiones de lectura conservan su fecha cuando se sincronizan tarde", (
   assert.match(migration, /on conflict \(user_id, session_id\) do nothing/i);
 });
 
+test("el ranking conserva el panel de asistencia GPS", () => {
+  const podiums = read("podios-vistas.js");
+  assert.match(podiums, /section\.querySelector\("#gpsAttendancePanel"\)/);
+  assert.match(podiums, /backButton\.insertAdjacentElement\("afterend", gpsPanel\)/);
+});
+
 test("el clic de una notificación permanece dentro del alcance de la PWA", () => {
   const sw = read("sw.js");
   assert.match(sw, /new URL\(self\.registration\.scope\)/);
