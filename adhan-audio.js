@@ -5,7 +5,12 @@
     hafiz_mustafa: { name: "Hafiz Mustafa Özcan", url: "https://cdn.aladhan.com/audio/adhans/a2.mp3" },
     mishary_dubai: { name: "Mishary Rashid Alafasy · Dubai One TV", url: "https://cdn.aladhan.com/audio/adhans/a4.mp3" },
     mishary_alafasy: { name: "Mishary Rashid Alafasy", url: "https://cdn.aladhan.com/audio/adhans/a7.mp3" },
-    mansour_zahrani: { name: "Mansour Al-Zahrani", url: "https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3" }
+    mansour_zahrani: { name: "Mansour Al-Zahrani", url: "https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3" },
+    ahmed_al_imadi: { name: "Ahmed al-Imadi", url: "https://archive.org/download/adhan.notifications/Ahmed_al_Imadi_Adhan.mp3" },
+    majed_al_hamathani: { name: "Majed al-Hamathani", url: "https://archive.org/download/adhan.notifications/Majed_al_Hamathani_Adhan.mp3" },
+    mokhtar_hadj_slimane: { name: "Mokhtar Hadj Slimane", url: "https://archive.org/download/adhan.notifications/Mokhtar_Hadj_Slimane_Adhan.mp3" },
+    nasser_al_qatami: { name: "Nasser al-Qatami", url: "https://archive.org/download/adhan.notifications/Nasser_al_Qatami_Adhan.mp3" },
+    aaqib_azeez: { name: "Aaqib Azeez", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" }
   };
   const audio = new Audio();
   audio.preload = "auto";
