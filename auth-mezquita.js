@@ -408,11 +408,11 @@
         email: $("auth-email").value.trim(),
         password: $("auth-password").value
       });
-      if (error) status("No se pudo iniciar sesión: " + error.message);
+      if (error) status("No se pudo iniciar sesión: " + (error.message === "Invalid login credentials" ? "El correo o la contraseña no son correctos." : error.message));
     } catch (error) {
       const detail = error?.name === "AbortError"
         ? "La conexión con el servicio de acceso ha tardado demasiado. Comprueba tu conexión e inténtalo de nuevo."
-        : (error?.message || "Error de conexión inesperado.");
+        : (error?.message === "Invalid login credentials" ? "El correo o la contraseña no son correctos." : (error?.message || "Error de conexión inesperado."));
       status("No se pudo iniciar sesión: " + detail);
     } finally {
       button.disabled = false;
@@ -885,6 +885,7 @@
     gate.style.display = session || guestMode ? "none" : "flex";
     guestBanner.hidden = !guestMode || !!session;
     document.body.classList.toggle("als-guest-mode", guestMode && !session);
+    document.documentElement.classList.remove("als-auth-pending");
     applyGuestReadOnly();
     logout.hidden = !session;
     renderAccountSettings(session);
