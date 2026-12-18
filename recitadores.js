@@ -7,6 +7,8 @@ const css=document.createElement("style");css.textContent=`
 #alsReciterArea{margin-top:18px}.alsr-panel{background:white;border:1px solid #e1e9e2;border-radius:16px;padding:14px;margin:14px 0}
 .alsr-panel h3{margin:0 0 12px;color:#0a4d2c}.alsr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .alsr-card{border:1px solid #e4eae4;border-radius:13px;padding:12px;background:#fbfdfb}.alsr-card strong{display:block;color:#173c28}
+.alsr-person{display:flex;align-items:center;gap:12px;margin-bottom:10px;min-width:0}.alsr-avatar{width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #e6c875;background:#edf3ed}.alsr-avatar-fallback{display:grid;place-items:center;font-size:30px;color:#0a4d2c}
+.alsr-person>div{min-width:0}.alsr-person strong{overflow-wrap:anywhere}
 .alsr-card audio,.alsr-card video{width:100%;margin-top:9px}.alsr-field{display:block;width:100%;box-sizing:border-box;margin:6px 0 11px;padding:10px;border:1px solid #dce5dd;border-radius:10px;background:white;font:inherit}
 .alsr-status{font-size:13px;color:#66736a;min-height:20px}.alsr-danger{border:0;border-radius:8px;padding:7px 10px;background:#f8e9e7;color:#9b342e}
 .alsr-role-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #edf1ed}.alsr-role-row span{flex:1;min-width:0}.alsr-role-row select{max-width:145px;padding:7px;border:1px solid #dce5dd;border-radius:8px}
@@ -46,7 +48,7 @@ function build(section){
  section.append(root);
 }
 async function refresh(){
- const section=$("community");if(!section?.querySelector(".member-directory"))return;
+ const section=$("reciters")||$("community");if(!section)return;
  const ctx=await context();if(!ctx)return;build(section);
  $("alsrUploadPanel").hidden=!ctx.admin;$("alsrRolesPanel").hidden=!ctx.root;
  $("alsrForm").onsubmit=e=>upload(ctx,e);
@@ -57,7 +59,17 @@ async function refresh(){
  if(mError)console.error(mError);
  if(!people?.length)list.append(el("p","alsr-status","Todavía no hay recitadores. El administrador principal puede asignar el rol en Gestión de roles."));
  (people||[]).forEach(p=>{
-  const card=el("article","alsr-card");card.append(el("strong","",name(p)));if(p.display_name_ar)card.append(el("div","muted",p.display_name_ar));if(p.bio)card.append(el("p","muted",p.bio));
+  const card=el("article","alsr-card");
+  const person=el("div","alsr-person");
+  let avatar;
+  if(p.avatar_url){
+   avatar=document.createElement("img");avatar.className="alsr-avatar";avatar.src=p.avatar_url;avatar.alt="Fotografía de "+name(p);avatar.loading="lazy";
+   avatar.onerror=()=>{const fallback=el("div","alsr-avatar alsr-avatar-fallback","🕌");avatar.replaceWith(fallback)};
+  }else avatar=el("div","alsr-avatar alsr-avatar-fallback","🕌");
+  const identity=el("div");identity.append(el("strong","",name(p)));
+  if(p.display_name_ar)identity.append(el("div","muted",p.display_name_ar));
+  person.append(avatar,identity);card.append(person);
+  if(p.bio)card.append(el("p","muted",p.bio));
   const items=(media||[]).filter(m=>m.reciter_id===p.id);
   if(!items.length)card.append(el("p","alsr-status","Aún no hay audios ni vídeos."));
   items.forEach(m=>{
@@ -109,10 +121,18 @@ async function removeMedia(ctx,m){
  const {error}=await ctx.c.from("reciter_media").delete().eq("id",m.id);if(error){alert("No se pudo eliminar: "+error.message);return}
  const removed=await ctx.c.storage.from(bucket).remove([m.storage_path]);if(removed.error)console.warn("Archivo huérfano en Storage",removed.error);await refresh();
 }
-const observer=new MutationObserver(()=>{if($("community")?.querySelector(".member-directory")&&!$("alsReciterArea"))refresh()});
+const observer=new MutationObserver(()=>{
+ if(!$("alsReciterArea")&&($("reciters")||$("community")))void refresh();
+});
 observer.observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("click",e=>{
- if(e.target.closest('[data-go="community"],[data-go="reciters"]'))setTimeout(refresh,350);
+ if(e.target.closest('[data-go="community"],[data-go="reciters"]'))setTimeout(()=>void refresh(),350);
 });
-document.addEventListener("DOMContentLoaded",refresh);
+document.addEventListener("DOMContentLoaded",()=>void refresh());
+const authClient=db();
+if(authClient?.auth?.onAuthStateChange){
+ authClient.auth.onAuthStateChange((event,session)=>{
+  if(session)setTimeout(()=>void refresh(),200);
+ });
+}
 })();
