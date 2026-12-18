@@ -88,6 +88,14 @@ test("las Edge Functions desplegadas están versionadas y protegen los secretos"
   assert.doesNotMatch(push, /VAPID_PRIVATE_KEY\s*=\s*["'][^"']+["']/);
 });
 
+test("README documenta Supabase, pruebas y límites de Push", () => {
+  const readme = read("README.txt");
+  assert.match(readme, /Supabase Auth/);
+  assert.match(readme, /npm test/);
+  assert.match(readme, /entrega real debe verificarse/);
+  assert.doesNotMatch(readme, /primera demo/);
+});
+
 test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
   const push = read("push-client.js");
   const auth = read("auth-mezquita.js");
