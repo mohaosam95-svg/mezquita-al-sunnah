@@ -975,6 +975,35 @@
     "No se pudo asignar el rol:":"تعذر تعيين الدور:"
   });
 
+  Object.assign(dictionaries.en, {
+    "¿Cuántas ayat has leído?":"How many ayahs have you read?",
+    "Introduce un número entero entre 1 y 6236. No se ha registrado ninguna lectura.":"Enter a whole number between 1 and 6236. No reading has been recorded.",
+    "No se pudo reproducir esta aleya.":"Could not play this verse.",
+    "¿Eliminar este aviso?":"Delete this announcement?",
+    "¿Eliminar este evento?":"Delete this event?",
+    " Esta acción no se puede deshacer.":" This action cannot be undone.",
+    "¿Eliminar definitivamente la cuenta de ":"Permanently delete the account of ",
+    "¿Eliminar el rol ":"Delete the role ",
+    "? Los miembros que lo tengan volverán a Miembro.":"? Members who have it will return to Member.",
+    "¿Enviar esta notificación a ":"Send this notification to ",
+    " miembro(s)?":" member(s)?",
+    "Fotografía de":"Photo of"
+  });
+  Object.assign(dictionaries.ar, {
+    "¿Cuántas ayat has leído?":"كم آية قرأت؟",
+    "Introduce un número entero entre 1 y 6236. No se ha registrado ninguna lectura.":"أدخل رقماً صحيحاً بين ١ و٦٢٣٦. لم يتم تسجيل أي قراءة.",
+    "No se pudo reproducir esta aleya.":"تعذر تشغيل هذه الآية.",
+    "¿Eliminar este aviso?":"هل تريد حذف هذا الإعلان؟",
+    "¿Eliminar este evento?":"هل تريد حذف هذه الفعالية؟",
+    " Esta acción no se puede deshacer.":" لا يمكن التراجع عن هذا الإجراء.",
+    "¿Eliminar definitivamente la cuenta de ":"هل تريد حذف حساب ",
+    "¿Eliminar el rol ":"هل تريد حذف الدور ",
+    "? Los miembros que lo tengan volverán a Miembro.":"؟ سيعود الأعضاء الذين يحملونه إلى صفة عضو.",
+    "¿Enviar esta notificación a ":"هل تريد إرسال هذا الإشعار إلى ",
+    " miembro(s)?":" أعضاء؟",
+    "Fotografía de":"صورة لـ"
+  });
+
   function currentLang() {
     const value = localStorage.getItem(LANG_KEY);
     return ["es","en","ar"].includes(value) ? value : "es";
@@ -1000,6 +1029,26 @@
     for (const [prefix, translatedPrefix] of Object.entries(prefixes)) {
       if (source.startsWith(prefix)) return translatedPrefix + source.slice(prefix.length);
     }
+
+    let match = source.match(/^¿Confirmas registrar (\d+) aleyas leídas en tu historial y en el podio\?$/);
+    if (match) return lang === "en"
+      ? "Confirm recording " + match[1] + " verses read in your history and ranking?"
+      : "هل تؤكد تسجيل قراءة " + match[1] + " آية في سجلك والترتيب؟";
+
+    match = source.match(/^¿Eliminar definitivamente la cuenta de (.+)\? Esta acción no se puede deshacer\.$/);
+    if (match) return lang === "en"
+      ? "Permanently delete the account of " + match[1] + "? This action cannot be undone."
+      : "هل تريد حذف حساب " + match[1] + " نهائياً؟ لا يمكن التراجع عن هذا الإجراء.";
+
+    match = source.match(/^¿Eliminar el rol (.+)\? Los miembros que lo tengan volverán a Miembro\.$/);
+    if (match) return lang === "en"
+      ? "Delete the role " + match[1] + "? Members who have it will return to Member."
+      : "هل تريد حذف الدور " + match[1] + "؟ سيعود الأعضاء الذين يحملونه إلى صفة عضو.";
+
+    match = source.match(/^¿Enviar esta notificación a (\d+) miembro\(s\)\?$/);
+    if (match) return lang === "en"
+      ? "Send this notification to " + match[1] + " member(s)?"
+      : "هل تريد إرسال هذا الإشعار إلى " + match[1] + " أعضاء؟";
 
     let match = source.match(/^La precisión GPS es de (\d+) metros\. Necesitamos 50 metros o menos\. Inténtalo en un lugar abierto\.$/);
     if (match) return lang === "en"
