@@ -13,7 +13,9 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
+        keys.filter(key =>
+          key.startsWith("al-sunnah-shell-") && key !== CACHE
+        ).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -24,7 +26,11 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const scope = new URL(self.registration.scope);
+  if (
+    url.origin !== scope.origin ||
+    !url.pathname.startsWith(scope.pathname)
+  ) return;
 
   const isPage = request.mode === "navigate" ||
     url.pathname.endsWith("/index.html") ||
