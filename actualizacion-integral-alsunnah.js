@@ -1004,6 +1004,17 @@
     "Fotografía de":"صورة لـ"
   });
 
+  Object.assign(dictionaries.en, {
+    "Liga Mundial Islámica":"Muslim World League",
+    "Autoridad Egipcia":"Egyptian General Authority",
+    "Umm al-Qura":"Umm al-Qura"
+  });
+  Object.assign(dictionaries.ar, {
+    "Liga Mundial Islámica":"رابطة العالم الإسلامي",
+    "Autoridad Egipcia":"الهيئة المصرية العامة للمساحة",
+    "Umm al-Qura":"أم القرى"
+  });
+
   function currentLang() {
     const value = localStorage.getItem(LANG_KEY);
     return ["es","en","ar"].includes(value) ? value : "es";
