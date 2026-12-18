@@ -20,12 +20,22 @@
       originalSignal?.removeEventListener("abort", abortFromOriginal);
     });
   };
+  const fallbackStorage = new Map();
+  const safeStorage = {
+    getItem(key) { try { return window.localStorage.getItem(key); } catch (_) { return fallbackStorage.get(key) ?? null; } },
+    setItem(key, value) { try { window.localStorage.setItem(key, value); } catch (_) { fallbackStorage.set(key, String(value)); } },
+    removeItem(key) { try { window.localStorage.removeItem(key); } catch (_) {} fallbackStorage.delete(key); }
+  };
+  const safeSessionGet = key => { try { return window.sessionStorage.getItem(key); } catch (_) { return null; } };
+  const safeSessionSet = (key, value) => { try { window.sessionStorage.setItem(key, value); } catch (_) {} };
+  const safeSessionRemove = key => { try { window.sessionStorage.removeItem(key); } catch (_) {} };
+  const reportAuthError = message => window.dispatchEvent(new CustomEvent("als:auth-error", { detail: { message: String(message || "Error de autenticación").slice(0, 1800) } }));
   const sb = window.supabase.createClient(URL, KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
-      storage: window.localStorage
+      storage: safeStorage
     },
     global: { fetch: authFetch }
   });
@@ -187,7 +197,7 @@
 
   const $ = id => document.getElementById(id);
   const status = message => $("auth-status").textContent = message;
-  let guestMode = sessionStorage.getItem("als_guest_mode") === "1";
+  let guestMode = safeSessionGet("als_guest_mode") === "1";
   window.ALS_GUEST_MODE = guestMode;
   const guestBanner = document.createElement("div");
   guestBanner.id = "als-guest-banner";
@@ -195,14 +205,14 @@
   guestBanner.innerHTML = '<span>👁️ Modo invitado · Solo lectura</span><button type="button" id="als-guest-exit">Iniciar sesión</button>';
   document.querySelector(".app")?.prepend(guestBanner);
   $("als-guest-exit").onclick = () => {
-    sessionStorage.removeItem("als_guest_mode");
+    safeSessionRemove("als_guest_mode");
     guestMode = false;
     window.ALS_GUEST_MODE = false;
     guestBanner.hidden = true;
     gate.style.display = "flex";
   };
   $("auth-guest").onclick = () => {
-    sessionStorage.setItem("als_guest_mode", "1");
+    safeSessionSet("als_guest_mode", "1");
     guestMode = true;
     window.ALS_GUEST_MODE = true;
     refreshSession(null);
@@ -408,11 +418,12 @@
         email: $("auth-email").value.trim(),
         password: $("auth-password").value
       });
-      if (error) status("No se pudo iniciar sesión: " + (error.message === "Invalid login credentials" ? "El correo o la contraseña no son correctos." : error.message));
+      if (error) { reportAuthError("Inicio de sesión: " + error.message); status("No se pudo iniciar sesión: " + (error.message === "Invalid login credentials" ? "El correo o la contraseña no son correctos." : error.message)); }
     } catch (error) {
       const detail = error?.name === "AbortError"
         ? "La conexión con el servicio de acceso ha tardado demasiado. Comprueba tu conexión e inténtalo de nuevo."
         : (error?.message === "Invalid login credentials" ? "El correo o la contraseña no son correctos." : (error?.message || "Error de conexión inesperado."));
+      reportAuthError("Inicio de sesión: " + detail);
       status("No se pudo iniciar sesión: " + detail);
     } finally {
       button.disabled = false;
@@ -876,6 +887,32 @@
     }
   }
 
+
+  async function flushClientErrorReports(user) {
+    if (!user?.id) return;
+    const queueKey = "als_client_error_queue_v1";
+    let queue = [];
+    try { queue = JSON.parse(window.localStorage.getItem(queueKey) || "[]"); } catch (_) { return; }
+    if (!Array.isArray(queue) || !queue.length) return;
+    const batch = queue.slice(-20).map(item => ({
+      user_id: user.id,
+      event_type: ["javascript_error","unhandled_rejection","auth_error"].includes(item.type) ? item.type : "javascript_error",
+      message: String(item.message || "Error").slice(0,1800),
+      source_file: String(item.source || "").slice(0,500),
+      line_number: Number(item.line) || null,
+      column_number: Number(item.column) || null,
+      stack: String(item.stack || "").slice(0,5000),
+      user_agent: String(navigator.userAgent || "").slice(0,500)
+    }));
+    const { error } = await sb.from("client_error_reports").insert(batch);
+    if (!error) {
+      const sent = new Set(queue.slice(-20).map(item => item.id));
+      try { window.localStorage.setItem(queueKey, JSON.stringify(queue.filter(item => !sent.has(item.id)).slice(-30))); } catch (_) {}
+    } else {
+      console.warn("No se pudieron sincronizar los informes técnicos del navegador:", error.message);
+    }
+  }
+
   async function refreshSession(session) {
     if (session) {
       guestMode = false;
@@ -889,6 +926,7 @@
     applyGuestReadOnly();
     logout.hidden = !session;
     renderAccountSettings(session);
+    if (session) void flushClientErrorReports(session.user).catch(error => console.warn("Diagnóstico del navegador:", error));
 
     if (guestMode && !session) {
       const community = document.getElementById("community");
@@ -928,11 +966,12 @@
   sb.auth.getSession().then(({ data, error }) => {
     initialSessionResolved = true;
     clearTimeout(initialSessionFallback);
-    if (error) status("No se pudo recuperar la sesión: " + error.message);
+    if (error) { reportAuthError("Recuperación de sesión: " + error.message); status("No se pudo recuperar la sesión: " + error.message); }
     return refreshSession(data?.session || null);
   }).catch(error => {
     initialSessionResolved = true;
     clearTimeout(initialSessionFallback);
+    reportAuthError("Comprobación de sesión: " + (error?.message || "Error de conexión."));
     status("No se pudo comprobar la sesión: " + (error?.message || "Error de conexión."));
     refreshSession(null);
   });
