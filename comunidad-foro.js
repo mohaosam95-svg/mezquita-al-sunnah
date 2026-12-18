@@ -4,6 +4,7 @@
   window.__ALSUNNAH_FORUM__ = true;
 
   const $ = id => document.getElementById(id);
+  const t = value => window.alsTranslateText ? window.alsTranslateText(value) : value;
   const db = () => window.mezquitaSupabase;
 
   const style = document.createElement("style");
@@ -186,14 +187,14 @@
   document.addEventListener("click", async event => {
     const button = event.target.closest("[data-als-delete]");
     if (!button) return;
-    if (!confirm("¿Eliminar este mensaje?")) return;
+    if (!confirm(t("¿Eliminar este mensaje?"))) return;
 
     const { error } = await db().from("forum_posts")
       .delete().eq("id", button.dataset.alsDelete);
 
     if (error) {
       console.error(error);
-      alert("No se pudo eliminar el mensaje.");
+      alert(t("No se pudo eliminar el mensaje."));
       return;
     }
 
