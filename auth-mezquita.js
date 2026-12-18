@@ -297,7 +297,7 @@
       const form = document.createElement("form");
       form.id = "als-account-password-form";
       form.hidden = true;
-      form.style.cssText = "display:grid;gap:10px;margin:12px 0;padding:12px;border:1px solid #dfe7df;border-radius:12px";
+      form.style.cssText = "display:none;gap:10px;margin:12px 0;padding:12px;border:1px solid #dfe7df;border-radius:12px";
       form.innerHTML = `
         <label>Nueva contraseña
           <input id="als-new-password" type="password" minlength="8" autocomplete="new-password" required>
@@ -320,11 +320,13 @@
 
       changeButton.onclick = () => {
         form.hidden = !form.hidden;
+        form.style.display = form.hidden ? "none" : "grid";
         if (!form.hidden) $("als-new-password")?.focus();
       };
       $("als-cancel-password").onclick = () => {
         form.reset();
         form.hidden = true;
+        form.style.display = "none";
         formStatus.textContent = "";
       };
 
@@ -363,6 +365,7 @@
           if (error) throw error;
           form.reset();
           form.hidden = true;
+          form.style.display = "none";
           formStatus.textContent = "Contraseña actualizada correctamente.";
         } catch (error) {
           formStatus.textContent = "No se pudo actualizar la contraseña: " + error.message;
@@ -377,6 +380,7 @@
       : "";
     if (!session) {
       $("als-account-password-form").hidden = true;
+      $("als-account-password-form").style.display = "none";
       $("als-account-password-status").textContent = "";
     }
   }
