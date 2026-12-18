@@ -864,3 +864,18 @@ test("el panel de control y auditoría incluye textos localizados en español, i
   assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ Control center and audit"/);
   assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ مركز التحكم وسجل التدقيق"/);
 });
+
+
+test("los errores no controlados del navegador se registran sin enviar texto privado", () => {
+  const panel = read("admin-audit-control.js");
+  const edge = read("supabase/functions/audit-event/index.ts");
+  const account = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(panel, /addEventListener\("unhandledrejection"/);
+  assert.match(panel, /event: "unhandled_rejection"/);
+  assert.match(edge, /auth\.getUser/);
+  assert.match(edge, /client_runtime_failure/);
+  assert.match(edge, /body\.event !== "unhandled_rejection"/);
+  assert.match(edge, /30000/);
+  assert.match(account, /writeAudit\("admin_password_reset"/);
+  assert.match(account, /email_provider_rejected/);
+});
