@@ -25,7 +25,7 @@ async function context(){
  const appRole=u.app_metadata?.role||"";
  return {
   c,u,role,
-  admin:["admin","superadmin"].includes(role)||["admin","superadmin"].includes(appRole),
+  admin:["admin","superadmin"].includes(profile?.role)||appRole==="superadmin",
   root:role==="superadmin"||appRole==="superadmin"
  };
 }
