@@ -60,7 +60,13 @@ public class AdhanPlaybackService extends Service {
             return true;
         });
         try {
-            java.io.File cachedAudio = AdhanAudioCache.getCachedFile(this, voice);\n            if (cachedAudio != null) {\n                player.setDataSource(cachedAudio.getAbsolutePath());\n            } else {\n                player.setDataSource(PrayerAlarmScheduler.voiceUrl(voice));\n                AdhanAudioCache.preload(this, voice);\n            }
+            java.io.File cachedAudio = AdhanAudioCache.getCachedFile(this, voice);
+            if (cachedAudio != null) {
+                player.setDataSource(cachedAudio.getAbsolutePath());
+            } else {
+                player.setDataSource(PrayerAlarmScheduler.voiceUrl(voice));
+                AdhanAudioCache.preload(this, voice);
+            }
             player.prepareAsync();
         } catch (Exception error) {
             stopPlayback();
