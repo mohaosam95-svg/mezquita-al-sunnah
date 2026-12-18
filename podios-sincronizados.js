@@ -134,8 +134,8 @@
     }
   }
 
-  function queuePrayer(name, completed) {
-    const date = madridDate();
+  function queuePrayer(name, completed, dateOverride) {
+    const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(dateOverride || "")) ? String(dateOverride) : madridDate();
     let queue = getQueue(PRAYER_QUEUE);
 
     // Conserva solo el último estado de esa oración de hoy.
@@ -149,12 +149,29 @@
 
   // API compartida para que el nuevo formulario de rezos use la misma cola
   // offline que el formulario antiguo, sin duplicar escrituras RPC.
-  window.queueAlsPrayerEvent = (name, completed) => {
+  window.queueAlsPrayerEvent = (name, completed, dateOverride) => {
     const allowed = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
     const normalized = String(name || "").toLowerCase();
     if (!allowed.includes(normalized) || typeof completed !== "boolean") return false;
-    return queuePrayer(normalized, completed);
+    return queuePrayer(normalized, completed, dateOverride);
   };
+
+  function confirmPrayerFromNotification() {
+    const params = new URLSearchParams(location.search);
+    const prayer = String(params.get("confirmPrayer") || "").toLowerCase();
+    const date = params.get("date") || "";
+    const allowed = ["fajr","dhuhr","asr","maghrib","isha"];
+    if (!allowed.includes(prayer) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+    queuePrayer(prayer, true, date);
+    params.delete("confirmPrayer");
+    params.delete("date");
+    const query = params.toString();
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+    const status = $("gPrayerStatus") || $("dailySummary");
+    if (status) status.textContent = "Oración confirmada desde la notificación. El registro se sincronizará con tu cuenta.";
+  }
+
+  window.addEventListener("load", () => setTimeout(confirmPrayerFromNotification, 500), { once: true });
 
   function prayerNameFromLabel(input) {
     const label = input.closest("label");
