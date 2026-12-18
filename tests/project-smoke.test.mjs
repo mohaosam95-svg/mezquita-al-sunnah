@@ -613,7 +613,10 @@ test("los avisos programados usan su destino, y publicaciones/eventos muestran a
   const push = read("supabase/functions/push-notifications/index.ts");
   const content = read("comunidad-contenido.js");
   const forum = read("comunidad-foro.js");
-  assert.match(push, /url: notification\.target_url \|\| "\.\/"/);
+  assert.match(push, /const targetUrl = notification\.target_url \|\| "\.\/"/);
+  assert.match(push, /localizedPayload\(/);
+  assert.match(push, /notificationCategory\(targetUrl\)/);
+  assert.match(push, /device_language/);
   assert.match(content, /author:profiles!announcements_created_by_fkey/);
   assert.match(content, /author:profiles!events_created_by_fkey/);
   assert.match(content, /data-item-id/);
