@@ -32,6 +32,8 @@ public final class PrayerAlarmScheduler {
     private static final String KEY_LAT = "latitude";
     private static final String KEY_LON = "longitude";
     private static final String KEY_VOICE = "voice";
+    private static final String KEY_METHOD = "method";
+    private static final String KEY_SCHOOL = "school";
     private static final int REFRESH_REQUEST_CODE = 990001;
     private static final String[] PRAYERS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
@@ -63,18 +65,22 @@ public final class PrayerAlarmScheduler {
     }
 
     public static void enable(Context context, double latitude, double longitude,
-                              String voice, Consumer<String> callback) {
+                              String voice, int method, int school, Consumer<String> callback) {
         if (!isSupportedVoice(voice) || latitude < -90 || latitude > 90
                 || longitude < -180 || longitude > 180) {
             if (callback != null) callback.accept("La voz o la ubicación no son válidas.");
             return;
         }
+        if (method < 0 || method > 99) method = 3;
+        if (school != 0 && school != 1) school = 0;
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit()
             .putBoolean(KEY_ENABLED, true)
             .putFloat(KEY_LAT, (float) latitude)
             .putFloat(KEY_LON, (float) longitude)
             .putString(KEY_VOICE, voice)
+            .putInt(KEY_METHOD, method)
+            .putInt(KEY_SCHOOL, school)
             .apply();
         refresh(context, callback);
     }
@@ -130,6 +136,8 @@ public final class PrayerAlarmScheduler {
         if (!prefs.getBoolean(KEY_ENABLED, false)) return;
         double latitude = prefs.getFloat(KEY_LAT, 0f);
         double longitude = prefs.getFloat(KEY_LON, 0f);
+        int method = prefs.getInt(KEY_METHOD, 3);
+        int school = prefs.getInt(KEY_SCHOOL, 0);
 
         EXECUTOR.execute(() -> {
             try {
@@ -137,9 +145,9 @@ public final class PrayerAlarmScheduler {
                 LocalDate today = LocalDate.now();
                 YearMonth first = YearMonth.from(today);
                 YearMonth second = first.plusMonths(1);
-                scheduled += scheduleMonth(appContext, first, latitude, longitude);
-                scheduled += scheduleMonth(appContext, second, latitude, longitude);
-                scheduleRefresh(appContext, first.plusMonths(2).atDay(1).atTime(0, 10));
+                scheduleRefresh(appContext, first.plusMonths(1).atDay(1).atTime(0, 10));
+                scheduled += scheduleMonth(appContext, first, latitude, longitude, method, school);
+                scheduled += scheduleMonth(appContext, second, latitude, longitude, method, school);
                 boolean exact = canScheduleExact(appContext);
                 String message = "Adhan nativo activado para " + scheduled
                     + " horarios. Voz: " + voiceName(prefs.getString(KEY_VOICE, "mishary_dubai"))
@@ -154,10 +162,11 @@ public final class PrayerAlarmScheduler {
     }
 
     private static int scheduleMonth(Context context, YearMonth month,
-                                     double latitude, double longitude) throws Exception {
+                                     double latitude, double longitude,
+                                     int method, int school) throws Exception {
         String endpoint = String.format(Locale.US,
-            "https://api.aladhan.com/v1/calendar/%d/%d?latitude=%.6f&longitude=%.6f&method=3",
-            month.getYear(), month.getMonthValue(), latitude, longitude);
+            "https://api.aladhan.com/v1/calendar/%d/%d?latitude=%.6f&longitude=%.6f&method=%d&school=%d",
+            month.getYear(), month.getMonthValue(), latitude, longitude, method, school);
         HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
         connection.setRequestMethod("GET");
         connection.setConnectTimeout(12000);
