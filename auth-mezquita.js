@@ -254,6 +254,10 @@
     logout.disabled = true;
     logout.textContent = "Cerrando sesión...";
 
+    if (typeof window.disableAlsPushForCurrentUser === "function") {
+      await window.disableAlsPushForCurrentUser();
+    }
+
     const { error } = await sb.auth.signOut({ scope: "local" });
 
     if (error) {
@@ -265,6 +269,131 @@
 
     location.reload();
   };
+
+  function renderAccountSettings(session) {
+    const host = $("settingsAccountActions");
+    if (!host) return;
+
+    if (!host.dataset.accountSettingsReady) {
+      host.dataset.accountSettingsReady = "1";
+
+      const email = document.createElement("p");
+      email.id = "als-account-email";
+      email.className = "muted";
+      host.insertBefore(email, logout);
+
+      const changeButton = document.createElement("button");
+      changeButton.type = "button";
+      changeButton.id = "als-account-change-password";
+      changeButton.className = "btn";
+      changeButton.textContent = "Cambiar contraseña";
+      host.insertBefore(changeButton, logout);
+
+      const resetButton = document.createElement("button");
+      resetButton.type = "button";
+      resetButton.id = "als-account-reset-password";
+      resetButton.className = "btn";
+      resetButton.textContent = "Enviar enlace de recuperación";
+      host.insertBefore(resetButton, logout);
+
+      const form = document.createElement("form");
+      form.id = "als-account-password-form";
+      form.hidden = true;
+      form.style.cssText = "display:none;gap:10px;margin:12px 0;padding:12px;border:1px solid #dfe7df;border-radius:12px";
+      form.innerHTML = `
+        <label>Nueva contraseña
+          <input id="als-new-password" type="password" minlength="8" autocomplete="new-password" required>
+        </label>
+        <label>Repite la nueva contraseña
+          <input id="als-confirm-password" type="password" minlength="8" autocomplete="new-password" required>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="submit" class="btn">Guardar contraseña</button>
+          <button type="button" id="als-cancel-password" class="btn">Cancelar</button>
+        </div>
+      `;
+      host.insertBefore(form, logout);
+
+      const formStatus = document.createElement("p");
+      formStatus.id = "als-account-password-status";
+      formStatus.className = "muted";
+      formStatus.setAttribute("aria-live", "polite");
+      host.insertBefore(formStatus, logout);
+
+      changeButton.onclick = () => {
+        form.hidden = !form.hidden;
+        form.style.display = form.hidden ? "none" : "grid";
+        if (!form.hidden) $("als-new-password")?.focus();
+      };
+      $("als-cancel-password").onclick = () => {
+        form.reset();
+        form.hidden = true;
+        form.style.display = "none";
+        formStatus.textContent = "";
+      };
+
+      resetButton.onclick = async () => {
+        const { data, error: userError } = await sb.auth.getUser();
+        if (userError || !data?.user?.email) {
+          formStatus.textContent = "No se pudo identificar tu correo.";
+          return;
+        }
+        const { error } = await sb.auth.resetPasswordForEmail(data.user.email, {
+          redirectTo: location.origin + location.pathname
+        });
+        formStatus.textContent = error
+          ? "No se pudo enviar el enlace: " + error.message
+          : "Te hemos enviado un enlace para cambiar la contraseña.";
+      };
+
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const password = $("als-new-password").value;
+        const confirmation = $("als-confirm-password").value;
+        if (password.length < 8) {
+          formStatus.textContent = "La contraseña debe tener al menos 8 caracteres.";
+          return;
+        }
+        if (password !== confirmation) {
+          formStatus.textContent = "Las contraseñas no coinciden.";
+          return;
+        }
+
+        const submit = form.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        formStatus.textContent = "Actualizando contraseña...";
+        try {
+          const { error } = await sb.auth.updateUser({ password });
+          if (error) throw error;
+          form.reset();
+          form.hidden = true;
+          form.style.display = "none";
+          formStatus.textContent = "Contraseña actualizada correctamente.";
+        } catch (error) {
+          formStatus.textContent = "No se pudo actualizar la contraseña: " + error.message;
+        } finally {
+          submit.disabled = false;
+        }
+      };
+    }
+
+    const emailLabel = $("als-account-email");
+    emailLabel.replaceChildren();
+    if (session?.user?.email) {
+      const label = document.createElement("span");
+      label.textContent = "Sesión iniciada como:";
+      const value = document.createElement("strong");
+      value.textContent = session.user.email;
+      emailLabel.append(label, document.createTextNode(" "), value);
+    }
+    $("als-account-change-password").hidden = !session;
+    $("als-account-reset-password").hidden = !session;
+    if (!session) {
+      $("als-account-password-form").hidden = true;
+      $("als-account-password-form").style.display = "none";
+      $("als-account-password-status").textContent = "";
+    }
+  }
 
   function avatar(url, name) {
     const box = document.createElement("div");
@@ -502,6 +631,7 @@
   async function refreshSession(session) {
     gate.style.display = session ? "none" : "flex";
     logout.hidden = !session;
+    renderAccountSettings(session);
 
     if (session) {
       await loadCommunity();

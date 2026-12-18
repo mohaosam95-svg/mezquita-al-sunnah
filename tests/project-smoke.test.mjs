@@ -1,0 +1,215 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const read = path => readFileSync(join(root, path), "utf8");
+
+test("todos los scripts locales cargados desde index.html existen y tienen sintaxis válida", () => {
+  const html = read("index.html");
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)];
+  assert.ok(scripts.length > 0, "No se encontraron scripts en index.html");
+  for (const match of scripts) {
+    const src = match[1];
+    if (/^(https?:)?\/\//i.test(src) || src.startsWith("data:")) continue;
+    const localPath = decodeURIComponent(src.split("?")[0]);
+    const absolute = join(root, localPath);
+    assert.ok(existsSync(absolute), `Falta el recurso local: ${localPath}`);
+    execFileSync(process.execPath, ["--check", absolute], { stdio: "pipe" });
+  }
+});
+
+test("los scripts JavaScript incrustados en index.html tienen sintaxis válida", () => {
+  const html = read("index.html");
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc=/i.test(match[1]))
+    .filter(match => !/application\/(?:json|ld\+json)/i.test(match[1]))
+    .map(match => match[2])
+    .filter(code => code.trim());
+  const directory = mkdtempSync(join(tmpdir(), "als-inline-"));
+  try {
+    inlineScripts.forEach((code, index) => {
+      const path = join(directory, `inline-${index}.js`);
+      writeFileSync(path, code, "utf8");
+      execFileSync(process.execPath, ["--check", path], { stdio: "pipe" });
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("la opción sin audio se respeta en avisos locales y push", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(html, /silent\s*,\s*vibrate:silent\?\[\]/);
+  assert.match(sw, /silent: data\.silent === true/);
+});
+
+test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
+  const auth = read("auth-mezquita.js");
+  const html = read("index.html");
+  assert.match(html, /settingsAccountActions/);
+  assert.match(auth, /auth\.updateUser\(\{ password \}\)/);
+  assert.match(auth, /resetPasswordForEmail/);
+  assert.match(auth, /autocomplete="new-password"/);
+});
+
+test("el clic de una notificación permanece dentro del ámbito de la PWA", () => {
+  const sw = read("sw.js");
+  assert.match(sw, /event\.notification\.data\?\.url \|\| "\.\/"/);
+  assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
+});
+
+test("la política de perfiles protege al superadministrador y a otros administradores", () => {
+  const policy = read("supabase/migrations/20261218105632_combine_profile_update_policies.sql");
+  assert.match(policy, /private\.is_superadmin_profile\(id\)/);
+  assert.match(policy, /private\.is_admin_profile\(id\)/);
+  assert.match(policy, /private\.is_superadmin\(\)/);
+  assert.match(policy, /for update to authenticated/i);
+});
+
+test("las Edge Functions desplegadas están versionadas y protegen los secretos", () => {
+  const push = read("supabase/functions/push-notifications/index.ts");
+  const account = read("supabase/functions/admin-account-management/index.ts");
+  const remove = read("supabase/functions/admin-delete-member/index.ts");
+  const prayer = read("supabase/functions/prayer-reminders/index.ts");
+  const config = read("supabase/config.toml");
+  assert.match(push, /Deno\.env\.get\("VAPID_PRIVATE_KEY"\)/);
+  assert.match(push, /claim_due_admin_notifications/);
+  assert.match(account, /targetIsRoot/);
+  assert.match(remove, /targetIsRoot/);
+  assert.match(prayer, /PUSH_CRON_SECRET/);
+  assert.match(config, /\[functions\.push-notifications\][\s\S]*verify_jwt = false/);
+  assert.match(config, /\[functions\.prayer-reminders\][\s\S]*verify_jwt = false/);
+  assert.doesNotMatch(push, /VAPID_PRIVATE_KEY\s*=\s*["'][^"']+["']/);
+});
+
+test("README documenta Supabase, pruebas y límites de Push", () => {
+  const readme = read("README.txt");
+  assert.match(readme, /Supabase Auth/);
+  assert.match(readme, /npm test/);
+  assert.match(readme, /entrega real debe verificarse/);
+  assert.doesNotMatch(readme, /primera demo/);
+});
+
+test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
+  const push = read("push-client.js");
+  const auth = read("auth-mezquita.js");
+  assert.match(push, /syncExistingSubscription/);
+  assert.match(push, /disableAlsPushForCurrentUser/);
+  assert.match(push, /\.delete\(\)/);
+  assert.match(auth, /disableAlsPushForCurrentUser/);
+});
+
+test("la aplicación conserva exactamente las siete categorías de ajustes", () => {
+  const source = read("ajustes-categorias-v2.js");
+  const ids = [...source.matchAll(/^\s+id: "(location|alerts|language|account|admin|quran|adhkar)"/gm)]
+    .map(match => match[1]);
+  assert.deepEqual(ids, ["location","alerts","language","account","admin","quran","adhkar"]);
+});
+
+test("la preferencia de idioma se mantiene separada por cuenta", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(language, /LANG_USER_KEY/);
+  assert.match(language, /storedUserId === data\.user\.id/);
+  assert.match(language, /profileLanguage \|\| "es"/);
+});
+
+test("Adhkar tiene preferencias personales sincronizadas y fecha de Madrid", () => {
+  const prefs = read("adhkar-preferences.js");
+  const golden = read("mejoras-golden.js");
+  const html = read("index.html");
+  assert.match(html, /adhkar-preferences\.js/);
+  assert.match(prefs, /adhkar_preferences/);
+  assert.match(prefs, /show_transliteration/);
+  assert.match(prefs, /als_adhkar_preferences_user_id/);
+  assert.match(read("prayer-notification-settings.js"), /als_prayer_settings_user_id/);
+  assert.match(golden, /timeZone: "Europe\/Madrid"/);
+  assert.match(golden, /data-adhkar-part="reference"/);
+});
+
+test("el dhikr posterior a la oración mantiene el conteo de Muslim 597a", () => {
+  const golden = read("mejoras-golden.js");
+  assert.match(golden, /"id": "takbir-despues-salah",[\s\S]*?"goal": 33,[\s\S]*?Se recita 33 veces/);
+  assert.match(golden, /"id": "tahlil-despues-salah",[\s\S]*?"goal": 1/);
+  assert.match(golden, /Sahih Muslim 597a/);
+});
+
+test("no se montan lectores duplicados de Adhkar o Corán", () => {
+  const integration = read("integracion-total.js");
+  const golden = read("mejoras-golden.js");
+  assert.match(integration, /if \(window\.__ALSUNNAH_INTEGRATION__\) return/);
+  assert.match(golden, /if \(window\.ALS_MUSHAF\) return/);
+});
+
+test("el Mushaf vectorial mantiene las 604 páginas y el motor cargado", () => {
+  const html = read("index.html");
+  const mushaf = read("quran-mushaf.js");
+  assert.match(html, /quran-vector-engine\.bundle\.js/);
+  assert.match(mushaf, /TOTAL\s*=\s*604/);
+  assert.match(mushaf, /ALS_QVP\.loadPage/);
+});
+
+test("el Tasbih envía la fecha original del evento offline", () => {
+  const sync = read("podios-sincronizados.js");
+  const migration = read("supabase/migrations/20261218104638_integral_fixes_december_2026.sql");
+  assert.match(sync, /record_tasbih_event_for_date/);
+  assert.match(sync, /p_activity_date:\s*event\.date\s*\|\|\s*madridDate\(\)/);
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /on conflict\s*\(event_id\)\s*do nothing/i);
+});
+
+test("el contador clásico de Tasbih también sincroniza sus pulsaciones", () => {
+  const sync = read("podios-sincronizados.js");
+  assert.match(sync, /closest\("#countBtn, #undoBtn"\)/);
+  assert.match(sync, /queueTasbih\(classicTasbih\.id === "countBtn" \? 1 : -1\)/);
+});
+
+test("guardar lectura del Corán refresca los podios", () => {
+  const reader = read("quran-mushaf-interacciones.js");
+  assert.match(reader, /als:quran-reading-saved/);
+  assert.match(reader, /als:podiums-refresh/);
+});
+
+test("las sesiones de lectura conservan su fecha cuando se sincronizan tarde", () => {
+  const reader = read("quran-mushaf-interacciones.js");
+  const migration = read("supabase/migrations/20261218104638_integral_fixes_december_2026.sql");
+  assert.match(reader, /record_quran_reading_session_for_date/);
+  assert.match(reader, /p_recorded_at:\s*item\.recordedAt\s*\|\|\s*new Date\(\)\.toISOString\(\)/);
+  assert.match(migration, /auth\.uid\(\)/);
+  assert.match(migration, /on conflict\s*\(user_id\s*,\s*session_id\)\s*do nothing/i);
+});
+
+test("el ranking conserva el panel de asistencia GPS", () => {
+  const podiums = read("podios-vistas.js");
+  assert.match(podiums, /section\.querySelector\("#gpsAttendancePanel"\)/);
+  assert.match(podiums, /backButton\.insertAdjacentElement\("afterend", gpsPanel\)/);
+});
+
+test("el clic de una notificación permanece dentro del alcance de la PWA", () => {
+  const sw = read("sw.js");
+  assert.match(sw, /new URL\(self\.registration\.scope\)/);
+  assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
+  assert.match(sw, /key\.startsWith\("al-sunnah-shell-"\)/);
+  assert.match(sw, /url\.pathname\.startsWith\(scope\.pathname\)/);
+});
+
+test("las preferencias de oración se sincronizan con Supabase", () => {
+  const settings = read("prayer-notification-settings.js");
+  const html = read("index.html");
+  assert.match(html, /prayer-notification-settings\.js/);
+  assert.match(settings, /prayer_notification_settings/);
+  assert.match(settings, /onConflict: "user_id"/);
+  assert.match(settings, /pre_alert/);
+  assert.match(settings, /on_time_alert/);
+});
+
+test("el Service Worker incluye recepción de Web Push", () => {
+  const sw = read("sw.js");
+  assert.match(sw, /addEventListener\(["']push["']/);
+  assert.match(sw, /showNotification/);
+});

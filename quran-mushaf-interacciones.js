@@ -53,9 +53,10 @@
 
       while (queue.length) {
         const item = queue[0];
-        const { error } = await sb.rpc('record_quran_reading_session', {
+        const { error } = await sb.rpc('record_quran_reading_session_for_date', {
           p_session_id: item.id,
-          p_ayah_count: item.count
+          p_ayah_count: item.count,
+          p_recorded_at: item.recordedAt || new Date().toISOString()
         });
 
         if (error) {
@@ -68,6 +69,7 @@
         window.dispatchEvent(new CustomEvent('als:quran-reading-saved', {
           detail: { count: item.count }
         }));
+        window.dispatchEvent(new CustomEvent('als:podiums-refresh'));
       }
     } catch (error) {
       console.error('Error sincronizando lectura:', error);
@@ -597,10 +599,21 @@
 
     if (respuesta !== null && respuesta.trim() !== '') {
       const cantidad = Number(respuesta.trim());
+      if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 6236) {
+        alert('Introduce un número entero entre 1 y 6236. No se ha registrado ninguna lectura.');
+        return;
+      }
 
-      if (Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 6236) {
+      const confirmar = confirm(
+        `¿Confirmas registrar ${cantidad} aleyas leídas en tu historial y en el podio?`
+      );
+      if (confirmar) {
         const queue = readQueue();
-        queue.push({ id: newSessionId(), count: cantidad });
+        queue.push({
+          id: newSessionId(),
+          count: cantidad,
+          recordedAt: new Date().toISOString()
+        });
         writeQueue(queue);
         await sincronizarLecturas();
       }

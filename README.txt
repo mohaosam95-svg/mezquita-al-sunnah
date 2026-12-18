@@ -1,23 +1,63 @@
-# Mezquita Al-Sunnah — primera demo
+# Mezquita Al-Sunnah
 
-## Contenido
-- `index.html`: interfaz inicial, horarios, contador, Tasbih y pantallas de demostración.
-- `manifest.json`, `sw.js`, `icon.svg`: base instalable PWA.
+Aplicación web progresiva (PWA) para la comunidad de la mezquita: horarios de oración, Mushaf, Adhkar y Tasbih, comunidad, asistencia y panel de administración.
 
-## Ejecutar en Termux
-1. Descomprime el ZIP.
-2. Entra en la carpeta `mezquita-al-sunnah`.
-3. Ejecuta un servidor local, por ejemplo:
-   `python -m http.server 8080`
-4. Abre `http://localhost:8080` en el navegador.
+## Funcionalidades principales
 
-Para instalar como PWA y probar el service worker se necesita servir la web por HTTPS (localhost también se considera contexto seguro en desarrollo).
+- Horarios de oración por ciudad/coordenadas, método de cálculo y escuela.
+- Preferencias de oración y ubicación guardadas por cuenta.
+- Notificaciones Web Push para avisos administrativos programados y recordatorios de oración.
+- Mushaf con motor vectorial del Corán, navegación y ajustes de lectura.
+- Registro de sesiones de lectura del Corán en Supabase, con fecha de Madrid e idempotencia.
+- Adhkar de mañana, tarde y después de la oración, contador y preferencias de visualización por cuenta.
+- Tasbih con cola local para trabajar sin conexión y sincronización de eventos con su fecha original.
+- Podios alimentados por RPC de Supabase, no por datos de demostración.
+- Comunidad, foro, perfiles, roles e insignias.
+- Asistencia GPS con validaciones de distancia, precisión y tiempo entre registros.
+- Administración de miembros, roles, insignias y notificaciones.
+- Sesión persistente hasta que el usuario cierre sesión desde «Mi cuenta».
 
-## Importante: qué funciona y qué falta
-- Los horarios se consultan a AlAdhan usando las coordenadas, método y escuela configurados. Revisa los resultados con el horario oficial de la mezquita antes de publicarlos.
-- Tasbih y marcas de rezos se guardan localmente en el navegador.
-- Los podios son datos de demostración; no son compartidos ni verifican visitas.
-- Las notificaciones de esta demo usan temporizadores de página y NO son fiables con la web cerrada.
-- La voz del Adhan es una preferencia visual; no se incluyen grabaciones.
-- QR, cuentas, foro, perfiles, base de datos compartida, push real y administración requieren backend, autenticación, permisos y configuración adicional.
-- No se debe usar el registro manual de rezos o el GPS como prueba automática de que alguien rezó en congregación.
+## Ejecutar localmente en Termux
+
+Desde la carpeta del proyecto:
+
+```bash
+python -m http.server 8080
+```
+
+Abre `http://localhost:8080` en el navegador. Para probar Push en un dispositivo real se necesita HTTPS; localhost solo sirve para desarrollo local.
+
+Para ejecutar las comprobaciones del repositorio:
+
+```bash
+npm install
+npm test
+```
+
+## Supabase y funciones de servidor
+
+El proyecto usa Supabase Auth, Postgres con RLS y Edge Functions. Las funciones desplegadas y su configuración están versionadas en `supabase/functions/` y `supabase/config.toml`.
+
+Funciones Edge:
+- `push-notifications`: envíos inmediatos y programación de avisos administrativos.
+- `prayer-reminders`: recordatorios de oración procesados por cron.
+- `admin-account-management`: listado administrativo y recuperación segura de contraseñas.
+- `admin-delete-member`: eliminación autorizada de miembros.
+
+Las migraciones de base de datos están en `supabase/migrations/`. Las claves privadas y secretos deben permanecer en Supabase Secrets/Vault. Nunca se debe incluir `service_role`, `VAPID_PRIVATE_KEY` ni `PUSH_CRON_SECRET` en archivos públicos o en el navegador.
+
+## Notificaciones Push
+
+- El usuario debe aceptar las notificaciones y registrar el dispositivo desde la aplicación.
+- Android requiere un navegador compatible y permiso de notificaciones.
+- En iPhone, Web Push requiere iOS/iPadOS 16.4 o posterior y la PWA instalada en la pantalla de inicio.
+- La infraestructura de servidor y los cron están configurados, pero la entrega real debe verificarse registrando al menos un dispositivo.
+- Las opciones de voz de Adhan están preparadas como preferencias; todavía no se han incorporado grabaciones personalizadas de audio.
+
+## Despliegue web
+
+El repositorio contiene la aplicación estática, pero no tiene un destino de hosting ni un workflow de publicación web configurado aquí. La publicación depende del proveedor donde esté alojada la web. Tras conectar ese proveedor a la rama `main`, el contenido de la raíz del repositorio debe servirse como sitio estático, sin un paso de compilación adicional.
+
+## Estado de validación
+
+Las comprobaciones automáticas revisan sintaxis JavaScript, estructura y flujos críticos. Eso no sustituye las pruebas visuales y funcionales en Android/iPhone, especialmente Mushaf, GPS, permisos de notificación y entrega Push con la aplicación cerrada.

@@ -64,6 +64,12 @@
     const id = (card.id || "").toLowerCase();
     const text = (card.innerText || "").toLowerCase();
 
+    if (/quran|mushaf|recitador/.test(id)) return "quran";
+    if (/adhkar|dhikr/.test(id)) return "adhkar";
+    if (/adhan|notification|push|alert/.test(id)) return "alerts";
+    if (/prayer|horario|location|gps/.test(id)) return "location";
+    if (/profile|account|auth|cuenta/.test(id)) return "account";
+
     if (id === "alslanguagesettings" ||
         /idioma|language|español|english|العربية/.test(text)) {
       return "language";
@@ -352,6 +358,27 @@
 
     shell.append(nav, detail);
     settings.append(shell);
+
+    // Reubicar también los módulos que se crean después del inicio de sesión.
+    const settingsObserver = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof HTMLElement)) continue;
+          if (!node.matches(".card, .als-admin-panel, #roles-insignias, #als-admin-tools")) continue;
+          if (node.closest("#als-settings-categories")) continue;
+
+          const categoryId = identifyCategory(node);
+          const target = detail.querySelector(
+            `.als-detail[data-category="${categoryId}"]`
+          );
+          if (!target || target.contains(node)) continue;
+
+          node.hidden = false;
+          target.append(node);
+        }
+      }
+    });
+    settingsObserver.observe(settings, { childList: true });
 
     settings.dataset.alsCategoriesReady = "1";
     showHome();

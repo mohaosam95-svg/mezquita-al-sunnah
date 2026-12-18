@@ -1,0 +1,15 @@
+project_id = "faqfipofrexhbyhycjfq"
+
+# These endpoints authenticate scheduled invocations with PUSH_CRON_SECRET
+# inside the function; the Supabase JWT gateway must not reject cron requests.
+[functions.push-notifications]
+verify_jwt = false
+
+[functions.prayer-reminders]
+verify_jwt = false
+
+[functions.admin-account-management]
+verify_jwt = true
+
+[functions.admin-delete-member]
+verify_jwt = true

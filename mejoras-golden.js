@@ -67,21 +67,19 @@
   let syncQueue = Promise.resolve();
 
   function syncTasbih(delta) {
-    syncQueue = syncQueue.then(async () => {
-      const client = db();
-      if (!client) return;
-      try {
-        const { data: session } = await client.auth.getSession();
-        if (!session?.session) return;
-        const { error } = await client.rpc("record_tasbih_repetitions", { p_delta: delta });
-        if (error) throw error;
-      } catch (e) {
-        console.error("Tasbih: no se pudo sincronizar:", e);
-        const status = $("gTasbihStatus");
-        if (status) status.textContent = "Guardado en este dispositivo; sincronización pendiente.";
-      }
-    });
-    return syncQueue;
+    const enqueue = window.queueAlsTasbihEvent;
+    if (typeof enqueue !== "function") {
+      const status = $("gTasbihStatus");
+      if (status) status.textContent = "Guardado en este dispositivo; sincronización pendiente.";
+      console.warn("La cola de sincronización del Tasbih aún no está disponible.");
+      return Promise.resolve(false);
+    }
+    const accepted = enqueue(delta, $("gDhikr")?.value || dhikr);
+    if (!accepted) {
+      const status = $("gTasbihStatus");
+      if (status) status.textContent = "No se pudo registrar esta repetición.";
+    }
+    return Promise.resolve(accepted);
   }
 
   function tasbihScreen() {
@@ -280,6 +278,8 @@
   let quranObserver = null;
 
   async function quranScreen() {
+    // Si el Mushaf vectorial está disponible, no montar el lector antiguo debajo.
+    if (window.ALS_MUSHAF) return;
     const section = $("quran");
     if (!section) return;
     quranRead = new Map();
@@ -622,7 +622,7 @@
   "goal": 33,
   "source": "Sahih Muslim 597a",
   "url": "https://sunnah.com/muslim:597a",
-  "benefit": "Se recita 34 veces después de cada oración obligatoria."
+  "benefit": "Se recita 33 veces en esta forma de dhikr después de cada oración obligatoria."
 },
 {
   "id": "tahlil-despues-salah",
@@ -752,10 +752,14 @@
     let tab = "morning";
 
   function dayStamp() {
-    const d = new Date();
-    return d.getFullYear() + "-" +
-      String(d.getMonth() + 1).padStart(2, "0") + "-" +
-      String(d.getDate()).padStart(2, "0");
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const get = type => parts.find(part => part.type === type)?.value || "";
+    return `${get("year")}-${get("month")}-${get("day")}`;
   }
 
     const list = $("gAdhkarList");
@@ -782,11 +786,11 @@
 
         return `
           <article class="g-dua" data-adhkar-card="${item.id}">
-            <div class="g-arabic" dir="rtl">${item.arabic}</div>
-            <p><strong>${item.transliteration}</strong></p>
-            <p>${item.meaning}</p>
-            <p class="g-muted">${item.benefit}</p>
-            <p class="g-muted">Referencia: <a href="${item.url}" target="_blank" rel="noopener">${item.source}</a></p>
+            <div class="g-arabic" data-adhkar-part="arabic" dir="rtl">${item.arabic}</div>
+            <p data-adhkar-part="transliteration"><strong>${item.transliteration}</strong></p>
+            <p data-adhkar-part="translation">${item.meaning}</p>
+            <p class="g-muted" data-adhkar-part="benefit">${item.benefit}</p>
+            <p class="g-muted" data-adhkar-part="reference">Referencia: <a href="${item.url}" target="_blank" rel="noopener">${item.source}</a></p>
             <div class="g-row">
               <span>Tu progreso</span>
               <strong>${count} / ${item.goal}</strong>

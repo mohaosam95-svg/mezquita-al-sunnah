@@ -5,6 +5,7 @@
 
   const $ = id => document.getElementById(id);
   const LANG_KEY = "alsunnah_language";
+  const LANG_USER_KEY = "alsunnah_language_user_id";
   const originals = new WeakMap();
 
   const dictionaries = {
@@ -55,7 +56,45 @@
       "Subir a la biblioteca":"Upload to library",
       "Administrador":"Administrator",
       "Miembro":"Member",
-      "Recitador":"Reciter"
+      "Recitador":"Reciter",
+      "Horarios y ubicación":"Prayer times and location",
+      "Notificaciones y Adhan":"Notifications and Adhan",
+      "Idiomas":"Languages",
+      "Mi cuenta":"My account",
+      "Administración":"Administration",
+      "Corán y Mushaf":"Quran and Mushaf",
+      "Preferencias de Adhkar":"Adhkar preferences",
+      "Personaliza cómo se muestran las invocaciones. Los textos y sus referencias no se modifican.":"Customize how supplications are displayed. Their text and references stay unchanged.",
+      "Mostrar texto árabe":"Show Arabic text",
+      "Mostrar transliteración":"Show transliteration",
+      "Mostrar traducción":"Show translation",
+      "Mostrar explicación":"Show explanation",
+      "Mostrar referencias":"Show references",
+      "Tamaño del texto árabe":"Arabic text size",
+      "Pequeño":"Small",
+      "Normal":"Normal",
+      "Grande":"Large",
+      "Muy grande":"Very large",
+      "Extra grande":"Extra large",
+      "Preferencias de oración sincronizadas con tu cuenta.":"Prayer preferences synced to your account.",
+      "Preferencias de oración cargadas desde tu cuenta.":"Prayer preferences loaded from your account.",
+      "Cambiar contraseña":"Change password",
+      "Enviar enlace de recuperación":"Send recovery link",
+      "Nueva contraseña":"New password",
+      "Repite la nueva contraseña":"Repeat new password",
+      "Guardar contraseña":"Save password",
+      "Cancelar":"Cancel",
+      "Cerrar sesión":"Sign out",
+      "La contraseña debe tener al menos 8 caracteres.":"The password must contain at least 8 characters.",
+      "Las contraseñas no coinciden.":"The passwords do not match.",
+      "Actualizando contraseña...":"Updating password...",
+      "Contraseña actualizada correctamente.":"Password updated successfully.",
+      "No se pudo identificar tu correo.":"Could not identify your email address.",
+      "Te hemos enviado un enlace para cambiar la contraseña.":"We sent you a link to change your password.",
+      "No se pudo enviar el enlace:":"Could not send the link:",
+      "No se pudo actualizar la contraseña:":"Could not update the password:",
+      "Sesión iniciada como:":"Signed in as:",
+      "Mantén tu sesión abierta en este dispositivo y ciérrala cuando quieras desde aquí.":"Keep your session open on this device and sign out here whenever you want."
     },
     ar: {
       "Servicios de la mezquita":"خدمات المسجد",
@@ -104,7 +143,45 @@
       "Subir a la biblioteca":"رفع إلى المكتبة",
       "Administrador":"المسؤول",
       "Miembro":"عضو",
-      "Recitador":"قارئ"
+      "Recitador":"قارئ",
+      "Horarios y ubicación":"مواقيت الصلاة والموقع",
+      "Notificaciones y Adhan":"الإشعارات والأذان",
+      "Idiomas":"اللغات",
+      "Mi cuenta":"حسابي",
+      "Administración":"الإدارة",
+      "Corán y Mushaf":"القرآن والمصحف",
+      "Preferencias de Adhkar":"إعدادات الأذكار",
+      "Personaliza cómo se muestran las invocaciones. Los textos y sus referencias no se modifican.":"خصّص طريقة عرض الأذكار. لا يتم تغيير النصوص أو مراجعها.",
+      "Mostrar texto árabe":"إظهار النص العربي",
+      "Mostrar transliteración":"إظهار النقل الصوتي",
+      "Mostrar traducción":"إظهار الترجمة",
+      "Mostrar explicación":"إظهار الشرح",
+      "Mostrar referencias":"إظهار المراجع",
+      "Tamaño del texto árabe":"حجم النص العربي",
+      "Pequeño":"صغير",
+      "Normal":"عادي",
+      "Grande":"كبير",
+      "Muy grande":"كبير جداً",
+      "Extra grande":"كبير جداً جداً",
+      "Preferencias de oración sincronizadas con tu cuenta.":"تمت مزامنة تفضيلات الصلاة مع حسابك.",
+      "Preferencias de oración cargadas desde tu cuenta.":"تم تحميل تفضيلات الصلاة من حسابك.",
+      "Cambiar contraseña":"تغيير كلمة المرور",
+      "Enviar enlace de recuperación":"إرسال رابط الاستعادة",
+      "Nueva contraseña":"كلمة المرور الجديدة",
+      "Repite la nueva contraseña":"أعد كتابة كلمة المرور الجديدة",
+      "Guardar contraseña":"حفظ كلمة المرور",
+      "Cancelar":"إلغاء",
+      "Cerrar sesión":"تسجيل الخروج",
+      "La contraseña debe tener al menos 8 caracteres.":"يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+      "Las contraseñas no coinciden.":"كلمتا المرور غير متطابقتين.",
+      "Actualizando contraseña...":"جارٍ تحديث كلمة المرور...",
+      "Contraseña actualizada correctamente.":"تم تحديث كلمة المرور بنجاح.",
+      "No se pudo identificar tu correo.":"تعذر تحديد بريدك الإلكتروني.",
+      "Te hemos enviado un enlace para cambiar la contraseña.":"أرسلنا إليك رابطاً لتغيير كلمة المرور.",
+      "No se pudo enviar el enlace:":"تعذر إرسال الرابط:",
+      "No se pudo actualizar la contraseña:":"تعذر تحديث كلمة المرور:",
+      "Sesión iniciada como:":"تم تسجيل الدخول باسم:",
+      "Mantén tu sesión abierta en este dispositivo y ciérrala cuando quieras desde aquí.":"يمكنك إبقاء جلستك مفتوحة على هذا الجهاز وتسجيل الخروج من هنا متى شئت."
     }
   };
 
@@ -159,9 +236,17 @@
     translatePage();
 
     const client = window.mezquitaSupabase;
-    if (!client) return;
-    const {data} = await client.auth.getUser();
+    if (!client) {
+      localStorage.removeItem(LANG_USER_KEY);
+      return;
+    }
+    const {data, error:authError} = await client.auth.getUser();
+    if (authError) {
+      console.warn("No se pudo identificar la cuenta para guardar el idioma:",authError.message);
+      return;
+    }
     if (data?.user) {
+      localStorage.setItem(LANG_USER_KEY, data.user.id);
       const {error} = await client.from("profiles")
         .update({preferred_language:lang}).eq("id",data.user.id);
       if (error) console.warn("No se pudo guardar el idioma:",error.message);
@@ -227,16 +312,29 @@
     const {data} = await client.auth.getUser();
     if (!data?.user) return;
 
-    const {data:profile} = await client.from("profiles")
+    const {data:profile, error:profileError} = await client.from("profiles")
       .select("preferred_language").eq("id",data.user.id).maybeSingle();
+    if (profileError) console.warn("No se pudo cargar el idioma del perfil:",profileError.message);
 
-    const chosen = localStorage.getItem(LANG_KEY);
-    if (!chosen && ["es","en","ar"].includes(profile?.preferred_language)) {
-      localStorage.setItem(LANG_KEY,profile.preferred_language);
-    } else if (chosen) {
-      await client.from("profiles")
+    const storedLanguage = localStorage.getItem(LANG_KEY);
+    const storedUserId = localStorage.getItem(LANG_USER_KEY);
+    const localLanguage = ["es","en","ar"].includes(storedLanguage) ? storedLanguage : null;
+    const profileLanguage = ["es","en","ar"].includes(profile?.preferred_language)
+      ? profile.preferred_language : null;
+
+    // Una preferencia local solo prevalece si pertenece a la misma cuenta.
+    const chosen = storedUserId === data.user.id
+      ? (localLanguage || profileLanguage || "es")
+      : (profileLanguage || "es");
+
+    localStorage.setItem(LANG_KEY, chosen);
+    localStorage.setItem(LANG_USER_KEY, data.user.id);
+    if (profileLanguage !== chosen) {
+      const {error} = await client.from("profiles")
         .update({preferred_language:chosen}).eq("id",data.user.id);
+      if (error) console.warn("No se pudo sincronizar el idioma:",error.message);
     }
+
     ensureLanguages();
     translatePage();
   }

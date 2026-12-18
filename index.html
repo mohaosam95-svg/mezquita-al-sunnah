@@ -129,7 +129,12 @@
     <section id="settings" class="view">
       <button class="back" data-go="home">← Inicio</button>
       <div class="card"><h3>⚙️ Horarios y ubicación</h3><label for="city">Ciudad</label><input id="city" class="field" value="Valdepeñas"><label for="lat">Latitud</label><input id="lat" class="field" type="number" step="any" value="38.7621"><label for="lon">Longitud</label><input id="lon" class="field" type="number" step="any" value="-3.3848"><label for="method">Método de cálculo</label><select id="method" class="field"><option value="3">Liga Mundial Islámica</option><option value="2">ISNA</option><option value="4">Umm al-Qura</option><option value="5">Autoridad Egipcia</option></select><label for="asr">Cálculo de Asr</label><select id="asr" class="field"><option value="0">Estándar (Shafi'i, Maliki, Hanbali)</option><option value="1">Hanafi</option></select><div class="actions"><button class="btn" id="saveLocation">Guardar y calcular</button><button class="btn secondary" id="gpsBtn">Usar GPS</button></div><p class="muted" id="locationStatus"></p></div>
-      <div class="card"><h3>🔔 Avisos de oración</h3><p class="muted">La web puede pedir permiso para notificaciones mientras está abierta. Para avisos fiables con la app cerrada se necesita configurar notificaciones push y un servidor.</p><label><input type="checkbox" id="preAlert" checked> Aviso 10 minutos antes</label><br><br><label><input type="checkbox" id="onTimeAlert" checked> Aviso al entrar el horario</label><br><br><label for="voice">Voz preferida para el Adhan</label><select class="field" id="voice"><option value="official">Voz oficial de la mezquita</option><option value="voice1">Grabación autorizada 1</option><option value="voice2">Grabación autorizada 2</option><option value="silent">Sin audio</option></select><p class="muted">Las opciones de voz son preferencias de interfaz; faltan las grabaciones reales con autorización.</p><button class="btn" id="enableNotifications">Permitir notificaciones</button><p class="muted" id="notificationStatus"></p></div>
+      <div class="card"><h3>🔔 Avisos de oración</h3><p class="muted">Los avisos push pueden llegar con la web cerrada cuando este dispositivo tenga las notificaciones activadas. Las grabaciones autorizadas de Adhan aún deben añadirse; el aviso push utiliza el sonido del sistema, no reproduce una voz personalizada.</p><label><input type="checkbox" id="preAlert" checked> Aviso 10 minutos antes</label><br><br><label><input type="checkbox" id="onTimeAlert" checked> Aviso al entrar el horario</label><br><br><label for="voice">Voz preferida para el Adhan</label><select class="field" id="voice"><option value="official">Voz oficial de la mezquita</option><option value="voice1">Grabación autorizada 1</option><option value="voice2">Grabación autorizada 2</option><option value="silent">Sin audio</option></select><p class="muted">Las opciones de voz son preferencias de interfaz; faltan las grabaciones reales con autorización.</p><button class="btn" id="enableNotifications">Permitir notificaciones</button><p class="muted" id="notificationStatus"></p></div>
+      <div class="card" id="settingsAccountCard">
+        <h3>👤 Mi cuenta</h3>
+        <p class="muted">Mantén tu sesión abierta en este dispositivo y ciérrala cuando quieras desde aquí.</p>
+        <div id="settingsAccountActions"></div>
+      </div>
     </section>
 
     <section id="community" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>👥 Comunidad y miembros</h3><p>Consulta los perfiles de los miembros, sus responsabilidades y sus insignias.</p><p class="muted">El foro, los avisos, los eventos y los recitadores tienen secciones independientes.</p></div></section>
@@ -177,7 +182,35 @@ async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lo
 function renderTimes(){let now=new Date(),upcoming=[];prayerNames.forEach(n=>{let el=timeToDate(prayerTimes[n]);if(el>now&&n!=="Shuruq")upcoming.push({n,at:el})});if(!upcoming.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);$("nextPrayer").textContent="Fajr";$("countdown").textContent="Próximo día";}else{upcoming.sort((a,b)=>a.at-b.at);$("nextPrayer").textContent=upcoming[0].n;$("countdown").dataset.target=upcoming[0].at.toISOString()}$("prayerGrid").innerHTML="";prayerNames.forEach(n=>{let d=document.createElement("div");d.className="prayer";d.innerHTML=`<b>${n}</b><span>${prayerTimes[n]||"--:--"}</span>`;if(upcoming[0]?.n===n)d.classList.add("active");$("prayerGrid").append(d)});$("todayText").textContent=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(now)}
 function tick(){let target=$("countdown").dataset.target;if(!target)return;let ms=new Date(target)-new Date();if(ms<=0){$("countdown").textContent="00:00:00";loadPrayerTimes();return}let s=Math.floor(ms/1000);$("countdown").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
 setInterval(tick,1000);
-function scheduleVisibleNotifications(){notifyTimers.forEach(clearTimeout);notifyTimers=[];if(!("Notification"in window)||Notification.permission!=="granted")return;let now=Date.now();["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(n=>{let at=timeToDate(prayerTimes[n]).getTime();[ {offset:10*60*1000,enabled:$("preAlert").checked,title:`Faltan 10 minutos para ${n}`,body:"Prepárate para la oración."},{offset:0,enabled:$("onTimeAlert").checked,title:`Ha llegado la hora de ${n}`,body:"Que Allah acepte tu oración."} ].forEach(a=>{let delay=at-a.offset-now;if(a.enabled&&delay>0&&delay<24*60*60*1000){let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{body:a.body,tag:n+"-"+a.offset}),delay);notifyTimers.push(id)}})})}
+async function scheduleVisibleNotifications(){
+  notifyTimers.forEach(clearTimeout);
+  notifyTimers=[];
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  if("serviceWorker" in navigator && "PushManager" in window){
+    try{
+      const registration=await navigator.serviceWorker.ready;
+      if(await registration.pushManager.getSubscription())return;
+    }catch(error){console.warn("No se pudo comprobar la suscripción push:",error)}
+  }
+  let now=Date.now();
+  ["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(n=>{
+    let at=timeToDate(prayerTimes[n]).getTime();
+    [
+      {offset:10*60*1000,enabled:$("preAlert").checked,body:"Prepárate para la oración."},
+      {offset:0,enabled:$("onTimeAlert").checked,body:"Que Allah acepte tu oración."}
+    ].forEach(a=>{
+      let delay=at-a.offset-now;
+      if(a.enabled&&delay>0&&delay<24*60*60*1000){
+        const silent=$("voice")?.value==="silent";
+        let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{
+          body:a.body,tag:n+"-"+a.offset,silent,vibrate:silent?[]:[160,80,160]
+        }),delay);
+        notifyTimers.push(id);
+      }
+    });
+  });
+}
+window.addEventListener("als:push-subscription-changed",()=>void scheduleVisibleNotifications());
 $("enableNotifications").onclick=async()=>{if(!("Notification"in window)){$("notificationStatus").textContent="Este navegador no admite notificaciones.";return}let p=await Notification.requestPermission();$("notificationStatus").textContent=p==="granted"?"Permiso concedido. En esta demo los avisos funcionan mientras la página mantiene activos sus temporizadores.":"No se concedió permiso.";scheduleVisibleNotifications()};
 $("preAlert").onchange=scheduleVisibleNotifications;$("onTimeAlert").onchange=scheduleVisibleNotifications;
 $("saveLocation").onclick=()=>{store.set("location",{city:$("city").value,lat:$("lat").value,lon:$("lon").value,method:$("method").value,asr:$("asr").value});loadPrayerTimes()};
@@ -187,10 +220,10 @@ let loc=store.get("location",null);if(loc){$("city").value=loc.city;$("lat").val
 loadPrayerTimes();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
-<script src="mejoras-golden.js"></script>
+<script src="mejoras-golden.js?v=20261218-audit1"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth-mezquita.js"></script>
+<script src="auth-mezquita.js?v=20261218-audit1"></script>
 <script src="comunidad-foro.js"></script>
 
 
@@ -198,11 +231,11 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 
 
 <script src="visitas-gps.js"></script>
-<script src="podios-sincronizados.js"></script>
-<script src="integracion-total.js"></script>
-<script src="actualizacion-integral-alsunnah.js"></script>
+<script src="podios-sincronizados.js?v=20261218-audit1"></script>
+<script src="integracion-total.js?v=20261218-audit1"></script>
+<script src="actualizacion-integral-alsunnah.js?v=20261218-audit1"></script>
   <script src="cargando-global.js"></script>
-<script src="podios-vistas.js"></script>
+<script src="podios-vistas.js?v=20261218-audit1"></script>
 
 
 
@@ -210,18 +243,20 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 
 
 
-\n<script src="quran-vector-engine.bundle.js"></script>
+<script src="quran-vector-engine.bundle.js"></script>
 <script src="quran-mushaf.js?v=20261217-2"></script>
-<script src="quran-mushaf-interacciones.js?v=1"></script>
+<script src="quran-mushaf-interacciones.js?v=20261218-audit1"></script>
 
 
 
 
 
 
-<script src="admin-herramientas.js?v=20261218-1"></script>
+<script src="admin-herramientas.js?v=20261218-audit1"></script>
 <script src="admin-envio-inmediato.js?v=20261218-1"></script>
 <script src="roles-insignias.js?v=20261217-admin-v2"></script>
-<script src="ajustes-categorias-v2.js?v=20261218-1"></script>
-<script src="push-client.js?v=1"></script>
+<script src="ajustes-categorias-v2.js?v=20261218-audit1"></script>
+<script src="push-client.js?v=20261218-audit1"></script>
+<script src="prayer-notification-settings.js?v=20261218-audit1"></script>
+<script src="adhkar-preferences.js?v=20261218-audit1"></script>
 </body></html>

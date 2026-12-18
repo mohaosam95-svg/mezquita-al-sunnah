@@ -1,4 +1,4 @@
-const CACHE = "al-sunnah-shell-v2";
+const CACHE = "al-sunnah-shell-v4";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
@@ -13,7 +13,9 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE).map(key => caches.delete(key))
+        keys.filter(key =>
+          key.startsWith("al-sunnah-shell-") && key !== CACHE
+        ).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -24,7 +26,11 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const scope = new URL(self.registration.scope);
+  if (
+    url.origin !== scope.origin ||
+    !url.pathname.startsWith(scope.pathname)
+  ) return;
 
   const isPage = request.mode === "navigate" ||
     url.pathname.endsWith("/index.html") ||
@@ -70,7 +76,9 @@ self.addEventListener("push", event => {
       url: data.url || "./"
     },
     tag: data.tag || "alsunnah-notification",
-    renotify: true
+    renotify: true,
+    silent: data.silent === true,
+    vibrate: data.silent === true ? [] : [160, 80, 160]
   };
 
   event.waitUntil(
@@ -81,14 +89,19 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
+  const scope = new URL(self.registration.scope);
   const requested = new URL(
     event.notification.data?.url || "./",
-    self.location.origin
+    scope
   );
 
-  const targetUrl = requested.origin === self.location.origin
-    ? requested.href
-    : self.location.origin + "/";
+  // Mantener la navegación dentro del alcance de la PWA, también en
+  // GitHub Pages cuando la web se publica bajo /nombre-del-repositorio/.
+  const targetUrl =
+    requested.origin === scope.origin &&
+    requested.pathname.startsWith(scope.pathname)
+      ? requested.href
+      : scope.href;
 
   event.waitUntil(
     clients.matchAll({
