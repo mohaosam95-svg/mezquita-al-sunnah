@@ -827,3 +827,23 @@ test("el creciente del emblema queda separado del arco verde", () => {
   assert.ok(logo.includes("C307 103 285 148 256 148"));
   assert.ok(logo.includes("C95 225 190 182 256 182"));
 });
+
+
+test("el panel de control y auditoría está integrado y protegido para administradores", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const panel = read("admin-audit-control.js");
+  const migration = read("supabase/migrations/20261218200000_community_audit_events.sql");
+  assert.match(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
+  assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
+  assert.match(panel, /profiles/);
+  assert.match(panel, /admin_logs/);
+  assert.match(panel, /als-audit-filter/);
+  assert.match(panel, /getUser\(\)/);
+  assert.match(panel, /\["admin", "superadmin"\]/);
+  assert.match(migration, /capture_community_audit_event/);
+  assert.match(migration, /security definer/i);
+  assert.match(migration, /changed_fields/);
+  assert.match(migration, /database_trigger/);
+  assert.doesNotMatch(migration, /email|password|token|message_body/i);
+});
