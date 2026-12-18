@@ -38,7 +38,7 @@ Deno.serve(async (req: Request) => {
 
   const appRole = caller.app_metadata?.role;
   const profileRole = profile?.role;
-  const isAdmin = [appRole, profileRole].some(role => ["admin", "superadmin"].includes(role));
+  const isAdmin = ["admin", "superadmin"].includes(profileRole) || appRole === "superadmin";
   const isRoot = appRole === "superadmin" || profileRole === "superadmin";
   if (!isAdmin) return reply(403, { error: "Solo los administradores pueden gestionar cuentas." });
 
