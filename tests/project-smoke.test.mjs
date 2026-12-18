@@ -233,3 +233,10 @@ test("Administración no aparece en ajustes para miembros", () => {
   assert.match(source, /adminButton\.hidden = !allowed/);
   assert.match(source, /category\.id === "admin" &&[\s\S]*?\.hidden\) return/);
 });
+
+
+test("Si falla la verificación de rol, el panel administrativo queda oculto", () => {
+  const source = read("roles-insignias.js");
+  assert.match(source, /panel\.hidden = true;[\s\S]*?panel\.replaceChildren\(\)/);
+  assert.doesNotMatch(source, /panel\.hidden = false;[\s\S]*?No se pudo cargar Administración/);
+});
