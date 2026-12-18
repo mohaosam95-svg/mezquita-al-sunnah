@@ -1081,3 +1081,9 @@ test("Administración conecta la eliminación segura de miembros y protege la cu
   assert.match(deletion, /protected_superadmin/);
   assert.match(deletion, /self_deletion_blocked/);
 });
+
+test("el Service Worker reemplaza notificaciones repetidas sin volver a avisar", () => {
+  const sw = read("sw.js");
+  assert.match(sw, /renotify: false/);
+  assert.match(sw, /tag: data\.tag/);
+});
