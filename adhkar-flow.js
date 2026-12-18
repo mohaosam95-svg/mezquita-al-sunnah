@@ -48,7 +48,7 @@
     if(!section.dataset.alsFlowTabs){
       section.dataset.alsFlowTabs="1";
       section.querySelectorAll("[data-adhkar-tab]").forEach(button=>button.addEventListener("click",()=>{
-        category=button.dataset.adhkarTab;index=0;setTimeout(makeNav,20);void loadProgress();
+        category=button.dataset.adhkarTab;index=0;setTimeout(makeNav,20);
       }));
     }
     if(!list.dataset.alsFlowEvents){
