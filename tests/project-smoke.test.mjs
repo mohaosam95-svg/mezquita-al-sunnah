@@ -529,7 +529,7 @@ test("el chat grupal admite audio, imágenes, stickers y actualizaciones en tiem
   assert.match(forum, /als-stickers/);
   assert.match(forum, /postgres_changes/);
   assert.match(forum, /forum-media/);
-  assert.match(forum, /window\.tus\.Upload/);
+  assert.match(forum, /window\\.tus\\?\\.Upload/);
   assert.match(migration, /forum_posts_attachment_consistency_check/);
   assert.match(migration, /alter publication supabase_realtime add table public\.forum_posts/);
   assert.match(html, /tus-js-client@4\.3\.1/);
