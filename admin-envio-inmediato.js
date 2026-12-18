@@ -34,14 +34,9 @@
 
       if (profileError) throw profileError;
 
-      const roles = [
-        profile?.role,
-        auth.user.app_metadata?.role
-      ];
-
-      if (!roles.some(role =>
-        ["admin", "superadmin"].includes(role)
-      )) return;
+      const profileAdmin = ["admin", "superadmin"].includes(profile?.role);
+      const rootClaim = auth.user.app_metadata?.role === "superadmin";
+      if (!profileAdmin && !rootClaim) return;
 
       const box = el("section");
       box.id = "als-immediate-push";
