@@ -76,7 +76,9 @@ self.addEventListener("push", event => {
       url: data.url || "./"
     },
     tag: data.tag || "alsunnah-notification",
-    renotify: true
+    renotify: true,
+    silent: data.silent === true,
+    vibrate: data.silent === true ? [] : [160, 80, 160]
   };
 
   event.waitUntil(
