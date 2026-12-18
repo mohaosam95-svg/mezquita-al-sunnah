@@ -3,7 +3,7 @@
   if(window.__ALS_ADHKAR_FLOW__)return;
   window.__ALS_ADHKAR_FLOW__=true;
   const $=id=>document.getElementById(id);
-  let category="morning",index=0,applying=false;
+  let category="morning",index=0,applying=false,loadingProgress=false;
   const style=document.createElement("style");
   style.textContent="#gAdhkarList .g-dua[hidden]{display:none!important}#als-adhkar-flow-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}#als-adhkar-flow-nav button{border:1px solid #dce7dc;border-radius:10px;padding:10px 12px;background:#fff;color:#14532d;font-weight:650}#als-adhkar-flow-nav button:disabled{opacity:.35}";
   document.head.append(style);
@@ -39,15 +39,17 @@
     return get("year")+"-"+get("month")+"-"+get("day");
   }
   async function loadProgress(){
-    const c=client();if(!c)return;
+    const c=client();if(!c||loadingProgress)return;
+    loadingProgress=true;
     try{
       const {data}=await c.auth.getUser();if(!data?.user)return;
       const today=todayMadrid();
       const {data:rows,error}=await c.from("adhkar_progress").select("item_id,count").eq("user_id",data.user.id).eq("category_id",category).eq("progress_date",today);
       if(error)throw error;
-      (rows||[]).forEach(row=>localStorage.setItem("als_adhkar_count_"+category+"_"+row.item_id+"_"+today,String(row.count)));
+      (rows||[]).forEach(row=>localStorage.setItem("adhkar_count_"+category+"_"+row.item_id+"_"+today,String(row.count)));
       const tab=document.querySelector('[data-adhkar-tab="'+category+'"]');if(tab)tab.click();
     }catch(error){console.warn("No se pudo recuperar el progreso de Adhkar:",error);}
+    finally{loadingProgress=false;}
   }
   function bind(){
     const section=$("adhkar"),list=$("gAdhkarList");if(!section||!list)return;
@@ -57,6 +59,7 @@
       section.dataset.alsFlowTabs="1";
       section.querySelectorAll("[data-adhkar-tab]").forEach(button=>button.addEventListener("click",()=>{
         category=button.dataset.adhkarTab;index=0;setTimeout(makeNav,20);
+        if(!loadingProgress)void loadProgress();
       }));
     }
     if(!list.dataset.alsFlowEvents){
