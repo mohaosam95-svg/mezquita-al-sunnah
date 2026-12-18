@@ -258,3 +258,10 @@ test("Los rezos usan una cola offline única y no escriben dos veces desde la pa
   assert.match(golden, /const enqueue = window\.queueAlsPrayerEvent/);
   assert.doesNotMatch(golden, /client\.rpc\("record_prayer_completion"/);
 });
+
+
+test("Los ajustes de Adhkar y Corán incluyen acceso a sus funciones", () => {
+  const source = read("ajustes-categorias-v2.js");
+  assert.match(source, /addModuleLink\(panel, "adhkar", "Abrir Adhkar"\)/);
+  assert.match(source, /addModuleLink\(panel, "quran", "Abrir el Corán y sus ajustes"\)/);
+});
