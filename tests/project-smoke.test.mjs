@@ -935,3 +935,15 @@ test("los podios no ejecutan RPC protegidas antes de recuperar una sesión", () 
   );
   assert.match(attendanceLoader, /db\.auth\.getSession\(\)[\s\S]*db\.rpc\(/);
 });
+
+
+test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horaria", () => {
+  const html = read("index.html");
+  const match = html.match(/function timeToDate\\(time,date=new Date\\(\\)\\)\\{([\\s\\S]*?)\\}\\nasync function loadPrayerTimes/);
+  assert.ok(match, "No se encontró la función real de conversión de horarios");
+  const timeToDate = new Function("time", "date", match[1]);
+  const date = new Date(2026, 11, 18, 0, 0, 0);
+  assert.equal(timeToDate("13:10 (CET)", date).getHours(), 13);
+  assert.equal(timeToDate("13:10 (CET)", date).getMinutes(), 10);
+  assert.ok(Number.isNaN(timeToDate("hora no válida", date).getTime()));
+});
