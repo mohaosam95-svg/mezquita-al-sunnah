@@ -145,7 +145,7 @@ async function createDelivery(
   setting: Record<string, any>,
   prayerDate: string,
   prayer: PrayerName,
-  alertType: "pre_10" | "on_time",
+  alertType: "pre_10" | "on_time" | "after_20",
   scheduledAt: Date
 ) {
   const { data, error } = await admin.from("prayer_reminder_deliveries").upsert({
@@ -176,8 +176,12 @@ const PRAYER_NAMES: Record<"es" | "en" | "ar", Record<PrayerName, string>> = {
   ar: { Fajr: "الفجر", Shuruq: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" }
 };
 
-function prayerCopy(prayer: PrayerName, alertType: "pre_10" | "on_time", language: "es" | "en" | "ar") {
+function prayerCopy(prayer: PrayerName, alertType: "pre_10" | "on_time" | "after_20", language: "es" | "en" | "ar") {
   const name = PRAYER_NAMES[language][prayer];
+  if (alertType === "after_20") return {
+    title: language === "en" ? `Have you prayed ${name}?` : language === "ar" ? `هل صليت صلاة ${name}؟` : `¿Has rezado ${name}?`,
+    body: language === "en" ? "Tap to confirm that you have prayed." : language === "ar" ? "اضغط لتأكيد أنك أديت الصلاة." : "Pulsa para confirmar que has realizado la oración."
+  };
   if (language === "en") return {
     title: alertType === "pre_10" ? `10 minutes until ${name}` : `It is time for ${name}`,
     body: alertType === "pre_10" ? "Get ready for prayer." : "It is time to pray."
@@ -237,7 +241,7 @@ async function deliverReminder(
       const copy = prayerCopy(prayer, alertType, language);
       const payload = JSON.stringify({
         ...copy,
-        url: "./",
+        url: alertType === "after_20" ? `./?confirmPrayer=${encodeURIComponent(prayer)}&date=${encodeURIComponent(prayerDate)}` : "./",
         tag: `alsunnah-prayer-${prayerDate}-${prayer}-${alertType}`,
         silent: setting.voice === "silent",
         prayer,
@@ -297,7 +301,7 @@ async function processPrayerReminders() {
     for (const setting of settings) {
       processedSettings++;
       const perPrayer = setting.prayer_options && typeof setting.prayer_options === "object" ? setting.prayer_options : {};
-      const anyPrayerEnabled = PRAYERS.some(prayer => { const option = perPrayer[prayer] || {}; return option.pre_alert === true || option.on_time === true; });
+      const anyPrayerEnabled = PRAYERS.some(prayer => { const option = perPrayer[prayer] || {}; return option.pre_alert === true || option.on_time === true || option.after_20 === true; });
       if (!anyPrayerEnabled && !setting.pre_alert && !setting.on_time_alert) continue;
 
       try {
@@ -311,9 +315,10 @@ async function processPrayerReminders() {
           if (!prayerAt) continue;
 
           const preference = perPrayer[prayer] || {};
-          const alerts: Array<{ type: "pre_10" | "on_time"; enabled: boolean; at: Date }> = [
+          const alerts: Array<{ type: "pre_10" | "on_time" | "after_20"; enabled: boolean; at: Date }> = [
             { type: "pre_10", enabled: typeof preference.pre_alert === "boolean" ? preference.pre_alert : !!setting.pre_alert, at: new Date(prayerAt.getTime() - 10 * 60_000) },
-            { type: "on_time", enabled: typeof preference.on_time === "boolean" ? preference.on_time : !!setting.on_time_alert, at: prayerAt }
+            { type: "on_time", enabled: typeof preference.on_time === "boolean" ? preference.on_time : !!setting.on_time_alert, at: prayerAt },
+            { type: "after_20", enabled: preference.after_20 === true, at: new Date(prayerAt.getTime() + 20 * 60_000) }
           ];
 
           for (const alert of alerts) {
