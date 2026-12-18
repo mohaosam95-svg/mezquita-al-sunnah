@@ -1,4 +1,4 @@
--- Keep database defaults aligned with the visible Valdepeñas settings in index.html.
-alter table public.prayer_notification_settings
-  alter column latitude set default 38.7621,
-  alter column longitude set default -3.3848;
+-- Intentionally empty: the SQL from this historical file was consolidated
+-- and applied in 20261218104638_integral_fixes_december_2026.sql.
+-- Keeping this timestamped stub lets Supabase CLI record the old version
+-- without executing the already-applied DDL a second time.
