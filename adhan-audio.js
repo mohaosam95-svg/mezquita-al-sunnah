@@ -68,8 +68,10 @@
       return;
     }
     const params = new URLSearchParams({ voice });
-    const latitude = Number(document.getElementById("lat")?.value);
-    const longitude = Number(document.getElementById("lon")?.value);
+    const latitudeValue = document.getElementById("lat")?.value?.trim();
+    const longitudeValue = document.getElementById("lon")?.value?.trim();
+    const latitude = latitudeValue ? Number(latitudeValue) : NaN;
+    const longitude = longitudeValue ? Number(longitudeValue) : NaN;
     const method = Number(document.getElementById("method")?.value || 3);
     const school = Number(document.getElementById("asr")?.value || 0);
     if (Number.isFinite(latitude) && latitude >= -90 && latitude <= 90
