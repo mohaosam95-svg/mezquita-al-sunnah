@@ -396,11 +396,12 @@
           redirectTo: oauthRedirect()
         }
       });
-      if (error) status("No se pudo iniciar sesión con Google: " + error.message);
+      if (error) { reportAuthError("Acceso con Google: " + error.message); status("No se pudo iniciar sesión con Google: " + error.message); }
     } catch (error) {
       const detail = error?.name === "AbortError"
         ? "La conexión con Google ha tardado demasiado. Comprueba tu conexión e inténtalo de nuevo."
         : (error?.message || "Error inesperado.");
+      reportAuthError("Acceso con Google: " + detail);
       status("No se pudo iniciar sesión con Google: " + detail);
     } finally {
       button.disabled = false;
@@ -466,7 +467,7 @@
       await window.disableAlsPushForCurrentUser();
     }
 
-    sessionStorage.removeItem("als_guest_mode");
+    safeSessionRemove("als_guest_mode");
     guestMode = false;
     window.ALS_GUEST_MODE = false;
     const { error } = await sb.auth.signOut({ scope: "local" });
@@ -916,7 +917,7 @@
   async function refreshSession(session) {
     if (session) {
       guestMode = false;
-      sessionStorage.removeItem("als_guest_mode");
+      safeSessionRemove("als_guest_mode");
     }
     window.ALS_GUEST_MODE = !session && guestMode;
     gate.style.display = session || guestMode ? "none" : "flex";
