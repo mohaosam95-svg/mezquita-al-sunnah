@@ -64,6 +64,14 @@ test("el clic de una notificación permanece dentro del ámbito de la PWA", () =
   assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
 });
 
+test("la política de perfiles protege al superadministrador y a otros administradores", () => {
+  const policy = read("supabase/migrations/20261218105632_combine_profile_update_policies.sql");
+  assert.match(policy, /private\.is_superadmin_profile\(id\)/);
+  assert.match(policy, /private\.is_admin_profile\(id\)/);
+  assert.match(policy, /private\.is_superadmin\(\)/);
+  assert.match(policy, /for update to authenticated/i);
+});
+
 test("las Edge Functions desplegadas están versionadas y protegen los secretos", () => {
   const push = read("supabase/functions/push-notifications/index.ts");
   const account = read("supabase/functions/admin-account-management/index.ts");
