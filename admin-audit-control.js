@@ -8,6 +8,7 @@
   const text = (value, fallback = "—") =>
     typeof value === "string" && value.trim() ? value.trim() : fallback;
 
+  let mounting = false;
   let lastRuntimeFailureAt = 0;
   function reportRuntimeFailure() {
     const now = Date.now();
@@ -26,7 +27,8 @@
   async function mount() {
     const settings = $("settings");
     const client = db();
-    if (!settings || !client || $("als-audit-control")) return;
+    if (!settings || !client || $("als-audit-control") || mounting) return;
+    mounting = true;
 
     try {
       const { data: auth, error: authError } = await client.auth.getUser();
@@ -199,15 +201,21 @@
       await refresh();
     } catch (error) {
       console.error("No se pudo iniciar el centro de control:", error);
+    } finally {
+      mounting = false;
     }
   }
 
   function start() {
-    mount();
-    const observer = new MutationObserver(() => {
-      if ($("settings") && db() && !$("als-audit-control")) mount();
+    const client = db();
+    void mount();
+    client?.auth?.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        $("als-audit-control")?.remove();
+      } else if (!$("als-audit-control")) {
+        void mount();
+      }
     });
-    observer.observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {
