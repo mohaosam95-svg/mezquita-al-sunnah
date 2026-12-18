@@ -78,13 +78,18 @@ function localPrayerTimeToUtc(date: string, value: unknown, timeZone: string) {
 
 async function getPrayerTimes(setting: Record<string, any>, date: string, timeZone: string) {
   const cached = await admin.from("prayer_times_cache")
-    .select("timings,timezone,fetched_at")
+    .select("timings,timezone,fetched_at,latitude,longitude,method,school")
     .eq("user_id", setting.user_id)
     .eq("prayer_date", date)
     .maybeSingle();
 
   if (cached.error) throw cached.error;
-  const freshEnough = cached.data &&
+  const sameSettings = cached.data &&
+    Number(cached.data.latitude) === Number(setting.latitude) &&
+    Number(cached.data.longitude) === Number(setting.longitude) &&
+    Number(cached.data.method) === Number(setting.method ?? 3) &&
+    Number(cached.data.school) === Number(setting.school ?? 0);
+  const freshEnough = sameSettings &&
     Date.now() - new Date(cached.data.fetched_at).getTime() < 20 * 60 * 60 * 1000;
   if (freshEnough) {
     return {
@@ -102,7 +107,7 @@ async function getPrayerTimes(setting: Record<string, any>, date: string, timeZo
   const url = `https://api.aladhan.com/v1/timings/${aladhanDate(date)}?${query}`;
   const response = await fetch(url, { headers: { "Accept": "application/json" } });
   if (!response.ok) {
-    if (cached.data) return {
+    if (sameSettings) return {
       timings: cached.data.timings as Record<string, unknown>,
       timezone: validTimeZone(cached.data.timezone || timeZone)
     };
@@ -125,6 +130,10 @@ async function getPrayerTimes(setting: Record<string, any>, date: string, timeZo
     prayer_date: date,
     timings,
     timezone: resolvedZone,
+    latitude: Number(setting.latitude),
+    longitude: Number(setting.longitude),
+    method: Number(setting.method ?? 3),
+    school: Number(setting.school ?? 0),
     fetched_at: new Date().toISOString()
   }, { onConflict: "user_id,prayer_date" });
   if (cacheError) throw cacheError;
