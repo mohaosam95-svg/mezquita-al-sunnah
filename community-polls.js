@@ -104,8 +104,8 @@
   async function renderPollCard(poll,options,context,target) {
     const card=el("article",undefined,"als-poll-card");
     card.dataset.pollId=poll.id;
-    card.append(el("h4",poll.question,"als-poll-question"));
-    if(poll.description)card.append(el("p",poll.description,"als-content-body"));
+    const questionNode=el("h4",poll.question,"als-poll-question");questionNode.dataset.alsTranslate="true";card.append(questionNode);
+    if(poll.description){const descriptionNode=el("p",poll.description,"als-content-body");descriptionNode.dataset.alsTranslate="true";card.append(descriptionNode);}
     const now=Date.now(),starts=new Date(poll.starts_at).getTime(),ends=poll.ends_at?new Date(poll.ends_at).getTime():Infinity;
     const open=!!poll.published&&!!poll.active&&starts<=now&&ends>now;
     const statusText=!poll.published?"Borrador":!poll.active||ends<=now?"Votación cerrada":starts>now?"Empieza el "+dateText(poll.starts_at):"Votación abierta";
@@ -119,7 +119,7 @@
       const label=el("label",undefined,"als-poll-option"),input=document.createElement("input");
       input.type=poll.allow_multiple?"checkbox":"radio";input.name="als-poll-"+poll.id;input.value=option.id;input.checked=myOptions.includes(option.id);
       input.disabled=!open||(!!mine&&!poll.allow_change_vote);
-      label.append(input,document.createTextNode(option.option_text));group.append(label);inputs.push(input);
+      const optionText=el("span",option.option_text);optionText.dataset.alsTranslate="true";label.append(input,optionText);group.append(label);inputs.push(input);
     });
     card.append(group);
     const actions=el("div",undefined,"als-poll-actions");
@@ -161,7 +161,7 @@
         results.forEach(result=>{
           const row=el("div",undefined,"als-poll-result-row");
           const pct=total?Math.round(Number(result.vote_count||0)/total*100):0;
-          row.append(el("div",result.option_text+" · "+result.vote_count+" ("+pct+"%)"));
+          const resultLabel=el("div");const resultOption=el("span",result.option_text);resultOption.dataset.alsTranslate="true";resultLabel.append(resultOption,document.createTextNode(" · "+result.vote_count+" ("+pct+"%)"));row.append(resultLabel);
           const track=el("div",undefined,"als-poll-result-track"),bar=document.createElement("i");
           bar.style.width=Math.min(100,Number(result.vote_count||0)/max*100)+"%";track.append(bar);row.append(track);resultBox.append(row);
         });
@@ -171,7 +171,7 @@
           if(!votersError&&voters?.length){
             const voterBox=el("div",undefined,"als-poll-meta");
             voterBox.append(el("strong","Detalle de participantes"));
-            voters.forEach(voter=>voterBox.append(el("p",voter.option_text+": "+voter.voter_name)));
+            voters.forEach(voter=>{const voterRow=el("p");const voterOption=el("span",voter.option_text);voterOption.dataset.alsTranslate="true";voterRow.append(voterOption,document.createTextNode(": "+voter.voter_name));voterBox.append(voterRow);});
             resultBox.append(voterBox);
           }
         }
@@ -179,6 +179,7 @@
       }
     }else card.append(el("p","Los resultados se mostrarán después de votar.","als-poll-meta"));
     if(context.admin)card.append(el("p","Configuración: "+(poll.allow_multiple?"varias respuestas":"una respuesta")+" · "+(poll.allow_change_vote?"voto modificable":"voto único")+" · "+(poll.anonymous?"anónima":"votos privados"),"als-poll-meta"));
+    if(window.alsTranslateDynamicNodes)await window.alsTranslateDynamicNodes(card);
     return card;
   }
   const loading=new Map();

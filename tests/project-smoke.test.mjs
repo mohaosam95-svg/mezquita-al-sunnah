@@ -794,3 +794,14 @@ test("los interruptores de ajustes usan estilo iPhone sin alterar los selectores
   assert.match(switches,/MutationObserver/);
   assert.match(switches,/:checked/);
 });
+
+
+test("las preguntas, descripciones y opciones de las votaciones se traducen al idioma elegido", () => {
+  const polls = read("community-polls.js");
+  assert.match(polls, /questionNode\.dataset\.alsTranslate\s*=\s*"true"/);
+  assert.match(polls, /descriptionNode\.dataset\.alsTranslate\s*=\s*"true"/);
+  assert.match(polls, /optionText\.dataset\.alsTranslate\s*=\s*"true"/);
+  assert.match(polls, /resultOption\.dataset\.alsTranslate\s*=\s*"true"/);
+  assert.match(polls, /alsTranslateDynamicNodes\(card\)/);
+  assert.match(polls, /voter_name/);
+});
