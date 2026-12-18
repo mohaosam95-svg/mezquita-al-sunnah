@@ -158,7 +158,7 @@ const prayerNames=["Fajr","Shuruq","Dhuhr","Asr","Maghrib","Isha"];
 const salahNames=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
 let prayerTimes={},nextTimer=null,notifyTimers=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("masjid_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("masjid_"+k,JSON.stringify(v))}};
-function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();}
+function go(id){if(window.ALS_GUEST_MODE&&["tasbih","prayers","podiums","qibla","community","settings"].includes(id)){window.ALS_GUEST_NOTICE?.();return}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();}
 document.addEventListener("click",event=>{
   const button=event.target.closest("[data-go]");
   if(!button)return;
@@ -230,7 +230,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="mejoras-golden.js?v=20261218-audit2"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth-mezquita.js?v=20261218-masjid-brand2"></script>
+<script src="auth-mezquita.js?v=20261218-guest1"></script>
 <script src="adhkar-flow.js?v=20261218-flow3"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 <script src="comunidad-foro.js?v=20261218-group-chat1"></script>
