@@ -248,3 +248,13 @@ test("Las visitas GPS concurrentes respetan el límite de dos horas", () => {
   assert.match(migration, /hashtextextended/);
   assert.match(migration, /visited_at > now\(\) - interval '2 hours'/);
 });
+
+
+test("Los rezos usan una cola offline única y no escriben dos veces desde la pantalla", () => {
+  const sync = read("podios-sincronizados.js");
+  const golden = read("mejoras-golden.js");
+  assert.match(sync, /window\.queueAlsPrayerEvent/);
+  assert.match(sync, /PRAYER_QUEUE/);
+  assert.match(golden, /const enqueue = window\.queueAlsPrayerEvent/);
+  assert.doesNotMatch(golden, /client\.rpc\("record_prayer_completion"/);
+});
