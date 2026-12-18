@@ -889,31 +889,38 @@
   }
 
 
+  let flushingClientErrors = false;
   async function flushClientErrorReports(user) {
-    if (!user?.id) return;
-    const queueKey = "als_client_error_queue_v1";
-    let queue = [];
-    try { queue = JSON.parse(window.localStorage.getItem(queueKey) || "[]"); } catch (_) { return; }
-    if (!Array.isArray(queue) || !queue.length) return;
-    const batch = queue.slice(-20).map(item => ({
-      user_id: user.id,
-      event_type: ["javascript_error","unhandled_rejection","auth_error"].includes(item.type) ? item.type : "javascript_error",
-      message: String(item.message || "Error").slice(0,1800),
-      source_file: String(item.source || "").slice(0,500),
-      line_number: Number(item.line) || null,
-      column_number: Number(item.column) || null,
-      stack: String(item.stack || "").slice(0,5000),
-      user_agent: String(navigator.userAgent || "").slice(0,500)
-    }));
-    const { error } = await sb.from("client_error_reports").insert(batch);
-    if (!error) {
-      const sent = new Set(queue.slice(-20).map(item => item.id));
-      try { window.localStorage.setItem(queueKey, JSON.stringify(queue.filter(item => !sent.has(item.id)).slice(-30))); } catch (_) {}
-    } else {
-      console.warn("No se pudieron sincronizar los informes técnicos del navegador:", error.message);
+    if (!user?.id || flushingClientErrors) return;
+    flushingClientErrors = true;
+    try {
+      const queueKey = "als_client_error_queue_v1";
+      let queue = [];
+      try { queue = JSON.parse(window.localStorage.getItem(queueKey) || "[]"); } catch (_) { return; }
+      if (!Array.isArray(queue) || !queue.length) return;
+      const batch = queue.slice(-20).map(item => ({
+        user_id: user.id,
+        event_type: ["javascript_error","unhandled_rejection","auth_error"].includes(item.type) ? item.type : "javascript_error",
+        message: String(item.message || "Error").slice(0,1800),
+        source_file: String(item.source || "").slice(0,500),
+        line_number: Number(item.line) || null,
+        column_number: Number(item.column) || null,
+        stack: String(item.stack || "").slice(0,5000),
+        user_agent: String(navigator.userAgent || "").slice(0,500)
+      }));
+      const { error } = await sb.from("client_error_reports").insert(batch);
+      if (!error) {
+        const sent = new Set(queue.slice(-20).map(item => item.id));
+        try { window.localStorage.setItem(queueKey, JSON.stringify(queue.filter(item => !sent.has(item.id)).slice(-30))); } catch (_) {}
+      } else {
+        console.warn("No se pudieron sincronizar los informes técnicos del navegador:", error.message);
+      }
+    } catch (error) {
+      console.warn("Diagnóstico del navegador:", error?.message || error);
+    } finally {
+      flushingClientErrors = false;
     }
   }
-
   async function refreshSession(session) {
     if (session) {
       guestMode = false;
