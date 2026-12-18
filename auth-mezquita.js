@@ -192,7 +192,15 @@
   document.addEventListener("click", event => {
     if (!window.ALS_GUEST_MODE) return;
     const target = event.target;
-    if (target.closest("[data-go],#als-guest-exit,#language")) return;
+    const navigation = target.closest("[data-go]");
+    if (navigation) {
+      if (["home","quran","adhkar"].includes(navigation.dataset.go)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.ALS_GUEST_NOTICE?.();
+      return;
+    }
+    if (target.closest("#als-guest-exit,#language")) return;
     if (target.closest("button,a,input,select,textarea,[role=button]")) {
       event.preventDefault();
       event.stopImmediatePropagation();
