@@ -111,7 +111,7 @@
           const item = document.createElement("article");
           item.className = "als-audit-entry";
           const heading = document.createElement("strong");
-          const actionLabels = { db_insert: "Registro creado", db_update: "Registro actualizado", db_delete: "Registro eliminado", delete_member: "Miembro eliminado" };
+          const actionLabels = { db_insert: "Registro creado", db_update: "Registro actualizado", db_delete: "Registro eliminado", delete_member: "Miembro eliminado", admin_password_reset: "Restablecimiento de contraseña", admin_list_accounts: "Consulta de cuentas", client_runtime_failure: "Error no controlado en el navegador" };
           heading.textContent = actionLabels[entry.action] || text(entry.action, "Acción");
           const outcome = document.createElement("span");
           outcome.className = "badge";
