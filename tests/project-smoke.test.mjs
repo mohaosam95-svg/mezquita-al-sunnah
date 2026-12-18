@@ -219,23 +219,23 @@ test("avisos y eventos están integrados en la interfaz y usan las tablas existe
   const html = read("index.html");
   const sw = read("sw.js");
   const module = read("comunidad-contenido.js");
-  assert.match(html, /comunidad-contenido\\.js\\?v=/);
-  assert.match(sw, /\\.\\/comunidad-contenido\\.js\\?v=/);
-  assert.match(module, /from\\("announcements"\\)/);
-  assert.match(module, /from\\("events"\\)/);
-  assert.match(module, /published", true/);
-  assert.match(module, /starts_at/);
-  assert.match(module, /addMenuItem\\("announcements"/);
-  assert.match(module, /addMenuItem\\("events"/);
+  assert.ok(html.includes("comunidad-contenido.js?v="));
+  assert.ok(sw.includes("./comunidad-contenido.js?v="));
+  assert.ok(module.includes('from("announcements")'));
+  assert.ok(module.includes('from("events")'));
+  assert.ok(module.includes('query.eq("published", true)'));
+  assert.ok(module.includes("starts_at"));
+  assert.ok(module.includes('addMenuItem("announcements"'));
+  assert.ok(module.includes('addMenuItem("events"'));
 });
 
 test("la gestión de avisos y eventos solo se crea para administradores actuales", () => {
   const module = read("comunidad-contenido.js");
-  assert.match(module, /\\["admin","superadmin"\\]\\.includes\\(profile\\?\\.role\\)/);
-  assert.match(module, /data\\.user\\.app_metadata\\?\\.role === "superadmin"/);
-  assert.doesNotMatch(module, /app_metadata\\?\\.role === "admin"/);
-  assert.match(module, /if \\(admin\\) buildAnnouncementForm/);
-  assert.match(module, /if \\(admin\\) buildEventForm/);
+  assert.ok(module.includes('["admin","superadmin"].includes(profile?.role)'));
+  assert.ok(module.includes('data.user.app_metadata?.role === "superadmin"'));
+  assert.ok(!module.includes('app_metadata?.role === "admin"'));
+  assert.ok(module.includes("if (admin) buildAnnouncementForm"));
+  assert.ok(module.includes("if (admin) buildEventForm"));
 });
 
 
