@@ -1,4 +1,4 @@
-const CACHE = "al-sunnah-shell-v8";
+const CACHE = "al-sunnah-shell-v9";
 const FILES = [
   "./",
   "./index.html",
@@ -23,7 +23,8 @@ const FILES = [
   "./ajustes-categorias-v2.js?v=20261218-settings-fix4",
   "./push-client.js?v=20261218-audit1",
   "./prayer-notification-settings.js?v=20261218-audit1",
-  "./adhkar-preferences.js?v=20261218-audit1"
+  "./adhkar-preferences.js?v=20261218-audit1",
+  "./comunidad-contenido.js?v=20261218-community1"
 ];
 
 self.addEventListener("install", event => {
