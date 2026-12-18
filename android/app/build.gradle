@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+def releaseStorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+
+android {
+    namespace 'org.alsunnah.masjid'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.alsunnah.masjid'
+        minSdk 26
+        targetSdk 35
+        versionCode (System.getenv('ANDROID_VERSION_CODE') ?: '1').toInteger()
+        versionName System.getenv('ANDROID_VERSION_NAME') ?: '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (releaseStorePath != null && !releaseStorePath.isEmpty()) {
+                storeFile file(releaseStorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.browser:browser:1.8.0'
+    implementation 'androidx.core:core:1.15.0'
+}
