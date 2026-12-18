@@ -1109,6 +1109,8 @@
       ? "Result: " + match[1] + " sends accepted, " + match[2] + " failures, " + match[3] + " expired subscriptions and " + match[4] + " devices found."
       : "النتيجة: تم قبول " + match[1] + " عملية إرسال، و" + match[2] + " إخفاقات، و" + match[3] + " اشتراكات منتهية، والعثور على " + match[4] + " أجهزة.";
 
+    const extra = window.ALS_EXTRA_TRANSLATIONS && window.ALS_EXTRA_TRANSLATIONS[lang];
+    if (extra && Object.prototype.hasOwnProperty.call(extra, source)) return extra[source];
     return source;
   }
 
@@ -1164,6 +1166,7 @@
 
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("als_mushaf_language", lang);
 
     const placeholders = {
       es: ["Correo electrónico","Contraseña"],
@@ -1179,6 +1182,8 @@
   async function saveLanguage(lang) {
     if (!["es","en","ar"].includes(lang)) return;
     localStorage.setItem(LANG_KEY, lang);
+    localStorage.setItem("als_mushaf_language", lang);
+    localStorage.setItem("als_idioma", lang);
     document.querySelectorAll(".als-language").forEach(s => s.value = lang);
     translatePage();
 
@@ -1252,6 +1257,9 @@
       settings.append(card);
     }
   }
+
+  window.alsRefreshTranslations = translatePage;
+  window.alsSetLanguage = saveLanguage;
 
   async function loadProfileLanguage() {
     const client = window.mezquitaSupabase;
