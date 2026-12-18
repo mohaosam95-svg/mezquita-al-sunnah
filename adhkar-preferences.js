@@ -4,6 +4,7 @@
   window.__ALS_ADHKAR_PREFS__ = true;
 
   const KEY = "als_adhkar_preferences";
+  const USER_KEY = "als_adhkar_preferences_user_id";
   const DEFAULTS = {
     show_arabic: true,
     show_transliteration: true,
@@ -91,6 +92,7 @@
       updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
     if (error) throw error;
+    localStorage.setItem(USER_KEY, auth.user.id);
     const status = $("alsAdhkarPreferenceStatus");
     if (status) status.textContent = "Preferencias guardadas en tu cuenta.";
   }
@@ -113,7 +115,11 @@
       if (error) throw error;
       if (row) {
         setFields(row);
+        localStorage.setItem(USER_KEY, auth.user.id);
+      } else if (localStorage.getItem(USER_KEY) === auth.user.id) {
+        await save();
       } else {
+        setFields(DEFAULTS);
         await save();
       }
     } catch (error) {
