@@ -644,6 +644,49 @@
     return ["es","en","ar"].includes(value) ? value : "es";
   }
 
+  function translateText(value) {
+    const source = String(value ?? "");
+    const lang = currentLang();
+    if (lang === "es") return source;
+    const dict = dictionaries[lang] || {};
+    if (dict[source]) return dict[source];
+
+    let match = source.match(/^La precisión GPS es de (\d+) metros\. Necesitamos 50 metros o menos\. Inténtalo en un lugar abierto\.$/);
+    if (match) return lang === "en"
+      ? "GPS accuracy is " + match[1] + " metres. We need 50 metres or better. Try an open area."
+      : "دقة GPS هي " + match[1] + " متراً. نحتاج إلى دقة ٥٠ متراً أو أفضل. حاول في مكان مفتوح.";
+
+    match = source.match(/^¡Visita registrada correctamente! Distancia aproximada: (\d+) metros\.$/);
+    if (match) return lang === "en"
+      ? "Visit registered successfully! Approximate distance: " + match[1] + " metres."
+      : "تم تسجيل الزيارة بنجاح! المسافة التقريبية: " + match[1] + " متراً.";
+
+    match = source.match(/^(\d+) de 5 oraciones registradas hoy\.$/);
+    if (match) return lang === "en"
+      ? match[1] + " of 5 prayers recorded today."
+      : "تم تسجيل " + match[1] + " من أصل ٥ صلوات اليوم.";
+
+    match = source.match(/^(\d+) aleyas registradas en tu cuenta\.$/);
+    if (match) return lang === "en"
+      ? match[1] + " verses recorded in your account."
+      : "تم تسجيل " + match[1] + " آية في حسابك.";
+
+    match = source.match(/^(\d+) visitas$/);
+    if (match) return lang === "en" ? match[1] + " visits" : match[1] + " زيارات";
+
+    match = source.match(/^(\d+) repeticiones$/);
+    if (match) return lang === "en" ? match[1] + " repetitions" : match[1] + " تكرارات";
+
+    match = source.match(/^Resultado: (\d+) envíos aceptados, (\d+) fallos, (\d+) suscripciones caducadas y (\d+) dispositivos encontrados\.$/);
+    if (match) return lang === "en"
+      ? "Result: " + match[1] + " sends accepted, " + match[2] + " failures, " + match[3] + " expired subscriptions and " + match[4] + " devices found."
+      : "النتيجة: تم قبول " + match[1] + " عملية إرسال، و" + match[2] + " إخفاقات، و" + match[3] + " اشتراكات منتهية، والعثور على " + match[4] + " أجهزة.";
+
+    return source;
+  }
+
+  window.alsTranslateText = translateText;
+
   function translatePage() {
     const lang = currentLang();
     const dict = dictionaries[lang] || {};
@@ -658,7 +701,7 @@
       const source = previous && node.nodeValue === previous.rendered
         ? previous.source : node.nodeValue;
       const key = source.trim();
-      const translated = dict[key];
+      const translated = translateText(key);
 
       if (translated) {
         const rendered = source.replace(key, translated);
