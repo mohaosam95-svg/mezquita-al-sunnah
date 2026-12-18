@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v19/);
+  assert.match(sw, /masjid-al-sunnah-shell-v20/);
 });
 
 
@@ -625,3 +625,6 @@ test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () =
   assert.match(roles, /canonicalRole\(memberRow\.role\) !== canonicalRole\(removeRole\.value\)/);
   assert.match(reciters, /\.in\("role",\["recitador","reciter"\]\)/);
 });
+
+test("la elección de género se oculta después de guardarse y el rol recitador tiene etiqueta canónica",()=>{const auth=read("auth-mezquita.js");assert.match(auth,/if \(profile\.gender === "unspecified"\)/);assert.match(auth,/profile\.gender === "male" \|\| profile\.gender === "female"/);assert.match(auth,/recitador: "Recitador"/);});
+test("el podio de asistencia aplica oro, plata y bronce a los tres primeros",()=>{const gps=read("visitas-gps.js");const html=read("index.html");assert.match(gps,/rank_position\) === 1 \? " first"/);assert.match(gps,/rank_position\) === 2 \? " second"/);assert.match(gps,/rank_position\) === 3 \? " third"/);assert.match(html,/\.rank-row\.first\{background:linear-gradient\(110deg,#fff5cf,#fff\)/);});
