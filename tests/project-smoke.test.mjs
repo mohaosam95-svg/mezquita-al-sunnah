@@ -847,3 +847,18 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(migration, /database_trigger/);
   assert.ok(!migration.includes("'email'") && !migration.includes("'password'") && !migration.includes("'message_body'"));
 });
+
+
+test("el panel de control y auditoría incluye textos localizados en español, inglés y árabe", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  for (const phrase of [
+    "🛡️ Centro de control y auditoría",
+    "Actividad reciente",
+    "Acciones registradas",
+    "Todavía no hay acciones registradas para este filtro."
+  ]) {
+    assert.ok(language.includes('"' + phrase + '"'), "Falta la traducción del panel: " + phrase);
+  }
+  assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ Control center and audit"/);
+  assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ مركز التحكم وسجل التدقيق"/);
+});
