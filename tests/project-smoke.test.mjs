@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { execFileSync } from "node:child_process";
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const read = path => readFileSync(join(root, path), "utf8");
+
+test("todos los scripts locales cargados desde index.html existen y tienen sintaxis válida", () => {
+  const html = read("index.html");
+  const scripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)];
+  assert.ok(scripts.length > 0, "No se encontraron scripts en index.html");
+  for (const match of scripts) {
+    const src = match[1];
+    if (/^(https?:)?\\/\\//i.test(src) || src.startsWith("data:")) continue;
+    const localPath = decodeURIComponent(src.split("?")[0]);
+    const absolute = join(root, localPath);
+    assert.ok(existsSync(absolute), `Falta el recurso local: ${localPath}`);
+    execFileSync(process.execPath, ["--check", absolute], { stdio: "pipe" });
+  }
+});
+
+test("la aplicación conserva exactamente las siete categorías de ajustes", () => {
+  const source = read("ajustes-categorias-v2.js");
+  const ids = [...source.matchAll(/^\\s+id: "(location|alerts|language|account|admin|quran|adhkar)"/gm)]
+    .map(match => match[1]);
+  assert.deepEqual(ids, ["location","alerts","language","account","admin","quran","adhkar"]);
+});
+
+test("el Mushaf vectorial mantiene las 604 páginas y el motor cargado", () => {
+  const html = read("index.html");
+  const mushaf = read("quran-mushaf.js");
+  assert.match(html, /quran-vector-engine\\.bundle\\.js/);
+  assert.match(mushaf, /TOTAL\\s*=\\s*604/);
+  assert.match(mushaf, /ALS_QVP\\.loadPage/);
+});
+
+test("el Tasbih envía la fecha original del evento offline", () => {
+  const sync = read("podios-sincronizados.js");
+  const migration = read("supabase/migrations/20261218110000_record_tasbih_event_for_date.sql");
+  assert.match(sync, /record_tasbih_event_for_date/);
+  assert.match(sync, /p_activity_date:\\s*event\\.date\\s*\\|\\|\\s*madridDate\\(\\)/);
+  assert.match(migration, /auth\\.uid\\(\\)/);
+  assert.match(migration, /on conflict \\(event_id\\) do nothing/i);
+});
+
+test("el Service Worker incluye recepción de Web Push", () => {
+  const sw = read("sw.js");
+  assert.match(sw, /addEventListener\\(["']push["']/);
+  assert.match(sw, /showNotification/);
+});
