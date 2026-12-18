@@ -82,6 +82,8 @@ public final class PrayerAlarmScheduler {
             .putInt(KEY_METHOD, method)
             .putInt(KEY_SCHOOL, school)
             .apply();
+        // Descarga la grabación con antelación para evitar la espera de conexión al llegar la oración.
+        AdhanAudioCache.preload(context, voice);
         refresh(context, callback);
     }
 
