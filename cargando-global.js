@@ -32,6 +32,7 @@
     let active = 0;
     let showTimer = null;
     let hideTimer = null;
+    let watchdogTimer = null;
 
     function show() {
       active++;
@@ -40,6 +41,12 @@
         showTimer = setTimeout(() => {
           if (active > 0) spinner.style.display = 'block';
         }, 180);
+        // Una petición colgada no debe dejar el indicador visible para siempre.
+        watchdogTimer = setTimeout(() => {
+          spinner.style.display = 'none';
+          active = 0;
+          clearTimeout(showTimer);
+        }, 15000);
       }
     }
 
@@ -47,6 +54,7 @@
       active = Math.max(0, active - 1);
       if (active === 0) {
         clearTimeout(showTimer);
+        clearTimeout(watchdogTimer);
         hideTimer = setTimeout(() => {
           if (active === 0) spinner.style.display = 'none';
         }, 180);
