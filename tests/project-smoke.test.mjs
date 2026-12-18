@@ -49,6 +49,16 @@ test("la opción sin audio se respeta en avisos locales y push", () => {
   assert.match(sw, /silent: data\.silent === true/);
 });
 
+test("el acceso incluye Google y solo lo muestra en el formulario de inicio", () => {
+  const auth = read("auth-mezquita.js");
+  assert.match(auth, /id="auth-google"/);
+  assert.match(auth, /signInWithOAuth\(\{[\s\S]*provider: "google"/);
+  assert.match(auth, /redirectTo: location\.origin \+ location\.pathname/);
+  assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
+  const html = read("index.html");
+  assert.match(html, /auth-mezquita\.js\?v=20261218-google1/);
+});
+
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
   const auth = read("auth-mezquita.js");
   const html = read("index.html");
