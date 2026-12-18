@@ -273,9 +273,9 @@ Deno.serve(async (req: Request) => {
     .from("profiles").select("role").eq("id", caller.id).maybeSingle();
   if (profileError) return reply(500, { error: "No se pudo verificar el rol." });
 
-  const role = profile?.role || caller.app_metadata?.role || "member";
-  if (!["admin", "superadmin"].includes(role) &&
-      !["admin", "superadmin"].includes(caller.app_metadata?.role)) {
+  const profileAdmin = ["admin", "superadmin"].includes(profile?.role);
+  const rootClaim = caller.app_metadata?.role === "superadmin";
+  if (!profileAdmin && !rootClaim) {
     return reply(403, { error: "Solo los administradores pueden enviar notificaciones." });
   }
 
