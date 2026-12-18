@@ -46,7 +46,9 @@
       "Inicio":"Home",
       "Recitadores":"Reciters",
       "Foro y actividades":"Forum and activities",
-      "Avisos de la mezquita":"Mosque announcements",
+      "Publicaciones y conversación de los miembros.":"Member posts and conversations.",
+    "Conversaciones de la comunidad":"Community conversations",
+    "Avisos de la mezquita":"Mosque announcements",
       "Próximos eventos":"Upcoming events",
       "Foro de la comunidad":"Community forum",
       "Publicar mensaje":"Publish message",
@@ -191,7 +193,9 @@
       "Inicio":"الرئيسية",
       "Recitadores":"القراء",
       "Foro y actividades":"المنتدى والأنشطة",
-      "Avisos de la mezquita":"إعلانات المسجد",
+      "Publicaciones y conversación de los miembros.":"منشورات الأعضاء وحواراتهم.",
+    "Conversaciones de la comunidad":"حوارات المجتمع",
+    "Avisos de la mezquita":"إعلانات المسجد",
       "Próximos eventos":"الفعاليات القادمة",
       "Foro de la comunidad":"منتدى المجتمع",
       "Publicar mensaje":"نشر رسالة",
@@ -1010,10 +1014,10 @@
       main.insertBefore(section,$("qibla") || null);
     };
 
-    create("forum","💬 Foro y actividades","Avisos, eventos y publicaciones de la comunidad.");
+    create("forum","💬 Foro de la comunidad","Publicaciones y conversación de los miembros.");
     create("reciters","🎙️ Recitadores","Los miembros con el rol de recitador aparecerán aquí.");
 
-    addMenuItem(menu,"forum","💬","Foro y actividades","Avisos, eventos y publicaciones");
+    addMenuItem(menu,"forum","💬","Foro de la comunidad","Conversaciones de la comunidad");
     addMenuItem(menu,"reciters","🎙️","Recitadores","Audios y vídeos del Corán");
   }
 
