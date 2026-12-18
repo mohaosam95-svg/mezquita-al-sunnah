@@ -370,6 +370,10 @@
     if (!section || section.dataset.pvInstalled) return;
     section.dataset.pvInstalled = "1";
 
+    // visitas-gps.js crea este panel antes de que se monte el ranking;
+    // conservar el nodo evita perder el botón de asistencia al reconstruir #podiums.
+    const gpsPanel = section.querySelector("#gpsAttendancePanel");
+
     section.innerHTML = `
       <button class="back" data-go="home">← Inicio</button>
       <h2 id="pv-title">🏆 Rankings de la comunidad</h2>
@@ -383,6 +387,9 @@
       <div class="pv-menu"></div>
       <div class="pv-detail" id="pv-detail"></div>
     `;
+
+    const backButton = section.querySelector(".back");
+    if (gpsPanel && backButton) backButton.insertAdjacentElement("afterend", gpsPanel);
 
     const periodSelect = section.querySelector("#pv-menu-period");
     periodSelect.value = period;
