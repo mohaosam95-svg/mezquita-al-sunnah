@@ -5,6 +5,7 @@
 
   const db = () => window.mezquitaSupabase;
   const $ = id => document.getElementById(id);
+  const t = value => window.alsTranslateText ? window.alsTranslateText(value) : value;
   const lang = () => ["es","en","ar"].includes(localStorage.getItem("alsunnah_language"))
     ? localStorage.getItem("alsunnah_language") : "es";
 
@@ -205,9 +206,9 @@
   }
 
   async function removeAnnouncement(item) {
-    if (!confirm("¿Eliminar este aviso?")) return;
+    if (!confirm(t("¿Eliminar este aviso?"))) return;
     const { error } = await db().from("announcements").delete().eq("id", item.id);
-    if (error) { alert("No se pudo eliminar: " + error.message); return; }
+    if (error) { alert(t("No se pudo eliminar: " + error.message)); return; }
     await loadAnnouncements();
   }
 
@@ -288,7 +289,7 @@
   }
 
   async function removeEvent(item) {
-    if (!confirm("¿Eliminar este evento?")) return;
+    if (!confirm(t("¿Eliminar este evento?"))) return;
     const { error } = await db().from("events").delete().eq("id", item.id);
     if (error) { alert("No se pudo eliminar: " + error.message); return; }
     await loadEvents();
