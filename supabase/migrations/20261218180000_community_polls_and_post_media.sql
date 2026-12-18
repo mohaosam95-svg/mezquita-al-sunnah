@@ -206,7 +206,7 @@ begin
   if not found then raise exception 'Votación no encontrada.'; end if;
   select exists(select 1 from public.community_poll_votes
     where poll_id=p_poll_id and user_id=v_user) into v_has_voted;
-  if not (v_poll.show_results_before_vote or v_has_voted or private.is_admin()) then
+  if not (v_poll.show_results_before_vote or v_has_voted or private.is_admin() or not v_poll.active or (v_poll.ends_at is not null and v_poll.ends_at<=now())) then
     raise exception 'Los resultados estarán disponibles después de votar.';
   end if;
   return query
