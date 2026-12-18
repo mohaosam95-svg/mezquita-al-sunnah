@@ -266,7 +266,36 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    async function refreshAdminVisibility() {
+      let allowed = false;
+      try {
+        const client = window.mezquitaSupabase;
+        if (client?.auth) {
+          const { data, error } = await client.auth.getUser();
+          if (!error && data.user) {
+            const { data: profile, error: profileError } = await client
+              .from("profiles")
+              .select("role")
+              .eq("id", data.user.id)
+              .maybeSingle();
+            if (!profileError) {
+              const roles = [profile?.role, data.user.app_metadata?.role];
+              allowed = roles.some(role => ["admin", "superadmin"].includes(role));
+            }
+          }
+        }
+      } catch (error) {
+        console.warn("No se pudo verificar el acceso a Administración:", error);
+      }
+
+      const adminButton = nav.querySelector('[data-category="admin"]');
+      if (adminButton) adminButton.hidden = !allowed;
+      if (!allowed && panels.admin?.classList.contains("active")) showHome();
+    }
+
     function showCategory(category) {
+      if (category.id === "admin" &&
+          nav.querySelector('[data-category="admin"]')?.hidden) return;
       const panel = panels[category.id];
       if (!panel) return;
 
@@ -285,6 +314,8 @@
     categories.forEach(category => {
       const button = create("button", undefined, "als-category");
       button.type = "button";
+      button.dataset.category = category.id;
+      if (category.id === "admin") button.hidden = true;
 
       const title = create(
         "strong",
@@ -382,6 +413,16 @@
 
     settings.dataset.alsCategoriesReady = "1";
     showHome();
+    void refreshAdminVisibility();
+
+    // Recalcular la visibilidad al iniciar/cerrar sesión o cambiar de cuenta.
+    const auth = window.mezquitaSupabase?.auth;
+    if (auth?.onAuthStateChange && !settings.dataset.alsAdminVisibilityListener) {
+      settings.dataset.alsAdminVisibilityListener = "1";
+      auth.onAuthStateChange(() => {
+        setTimeout(() => void refreshAdminVisibility(), 0);
+      });
+    }
   }
 
   function start() {
