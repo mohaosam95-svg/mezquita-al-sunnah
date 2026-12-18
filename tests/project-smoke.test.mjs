@@ -805,3 +805,18 @@ test("las preguntas, descripciones y opciones de las votaciones se traducen al i
   assert.match(polls, /alsTranslateDynamicNodes\(card\)/);
   assert.match(polls, /voter_name/);
 });
+
+
+test("la identidad visual usa el emblema oficial sin texto y conserva los colores originales", () => {
+  const html = read("index.html");
+  const logo = read("logo-alsunnah.svg");
+  const icon = read("icon.svg");
+  const sw = read("sw.js");
+  assert.match(html, /logo-alsunnah\\.svg/);
+  assert.match(logo, /#d9ad36/);
+  assert.match(logo, /#17834a/);
+  assert.match(logo, /#647f91/);
+  assert.doesNotMatch(logo, /<text\\b/);
+  assert.match(icon, /viewBox="0 0 512 512"/);
+  assert.match(sw, /logo-alsunnah\\.svg/);
+});
