@@ -918,3 +918,20 @@ test("los correos de confirmación y restablecimiento redirigen a la web públic
   assert.match(edge, /allowedHosts\.has\(candidate\.hostname\)/);
   assert.match(edge, /candidate\.protocol === "https:"/);
 });
+
+
+test("los podios no ejecutan RPC protegidas antes de recuperar una sesión", () => {
+  const rankings = read("podios-vistas.js");
+  const rankingLoader = rankings.slice(
+    rankings.indexOf("async function loadData"),
+    rankings.indexOf("function memberRow")
+  );
+  assert.match(rankingLoader, /client\.auth\.getSession\(\)[\s\S]*AUTH_SESSION_REQUIRED[\s\S]*client\.rpc\(/);
+
+  const attendance = read("visitas-gps.js");
+  const attendanceLoader = attendance.slice(
+    attendance.indexOf("async function loadPodium"),
+    attendance.indexOf("async function loadHistory")
+  );
+  assert.match(attendanceLoader, /db\.auth\.getSession\(\)[\s\S]*db\.rpc\(/);
+});
