@@ -63,24 +63,13 @@
       status("Selecciona primero un muazzin distinto de «Sin audio».", true);
       return;
     }
-    const openNative = (coords) => {
-      const params = new URLSearchParams({ voice });
-      if (coords) {
-        params.set("lat", String(coords.latitude));
-        params.set("lon", String(coords.longitude));
-      }
-      status("Abriendo la configuración nativa de Android…");
-      window.location.href = "alsunnah://configure-adhan?" + params.toString();
-    };
-    if (!navigator.geolocation) {
-      openNative(null);
+    if (!/Android/i.test(navigator.userAgent)) {
+      status("La reproducción nativa en segundo plano está disponible en la APK Android.", true);
       return;
     }
-    navigator.geolocation.getCurrentPosition(
-      position => openNative(position.coords),
-      () => openNative(null),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
-    );
+    const params = new URLSearchParams({ voice });
+    status("Abriendo la configuración nativa de Android…");
+    window.location.href = "alsunnah://configure-adhan?" + params.toString();
   }
   document.getElementById("activateNativeAdhan")?.addEventListener("click", activateNativeAdhan);
 
