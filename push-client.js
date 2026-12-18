@@ -171,7 +171,7 @@
       const subscription = await registration.pushManager.getSubscription();
       if (!subscription) return;
       const { error } = await sb.from("push_devices")
-        .update({ enabled: false, last_seen_at: new Date().toISOString() })
+        .delete()
         .eq("user_id", session.user.id)
         .eq("endpoint", subscription.endpoint);
       if (error) throw error;
