@@ -81,12 +81,17 @@
       const upload=new window.tus.Upload(file,{
         endpoint:"https://faqfipofrexhbyhycjfq.storage.supabase.co/storage/v1/upload/resumable",
         retryDelays:[0,1000,3000,5000,10000],
-        headers:{authorization:"Bearer "+sessionData.session.access_token,apikey:SUPABASE_KEY},
+        headers:{authorization:"Bearer "+sessionData.session.access_token,apikey:SUPABASE_KEY,"x-upsert":"false"},
+        uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,
         metadata:{bucketName:"forum-media",objectName:path,contentType:file.type,cacheControl:"3600"},
         chunkSize:6*1024*1024,onError:reject,
         onProgress:(sent,total)=>status("Subiendo archivo: "+Math.round(sent/total*100)+"%"),
         onSuccess:resolve
-      });upload.start();
+      });
+      upload.findPreviousUploads().then(previous=>{
+        if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+        upload.start();
+      }).catch(reject);
     });return path;
   }
   async function sendMessage({body,type="text",file=null}){
