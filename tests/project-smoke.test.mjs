@@ -54,6 +54,7 @@ test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", 
   const auth = read("auth-mezquita.js");
   assert.match(push, /syncExistingSubscription/);
   assert.match(push, /disableAlsPushForCurrentUser/);
+  assert.match(push, /\.delete\(\)/);
   assert.match(auth, /disableAlsPushForCurrentUser/);
 });
 
