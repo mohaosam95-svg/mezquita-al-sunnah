@@ -387,9 +387,11 @@
 
       await refreshAll();
     } catch (error) {
-      panel.hidden = false;
-      panel.append(el("p", "No se pudo cargar Administración: " + error.message, "als-admin-status"));
-      console.error("Administración:", error);
+      // Si no se puede verificar el rol, se falla de forma cerrada:
+      // nunca mostrar controles administrativos ante un error de permisos/red.
+      panel.hidden = true;
+      panel.replaceChildren();
+      console.error("No se pudo verificar/cargar Administración:", error);
     }
   }
 
