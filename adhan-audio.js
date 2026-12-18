@@ -63,7 +63,7 @@
           // Retrocede ligeramente para conservar el primer sonido y no cortar
           // el comienzo de ninguna sílaba.
           trimAudio.currentTime = Math.max(0, trimAudio.currentTime - 0.07);
-          status("Silencio inicial omitido. Reproduciendo: " + VOICES[activeVoice].name + ".");
+          status("Silencio inicial omitido. Reproduciendo: " + (VOICES[document.getElementById("voice")?.value]?.name || "el muazzin") + ".");
         } else {
           trimAudio.currentTime = 0;
           status("No se pudo detectar el inicio automáticamente; reproduciendo la grabación completa.");
@@ -134,7 +134,18 @@
         outputGain.gain.setValueAtTime(0, audioContext.currentTime);
         await trimAudio.play();
         status("Analizando el comienzo de " + voice.name + "…");
-        await scanAndSkipLeadingSilence(token);
+        const silenceDetected = await scanAndSkipLeadingSilence(token);
+        if (!silenceDetected) {
+          // Si el CDN no permite analizar el audio con CORS, usamos el
+          // reproductor directo para que el usuario no escuche silencio.
+          trimAudio.pause();
+          if (audio.src !== voice.url) {
+            audio.src = voice.url;
+            audio.load();
+          }
+          await audio.play();
+          status("Reproduciendo: " + voice.name + " (sin análisis del silencio inicial).");
+        }
       } else {
         if (audio.src !== voice.url) {
           audio.pause();
