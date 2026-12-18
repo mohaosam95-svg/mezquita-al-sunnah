@@ -113,6 +113,7 @@
     const card = el("article", undefined, "als-content-card");
     card.append(el("h3", item.title));
     if (kind === "announcement") {
+      card.append(el("p", "Tema: " + (item.topic || "General"), "als-content-meta"));
       card.append(el("p", formatDate(item.published_at || item.created_at), "als-content-meta"));
       if (item.language) card.append(el("p", "Idioma: " + item.language.toUpperCase(), "als-content-meta"));
       card.append(el("p", item.body, "als-content-body"));
@@ -144,7 +145,7 @@
     const admin = await isAdmin();
     if (admin) buildAnnouncementForm(host, editing);
     const query = client.from("announcements")
-      .select("id,title,body,language,published,published_at,created_at")
+      .select("id,title,body,language,topic,published,published_at,created_at")
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
     if (!admin) query.eq("published", true);
@@ -163,6 +164,9 @@
     title.maxLength = 180;
     const body = field(form, "Mensaje", "textarea", editing?.body || "", "Escribe el aviso para la comunidad");
     body.maxLength = 8000;
+    const topic = field(form, "Tema de la publicación", "select");
+    [["General","General"],["Actividades","Actividades"],["Educación y Corán","Educación y Corán"],["Avisos","Avisos"],["Eventos","Eventos"],["Ramadán","Ramadán"],["Otros","Otros"]].forEach(([value,label]) => { const option=el("option",label);option.value=value;topic.append(option); });
+    topic.value=editing?.topic || "General";
     const language = field(form, "Idioma", "select");
     [["es","Español"],["en","English"],["ar","العربية"]].forEach(([value,label]) => {
       const option = el("option", label); option.value = value; language.append(option);
@@ -189,6 +193,7 @@
         if (authError || !auth?.user) throw new Error("Inicia sesión para continuar.");
         const payload = {
           title: title.value.trim(), body: body.value.trim(), language: language.value,
+          topic: topic.value,
           published: publish.checked,
           published_at: publish.checked ? (editing?.published_at || new Date().toISOString()) : null,
           created_by: auth.user.id

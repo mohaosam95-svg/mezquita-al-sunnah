@@ -1,12 +1,12 @@
-const CACHE = "al-sunnah-shell-v16";
+const CACHE = "al-sunnah-shell-v17";
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
   "./mejoras-golden.js?v=20261218-audit2",
-  "./auth-mezquita.js?v=20261218-google3",
-  "./comunidad-foro.js?v=20261218-forum-fix2",
+  "./auth-mezquita.js?v=20261218-member-gender-oauth1",
+  "./comunidad-foro.js?v=20261218-group-chat1",
   "./recitadores.js?v=20261218-reciter-photos1",
   "./visitas-gps.js?v=20261218-session-guard1",
   "./podios-sincronizados.js?v=20261218-prayer-queue1",
@@ -23,7 +23,7 @@ const FILES = [
   "./push-client.js?v=20261218-audit1",
   "./prayer-notification-settings.js?v=20261218-audit1",
   "./adhkar-preferences.js?v=20261218-audit1",
-  "./comunidad-contenido.js?v=20261218-community2"
+  "./comunidad-contenido.js?v=20261218-publication-topics1"
 ];
 
 self.addEventListener("install", event => {

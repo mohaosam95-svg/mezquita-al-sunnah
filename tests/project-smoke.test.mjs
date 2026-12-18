@@ -64,10 +64,10 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   const auth = read("auth-mezquita.js");
   assert.match(auth, /id="auth-google"/);
   assert.match(auth, /signInWithOAuth\(\{[\s\S]*provider: "google"/);
-  assert.match(auth, /redirectTo: location\.origin \+ location\.pathname/);
+  assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-google3/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-member-gender-oauth1/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -206,13 +206,13 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   const language = read("actualizacion-integral-alsunnah.js");
   const html = read("index.html");
   const sw = read("sw.js");
-  assert.ok(forum.includes('document.getElementById("alsCommunityExtras")'));
-  assert.ok(forum.includes("await loadForum(client, user)"));
+  assert.ok(forum.includes('root.id="alsCommunityExtras"'));
+  assert.ok(forum.includes("await loadForum(c,user)"));
   assert.ok(!forum.includes("async function loadAnnouncements"));
   assert.ok(!forum.includes("async function loadEvents"));
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
-  assert.ok(html.includes("comunidad-foro.js?v=20261218-forum-fix2"));
-  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-forum-fix2"));
+  assert.ok(html.includes("comunidad-foro.js?v=20261218-group-chat1"));
+  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-group-chat1"));
   assert.match(sw, /const CACHE = "al-sunnah-shell-v[0-9]+";/);
 });
 
@@ -505,5 +505,58 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /al-sunnah-shell-v16/);
+  assert.match(sw, /al-sunnah-shell-v17/);
+});
+
+
+test("el género es privado, ordena el directorio y bloquea la subida de fotos femeninas en servidor", () => {
+  const auth = read("auth-mezquita.js");
+  const migration = read("supabase/migrations/20261218140000_member_privacy_chat_and_notifications.sql");
+  assert.match(auth, /member_private_preferences/);
+  assert.match(auth, /member_sort_group/);
+  assert.match(auth, /profile\.gender==="female"/);
+  assert.match(migration, /private\.can_upload_avatar/);
+  assert.match(migration, /private\.prevent_female_avatar_change/);
+  assert.match(migration, /gender = 'female'/);
+});
+
+test("el chat grupal admite audio, imágenes, stickers y actualizaciones en tiempo real", () => {
+  const forum = read("comunidad-foro.js");
+  const migration = read("supabase/migrations/20261218140000_member_privacy_chat_and_notifications.sql");
+  const html = read("index.html");
+  assert.match(forum, /MediaRecorder/);
+  assert.match(forum, /message_type:type/);
+  assert.match(forum, /als-stickers/);
+  assert.match(forum, /postgres_changes/);
+  assert.match(forum, /forum-media/);
+  assert.match(forum, /window\.tus\?\.Upload/);
+  assert.match(migration, /forum_posts_attachment_consistency_check/);
+  assert.match(migration, /alter publication supabase_realtime add table public\.forum_posts/);
+  assert.match(html, /tus-js-client@4\.3\.1/);
+});
+
+test("las publicaciones oficiales se categorizan y solo los administradores pueden publicarlas", () => {
+  const content = read("comunidad-contenido.js");
+  const migration = read("supabase/migrations/20261218140000_member_privacy_chat_and_notifications.sql");
+  assert.match(content, /Tema de la publicación/);
+  assert.match(content, /topic: topic\.value/);
+  assert.match(content, /Tema: /);
+  assert.match(migration, /add column if not exists topic text/);
+});
+
+test("las publicaciones, mensajes y eventos generan notificaciones y el podio mensual se programa", () => {
+  const migration = read("supabase/migrations/20261218140000_member_privacy_chat_and_notifications.sql");
+  assert.match(migration, /notify_new_forum_message/);
+  assert.match(migration, /notify_published_announcement/);
+  assert.match(migration, /notify_new_event/);
+  assert.match(migration, /monthly_attendance_winners/);
+  assert.match(migration, /alsunnah-monthly-attendance-winner/);
+  assert.match(migration, /Europe\/Madrid/);
+});
+
+test("Google usa la URL pública exacta y conserva una redirección local de desarrollo", () => {
+  const auth = read("auth-mezquita.js");
+  assert.match(auth, /PUBLIC_APP_URL = "https:\/\/mohaosam95-svg\.github\.io\/mezquita-al-sunnah\//);
+  assert.match(auth, /redirectTo: oauthRedirect\(\)/);
+  assert.match(auth, /linkIdentity/);
 });
