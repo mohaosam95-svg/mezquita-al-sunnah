@@ -58,6 +58,12 @@ test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () =>
   assert.match(auth, /autocomplete="new-password"/);
 });
 
+test("el clic de una notificación permanece dentro del ámbito de la PWA", () => {
+  const sw = read("sw.js");
+  assert.match(sw, /event\.notification\.data\?\.url \|\| "\.\/"/);
+  assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
+});
+
 test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
   const push = read("push-client.js");
   const auth = read("auth-mezquita.js");
