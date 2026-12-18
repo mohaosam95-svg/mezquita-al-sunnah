@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v26";
+const CACHE = "masjid-al-sunnah-shell-v28";
 const FILES = [
   "./",
   "./index.html",
@@ -24,11 +24,12 @@ const FILES = [
   "./roles-insignias.js?v=20261218-admin-self-role1",
   "./quran-settings-ui.js?v=20261218-quran1",
   "./ajustes-categorias-v2.js?v=20261218-settings-fix6",
-  "./push-client.js?v=20261218-audit2",
+  "./push-client.js?v=20261218-device-language1",
   "./prayer-notification-settings.js?v=20261218-audit2",
   "./prayer-options-ui.js?v=20261218-options1",
   "./adhkar-preferences.js?v=20261218-audit1",
-  "./comunidad-contenido.js?v=20261218-publication-topics1"
+  "./comunidad-contenido.js?v=20261218-publication-topics1",
+  "./notification-preferences.js?v=20261218-language-preferences1"
 ];
 
 self.addEventListener("install", event => {

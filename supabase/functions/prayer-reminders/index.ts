@@ -164,6 +164,34 @@ async function createDelivery(
   return data?.id ? String(data.id) : null;
 }
 
+function prayerLanguage(mode: string, preferred: string, app: string, device: string): "es" | "en" | "ar" {
+  const value = mode === "custom" ? preferred : mode === "device" ? device : app;
+  const normalized = String(value || "es").toLowerCase();
+  return normalized.startsWith("ar") ? "ar" : normalized.startsWith("en") ? "en" : "es";
+}
+
+const PRAYER_NAMES: Record<"es" | "en" | "ar", Record<PrayerName, string>> = {
+  es: { Fajr: "Fajr", Shuruq: "Shuruq", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
+  en: { Fajr: "Fajr", Shuruq: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
+  ar: { Fajr: "الفجر", Shuruq: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" }
+};
+
+function prayerCopy(prayer: PrayerName, alertType: "pre_10" | "on_time", language: "es" | "en" | "ar") {
+  const name = PRAYER_NAMES[language][prayer];
+  if (language === "en") return {
+    title: alertType === "pre_10" ? `10 minutes until ${name}` : `It is time for ${name}`,
+    body: alertType === "pre_10" ? "Get ready for prayer." : "It is time to pray."
+  };
+  if (language === "ar") return {
+    title: alertType === "pre_10" ? `بقيت 10 دقائق على صلاة ${name}` : `حان وقت صلاة ${name}`,
+    body: alertType === "pre_10" ? "استعد للصلاة." : "حان وقت الصلاة."
+  };
+  return {
+    title: alertType === "pre_10" ? `Faltan 10 minutos para ${name}` : `Ha llegado la hora de ${name}`,
+    body: alertType === "pre_10" ? "Prepárate para la oración." : "Es el momento de la oración."
+  };
+}
+
 async function deliverReminder(
   setting: Record<string, any>,
   deliveryId: string,
@@ -172,7 +200,7 @@ async function deliverReminder(
   prayerDate: string
 ) {
   const { data: devices, error } = await admin.from("push_devices")
-    .select("endpoint,subscription")
+    .select("endpoint,subscription,device_language")
     .eq("user_id", setting.user_id)
     .eq("enabled", true);
 
@@ -184,27 +212,37 @@ async function deliverReminder(
     return { sent: 0, noDevice: 1, failed: 0 };
   }
 
-  const isPreAlert = alertType === "pre_10";
-  const title = isPreAlert
-    ? `Faltan 10 minutos para ${prayer}`
-    : `Ha llegado la hora de ${prayer}`;
-  const body = isPreAlert
-    ? "Prepárate para la oración."
-    : "Es el momento de la oración.";
-  const payload = JSON.stringify({
-    title,
-    body,
-    url: "./",
-    tag: `alsunnah-prayer-${prayerDate}-${prayer}-${alertType}`,
-    silent: setting.voice === "silent",
-    prayer,
-    alertType
-  });
+  const { data: preference, error: preferenceError } = await admin
+    .from("notification_preferences").select("language_mode,language,prayer_reminders")
+    .eq("user_id", setting.user_id).maybeSingle();
+  if (preferenceError) throw preferenceError;
+  if (preference?.prayer_reminders === false) {
+    await admin.from("prayer_reminder_deliveries").update({ status: "skipped", error: "El miembro ha desactivado los recordatorios de oración." }).eq("id", deliveryId);
+    return { sent: 0, noDevice: 0, failed: 0 };
+  }
+  const { data: profile, error: profileError } = await admin.from("profiles")
+    .select("preferred_language").eq("id", setting.user_id).maybeSingle();
+  if (profileError) throw profileError;
 
   let sent = 0;
   const errors: string[] = [];
   for (const device of devices) {
     try {
+      const language = prayerLanguage(
+        preference?.language_mode || "app",
+        preference?.language || "es",
+        profile?.preferred_language || "es",
+        device.device_language || "es"
+      );
+      const copy = prayerCopy(prayer, alertType, language);
+      const payload = JSON.stringify({
+        ...copy,
+        url: "./",
+        tag: `alsunnah-prayer-${prayerDate}-${prayer}-${alertType}`,
+        silent: setting.voice === "silent",
+        prayer,
+        alertType
+      });
       await webpush.sendNotification(device.subscription, payload, {
         TTL: 600,
         urgency: "high"
