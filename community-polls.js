@@ -181,7 +181,7 @@
   async function loadPolls(target) {
     const host=$(target==="forum"?"alsForumPolls":"alsAnnouncementPolls");
     if(!host||loading.get(target))return;
-    loading.set(target,true);host.replaceChildren();
+    loading.set(target,true);host.replaceChildren(el("h3",target==="forum"?"🗳️ Votaciones del foro":"🗳️ Votaciones del tablón"));
     try{
       const context=await currentContext();
       if(context.admin)buildAdminForm(host,context,target);
