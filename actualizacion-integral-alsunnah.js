@@ -1015,6 +1015,21 @@
     "Umm al-Qura":"أم القرى"
   });
 
+  Object.assign(dictionaries.en, {
+    "🛠️ Administración de cuentas y avisos":"🛠️ Account and announcement administration",
+    "👥 Cuentas de miembros":"👥 Member accounts",
+    "🔔 Crear notificación":"🔔 Create notification",
+    "Miembros seleccionados":"Selected members",
+    "📋 Historial de notificaciones":"📋 Notification history"
+  });
+  Object.assign(dictionaries.ar, {
+    "🛠️ Administración de cuentas y avisos":"🛠️ إدارة الحسابات والإعلانات",
+    "👥 Cuentas de miembros":"👥 حسابات الأعضاء",
+    "🔔 Crear notificación":"🔔 إنشاء إشعار",
+    "Miembros seleccionados":"الأعضاء المحددون",
+    "📋 Historial de notificaciones":"📋 سجل الإشعارات"
+  });
+
   function currentLang() {
     const value = localStorage.getItem(LANG_KEY);
     return ["es","en","ar"].includes(value) ? value : "es";
@@ -1029,6 +1044,8 @@
 
     const prefixes = {
       "Idioma: ": lang === "en" ? "Language: " : "اللغة: ",
+      "Cuentas: ": lang === "en" ? "Accounts: " : "الحسابات: ",
+      "Creada: ": lang === "en" ? "Created: " : "تاريخ الإنشاء: ",
       "Hasta: ": lang === "en" ? "Until: " : "حتى: ",
       "No se pudieron cargar los avisos:": lang === "en" ? "Could not load announcements:" : "تعذر تحميل الإعلانات:",
       "No se pudieron cargar los eventos:": lang === "en" ? "Could not load events:" : "تعذر تحميل الفعاليات:",
