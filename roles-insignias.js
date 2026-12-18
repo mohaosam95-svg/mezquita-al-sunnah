@@ -14,8 +14,9 @@
   const slug = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   const client = () => window.mezquitaSupabase;
+  const canonicalRole = value => value === "reciter" ? "recitador" : value;
   const builtInRoles = [
-    ["member", "Miembro"], ["reciter", "Recitador"], ["recitador", "Recitador"], ["imam", "Imam"],
+    ["member", "Miembro"], ["recitador", "Recitador"], ["imam", "Imam"],
     ["teacher", "Profesor"], ["volunteer", "Voluntario"]
   ];
 
@@ -184,7 +185,7 @@
       button(removeRoleBox, "Quitar rol seleccionado", "secondary", async () => {
         const memberRow = members.find(x => x.id === removeMember.value);
         if (!memberRow || !removeRole.value) return setStatus("Selecciona el miembro y el rol.");
-        if (memberRow.role !== removeRole.value) return setStatus("Ese miembro no tiene asignado el rol seleccionado.");
+        if (canonicalRole(memberRow.role) !== canonicalRole(removeRole.value)) return setStatus("Ese miembro no tiene asignado el rol seleccionado.");
         const targetId = removeMember.value;
         const ownRole = targetId === ctx.user.id;
         const { error } = await ctx.sb.rpc(
