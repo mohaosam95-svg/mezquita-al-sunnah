@@ -291,5 +291,5 @@ test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
 test("La biblioteca reconoce el rol comunitario recitador", () => {
   const source = read("recitadores.js");
   assert.match(source, /\.in\("role",\["reciter","recitador"\]\)/);
-  assert.match(source, /"recitador":"Recitador"/);
+  assert.match(source, /recitador:"Recitador"/);
 });
