@@ -74,8 +74,8 @@ test("la preferencia de idioma se mantiene separada por cuenta", () => {
 
 test("el dhikr posterior a la oración mantiene el conteo de Muslim 597a", () => {
   const golden = read("mejoras-golden.js");
-  assert.match(golden, /"id": "takbir-despues-salah",[\\s\\S]*?"goal": 33,[\\s\\S]*?Se recita 33 veces/);
-  assert.match(golden, /"id": "tahlil-despues-salah",[\\s\\S]*?"goal": 1/);
+  assert.match(golden, /"id": "takbir-despues-salah",[\s\S]*?"goal": 33,[\s\S]*?Se recita 33 veces/);
+  assert.match(golden, /"id": "tahlil-despues-salah",[\s\S]*?"goal": 1/);
   assert.match(golden, /Sahih Muslim 597a/);
 });
 
