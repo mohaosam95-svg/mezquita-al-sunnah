@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v34/);
+  assert.match(sw, /masjid-al-sunnah-shell-v35/);
 });
 
 
@@ -763,4 +763,14 @@ test("los enlaces de OAuth y recuperación usan el dominio activo de la aplicaci
   const auth=read("auth-mezquita.js");
   assert.match(auth,/new URL\("\.\/", location\.href\)/);
   assert.match(auth,/emailRedirectTo: location\.origin \+ location\.pathname/);
+});
+
+test("la configuración de notificaciones incluye ejemplos visuales en los tres idiomas",()=>{
+  const preferences=read("notification-preferences.js");
+  assert.match(preferences,/als-notif-preview-list/);
+  assert.match(preferences,/No hay mensajes programados actualmente/);
+  assert.match(preferences,/previewPrayerTitle/);
+  assert.match(preferences,/previewEventTitle/);
+  assert.match(preferences,/previewForumTitle/);
+  assert.match(preferences,/معاينة الإشعارات/);
 });
