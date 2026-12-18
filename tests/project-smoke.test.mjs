@@ -245,6 +245,20 @@ test("los métodos de cálculo de oración tienen traducción inglesa y árabe",
 });
 
 
+test("el panel de administración de cuentas tiene etiquetas traducidas", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  for (const phrase of [
+    "🛠️ Administración de cuentas y avisos",
+    "👥 Cuentas de miembros",
+    "🔔 Crear notificación",
+    "Miembros seleccionados",
+    "📋 Historial de notificaciones"
+  ]) assert.ok(language.includes('"' + phrase + '"'));
+  assert.ok(language.includes('"Cuentas: ": lang === "en" ? "Accounts: "'));
+  assert.ok(language.includes('"Creada: ": lang === "en" ? "Created: "'));
+});
+
+
 test("la preferencia de idioma se mantiene separada por cuenta", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.match(language, /LANG_USER_KEY/);
