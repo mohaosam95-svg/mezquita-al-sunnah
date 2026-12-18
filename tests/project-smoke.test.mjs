@@ -42,6 +42,17 @@ test("los scripts JavaScript incrustados en index.html tienen sintaxis válida",
   }
 });
 
+test("la interfaz no conserva mensajes antiguos de demo ni funciones anunciadas como preparadas", () => {
+  const html = read("index.html");
+  assert.doesNotMatch(html, /En esta demo los avisos funcionan/);
+  assert.doesNotMatch(html, /Este dato es privado en esta versión/);
+  assert.doesNotMatch(html, /Sección preparada para lectura árabe/);
+  assert.doesNotMatch(html, /Sección preparada para adhkar/);
+  assert.match(html, /Este registro se sincroniza con tu cuenta/);
+  assert.match(html, /Abre el Mushaf para leer el Corán/);
+  assert.match(html, /Consulta los adhkar disponibles/);
+});
+
 test("la opción sin audio se respeta en avisos locales y push", () => {
   const html = read("index.html");
   const sw = read("sw.js");
