@@ -15,7 +15,7 @@
     .toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   const client = () => window.mezquitaSupabase;
   const builtInRoles = [
-    ["member", "Miembro"], ["reciter", "Recitador"], ["imam", "Imam"],
+    ["member", "Miembro"], ["reciter", "Recitador"], ["recitador", "Recitador"], ["imam", "Imam"],
     ["teacher", "Profesor"], ["volunteer", "Voluntario"]
   ];
 
@@ -165,9 +165,14 @@
       const assignRole = field(assignRoleBox, "Rol", "select");
       button(assignRoleBox, "Asignar rol", "", async () => {
         if (!assignMember.value || !assignRole.value) return setStatus("Selecciona un miembro y un rol.");
-        const { error } = await ctx.sb.rpc("admin_set_member_role", {
-          p_user_id: assignMember.value, p_role: assignRole.value
-        });
+        const targetId = assignMember.value;
+        const ownRole = targetId === ctx.user.id;
+        if (ownRole && ["admin", "superadmin"].includes(assignRole.value))
+          return setStatus("Tu acceso de superadministrador está protegido; elige un rol comunitario.");
+        const { error } = await ctx.sb.rpc(
+          ownRole ? "admin_set_superadmin_own_community_role" : "admin_set_member_role",
+          ownRole ? { p_role: assignRole.value } : { p_user_id: targetId, p_role: assignRole.value }
+        );
         if (error) return setStatus("No se pudo asignar el rol: " + error.message);
         setStatus("Rol asignado correctamente.");
         await refreshAll();
@@ -180,9 +185,12 @@
         const memberRow = members.find(x => x.id === removeMember.value);
         if (!memberRow || !removeRole.value) return setStatus("Selecciona el miembro y el rol.");
         if (memberRow.role !== removeRole.value) return setStatus("Ese miembro no tiene asignado el rol seleccionado.");
-        const { error } = await ctx.sb.rpc("admin_set_member_role", {
-          p_user_id: removeMember.value, p_role: "member"
-        });
+        const targetId = removeMember.value;
+        const ownRole = targetId === ctx.user.id;
+        const { error } = await ctx.sb.rpc(
+          ownRole ? "admin_set_superadmin_own_community_role" : "admin_set_member_role",
+          ownRole ? { p_role: "member" } : { p_user_id: targetId, p_role: "member" }
+        );
         if (error) return setStatus("No se pudo quitar el rol: " + error.message);
         setStatus("Rol quitado. El miembro vuelve al rol Miembro.");
         await refreshAll();
@@ -287,12 +295,13 @@
         if (memberResult.error) throw memberResult.error;
         if (roleResult.error) throw roleResult.error;
         if (badgeResult.error) throw badgeResult.error;
-        members = (memberResult.data || []).filter(x => x.id !== ctx.user.id);
+        members = memberResult.data || [];
         roles = roleResult.data || [];
         badges = badgeResult.data || [];
 
         const memberLabel = x => memberName(x) + " · " + (x.role || "member");
-        [assignMember, removeMember, deleteMemberSelect, badgeMember].forEach(s => fillSelect(s, members, memberLabel, x => x.id));
+        [assignMember, removeMember, badgeMember].forEach(s => fillSelect(s, members, memberLabel, x => x.id));
+        fillSelect(deleteMemberSelect, members.filter(x => x.id !== ctx.user.id), memberLabel, x => x.id);
 
         const availableRoles = [...builtInRoles];
         if (ctx.root) availableRoles.push(["admin", "Administrador"]);
@@ -319,7 +328,11 @@
             if (!confirm(t("¿Eliminar el rol " + roleRow.name + "? Los miembros que lo tengan volverán a Miembro."))) return;
             const assigned = members.filter(m => m.role === roleRow.slug);
             for (const m of assigned) {
-              const { error } = await ctx.sb.rpc("admin_set_member_role", { p_user_id: m.id, p_role: "member" });
+              const ownRole = m.id === ctx.user.id;
+              const { error } = await ctx.sb.rpc(
+                ownRole ? "admin_set_superadmin_own_community_role" : "admin_set_member_role",
+                ownRole ? { p_role: "member" } : { p_user_id: m.id, p_role: "member" }
+              );
               if (error) return setStatus("No se pudo retirar el rol a " + memberName(m) + ": " + error.message);
             }
             const { error } = await ctx.sb.from("community_roles").delete().eq("id", roleRow.id);
