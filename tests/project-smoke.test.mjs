@@ -906,3 +906,15 @@ test("el superadministrador se identifica por Auth metadata y tiene perfil asoci
   assert.match(migration, /private.guard_profile_role_change/);
   assert.doesNotMatch(migration, /update public\.profiles/i);
 });
+
+
+test("los correos de confirmación y restablecimiento redirigen a la web pública segura", () => {
+  const auth = read("auth-mezquita.js");
+  const adminUi = read("admin-herramientas.js");
+  const edge = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(auth, /emailRedirectTo: oauthRedirect\(\)/);
+  assert.match(adminUi, /redirect_to: new URL\("\.\/", location\.href\)\.toString\(\)/);
+  assert.match(edge, /mohaosam95-svg\.github\.io\/mezquita-al-sunnah/);
+  assert.match(edge, /allowedHosts\.has\(candidate\.hostname\)/);
+  assert.match(edge, /candidate\.protocol === "https:"/);
+});
