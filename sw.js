@@ -6,7 +6,7 @@ const FILES = [
   "./logo-alsunnah.jpg",
   "./icon.svg",
   "./mejoras-golden.js?v=20261218-audit2",
-  "./auth-mezquita.js?v=20261218-member-gender-oauth1",
+  "./auth-mezquita.js?v=20261218-login-logo2",
   "./comunidad-foro.js?v=20261218-group-chat1",
   "./recitadores.js?v=20261218-reciter-photos1",
   "./visitas-gps.js?v=20261218-session-guard1",
