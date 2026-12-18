@@ -11,6 +11,15 @@
 
   const dictionaries = {
     en: {
+      "📍 Registrar mi visita a la mezquita":"📍 Register my mosque visit",
+      "Activar asistencia automática":"Enable automatic attendance",
+      "Por defecto está activada. El navegador te pedirá permiso de ubicación si hace falta. Solo funciona mientras la aplicación está abierta y visible; no hace seguimiento continuo.":"Enabled by default. Your browser will request location permission if needed. It only works while the app is open and visible; it does not track you continuously.",
+      "Asistencia automática activada.":"Automatic attendance enabled.",
+      "Asistencia automática desactivada.":"Automatic attendance disabled.",
+      "Comprobando ubicación para la asistencia de":"Checking location for attendance at",
+      "¡Asistencia de":"Attendance recorded for",
+      "No volveremos a consultar tu ubicación en esta franja.":"We will not check your location again during this prayer window.",
+      "Permiso de ubicación denegado. Puedes activarlo en los ajustes del navegador.":"Location permission denied. You can enable it in your browser settings.",
       "Servicios de la mezquita":"Mosque services",
       "Avisos por oración":"Prayer-by-prayer alerts",
       "Activa por separado el aviso diez minutos antes y el aviso al comenzar cada horario.":"Individually enable the reminder ten minutes before and when each prayer time begins.",
@@ -187,6 +196,16 @@
       "¡Objetivo completado!":"Goal completed!"
     },
     ar: {
+      "📍 Registrar mi visita a la mezquita":"📍 تسجيل زيارتي للمسجد",
+      "Activar asistencia automática":"تفعيل تسجيل الحضور التلقائي",
+      "Por defecto está activada. El navegador te pedirá permiso de ubicación si hace falta. Solo funciona mientras la aplicación está abierta y visible; no hace seguimiento continuo.":"مفعّل افتراضياً. سيطلب المتصفح إذن الموقع عند الحاجة. يعمل فقط أثناء فتح التطبيق وظهوره، ولا يتتبع موقعك باستمرار.",
+      "Asistencia automática activada.":"تم تفعيل تسجيل الحضور التلقائي.",
+      "Asistencia automática desactivada.":"تم إيقاف تسجيل الحضور التلقائي.",
+      "Comprobando ubicación para la asistencia de":"جارٍ التحقق من الموقع لتسجيل حضور صلاة",
+      "¡Asistencia de":"تم تسجيل حضور صلاة",
+      "No volveremos a consultar tu ubicación en esta franja.":"لن نطلب موقعك مرة أخرى خلال فترة هذه الصلاة.",
+      "Permiso de ubicación denegado. Puedes activarlo en los ajustes del navegador.":"تم رفض إذن الموقع. يمكنك تفعيله من إعدادات المتصفح.",
+
       "Servicios de la mezquita":"خدمات المسجد",
       "Avisos por oración":"تنبيهات لكل صلاة",
       "Activa por separado el aviso diez minutos antes y el aviso al comenzar cada horario.":"فعّل بشكل منفصل التنبيه قبل عشر دقائق وعند دخول وقت كل صلاة.",
