@@ -309,4 +309,15 @@
   });
   window.addEventListener("load", () => setTimeout(init, 900));
   document.addEventListener("DOMContentLoaded", () => setTimeout(init, 900));
+
+  const authClient = db();
+  if (authClient?.auth?.onAuthStateChange) {
+    authClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        $("als-admin-tools")?.remove();
+        return;
+      }
+      if (event === "SIGNED_IN") setTimeout(() => void init(), 0);
+    });
+  }
 })();
