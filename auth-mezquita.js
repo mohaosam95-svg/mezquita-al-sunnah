@@ -6,13 +6,28 @@
     try { return new URL("./", location.href).toString(); }
     catch { return PUBLIC_APP_URL; }
   };
+  // Limitar las peticiones de autenticación para que una red bloqueada
+  // no deje los botones esperando indefinidamente.
+  const authFetch = (input, init = {}) => {
+    const controller = new AbortController();
+    const originalSignal = init.signal;
+    const abortFromOriginal = () => controller.abort(originalSignal?.reason);
+    if (originalSignal?.aborted) abortFromOriginal();
+    else originalSignal?.addEventListener("abort", abortFromOriginal, { once: true });
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    return window.fetch(input, { ...init, signal: controller.signal }).finally(() => {
+      clearTimeout(timeoutId);
+      originalSignal?.removeEventListener("abort", abortFromOriginal);
+    });
+  };
   const sb = window.supabase.createClient(URL, KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
       storage: window.localStorage
-    }
+    },
+    global: { fetch: authFetch }
   });
   window.mezquitaSupabase = sb;
 
@@ -373,7 +388,10 @@
       });
       if (error) status("No se pudo iniciar sesión con Google: " + error.message);
     } catch (error) {
-      status("No se pudo iniciar sesión con Google: " + (error?.message || "Error inesperado."));
+      const detail = error?.name === "AbortError"
+        ? "La conexión con Google ha tardado demasiado. Comprueba tu conexión e inténtalo de nuevo."
+        : (error?.message || "Error inesperado.");
+      status("No se pudo iniciar sesión con Google: " + detail);
     } finally {
       button.disabled = false;
     }
@@ -381,14 +399,24 @@
 
   $("masjid-login").onsubmit = async e => {
     e.preventDefault();
+    const form = $("masjid-login");
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
     status("Iniciando sesión...");
-
-    const { error } = await sb.auth.signInWithPassword({
-      email: $("auth-email").value.trim(),
-      password: $("auth-password").value
-    });
-
-    if (error) status("Error: " + error.message);
+    try {
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("auth-email").value.trim(),
+        password: $("auth-password").value
+      });
+      if (error) status("No se pudo iniciar sesión: " + error.message);
+    } catch (error) {
+      const detail = error?.name === "AbortError"
+        ? "La conexión con el servicio de acceso ha tardado demasiado. Comprueba tu conexión e inténtalo de nuevo."
+        : (error?.message || "Error de conexión inesperado.");
+      status("No se pudo iniciar sesión: " + detail);
+    } finally {
+      button.disabled = false;
+    }
   };
 
   $("auth-reset").onclick = async () => {
