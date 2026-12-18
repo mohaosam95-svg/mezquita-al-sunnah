@@ -86,9 +86,9 @@ public final class PrayerAlarmScheduler {
     }
 
     public static void disable(Context context) {
-        PrayerScheduleWork.cancel(context);
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit().putBoolean(KEY_ENABLED, false).apply();
+        PrayerScheduleWork.cancel(context);
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms != null) {
             LocalDate start = LocalDate.now().minusDays(1);
@@ -240,6 +240,7 @@ public final class PrayerAlarmScheduler {
 
     private static void schedulePrayer(Context context, LocalDate date,
                                        int prayerIndex, long triggerAt) {
+        if (!isEnabled(context)) return;
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
         Intent intent = new Intent(context, PrayerAlarmReceiver.class);
