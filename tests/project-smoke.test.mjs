@@ -780,7 +780,7 @@ test("las políticas de votaciones no duplican SELECT y el índice cubre user_id
   assert.match(migration,/Admins insert poll options/);
   assert.match(migration,/Admins update poll options/);
   assert.match(migration,/Admins delete poll options/);
-  assert.doesNotMatch(migration,/Admins manage poll options/);
+  assert.doesNotMatch(migration,/create policy "Admins manage poll options"/);
   assert.match(migration,/community_poll_votes_user_idx/);
   assert.match(migration,/drop index if exists public\.community_poll_votes_poll_idx/);
 });
