@@ -940,7 +940,7 @@ test("los podios no ejecutan RPC protegidas antes de recuperar una sesión", () 
 test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horaria", () => {
   const html = read("index.html");
   const start = html.indexOf("function timeToDate(");
-  const end = html.indexOf("\\nasync function loadPrayerTimes", start);
+  const end = html.indexOf("async function loadPrayerTimes", start);
   assert.ok(start >= 0 && end > start, "No se encontró la función real de conversión de horarios");
   const declaration = html.slice(start, end);
   const body = declaration.slice(declaration.indexOf("{") + 1, declaration.lastIndexOf("}"));
