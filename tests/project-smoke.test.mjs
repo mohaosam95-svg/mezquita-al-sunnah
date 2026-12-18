@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v26/);
+  assert.match(sw, /masjid-al-sunnah-shell-v28/);
 });
 
 
@@ -603,7 +603,7 @@ test("los ajustes permiten configurar avisos individualmente y el worker los res
   assert.match(ui, /prayer_options/);
   assert.match(ui, /Fajr.*Shuruq.*Dhuhr.*Asr.*Maghrib.*Isha/);
   assert.match(worker, /prayer_options/);
-  assert.match(worker, /timingKey = prayer === "Shuruq" \? "Sunrise"/);
+  assert.match(worker, /timingKey = prayer === "Shuruq" \? "Sunrise"/);\n  assert.match(worker, /prayerCopy\(prayer, alertType, language\)/);\n  assert.match(worker, /prayer_reminders/);
   assert.match(html, /prayer-options-ui\.js/);
 });
 
@@ -668,4 +668,18 @@ test("el traductor vuelve a traducir texto dinámico y etiquetas de ajustes en l
   }
   assert.match(language,/"Avisos por oración":"Prayer-by-prayer alerts"/);
   assert.match(language,/"Avisos por oración":"تنبيهات لكل صلاة"/);
+});
+
+test("las notificaciones guardan el idioma del dispositivo y respetan el idioma elegido por miembro",()=>{
+  const preferences=read("notification-preferences.js");
+  const pushClient=read("push-client.js");
+  const migration=read("supabase/migrations/20261218171000_push_device_language.sql");
+  const worker=read("supabase/functions/push-notifications/index.ts");
+  assert.match(preferences,/language_mode/);
+  assert.match(preferences,/alsNotifCustomLanguage/);
+  assert.match(pushClient,/device_language: normalizedDeviceLanguage\(\)/);
+  assert.match(migration,/add column if not exists device_language/);
+  assert.match(worker,/GOOGLE_TRANSLATE_API_KEY/);
+  assert.match(worker,/resolveLanguage\(/);
+  assert.match(worker,/status: "skipped"/);
 });
