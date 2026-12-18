@@ -111,6 +111,14 @@
     const client = sb();
     if (!client) throw Error("No se ha conectado Supabase.");
 
+    // No ejecutar consultas de perfil ni RPC hasta que Supabase haya
+    // recuperado una sesión autenticada válida en este dispositivo.
+    const { data: authData, error: authError } = await client.auth.getSession();
+    if (authError) throw authError;
+    if (!authData?.session?.user) {
+      throw new Error("AUTH_SESSION_REQUIRED: inicia sesión para consultar las clasificaciones.");
+    }
+
     const [profileResult, scoreResult] = await Promise.all([
       client.from("profiles")
         .select("id,first_name,last_name,display_name,avatar_url,role")
