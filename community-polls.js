@@ -86,15 +86,15 @@
 
   async function renderPollCard(poll,options,context,refresh){
     const card=el("article",undefined,"als-poll-card");card.dataset.pollId=poll.id;
-    const question=el("h4",poll.question,"als-poll-question");question.dataset.alsTranslate="true";card.append(question);
-    if(poll.description){const description=el("p",poll.description,"als-content-body");description.dataset.alsTranslate="true";card.append(description);}
+    const questionNode=el("h4",poll.question,"als-poll-question");questionNode.dataset.alsTranslate="true";card.append(questionNode);
+    if(poll.description){const descriptionNode=el("p",poll.description,"als-content-body");descriptionNode.dataset.alsTranslate="true";card.append(descriptionNode);}
     const now=Date.now(),starts=new Date(poll.starts_at).getTime(),ends=poll.ends_at?new Date(poll.ends_at).getTime():Infinity;
     const open=!!poll.published&&!!poll.active&&starts<=now&&ends>now;
     const statusText=!poll.published?"Borrador":!poll.active||ends<=now?"Votación cerrada":starts>now?"Empieza el "+dateText(poll.starts_at):"Votación abierta";
     card.append(el("p",statusText+" · "+dateText(poll.starts_at)+(poll.ends_at?" – "+dateText(poll.ends_at):""),"als-poll-meta"));
     const {data:mine,error:mineError}=await context.client.from("community_poll_votes").select("selected_option_ids").eq("poll_id",poll.id).eq("user_id",context.user.id).maybeSingle();
     if(mineError)throw mineError;const myOptions=mine?.selected_option_ids||[],group=el("div"),inputs=[];
-    options.forEach(option=>{const label=el("label",undefined,"als-poll-option"),input=document.createElement("input");input.type=poll.allow_multiple?"checkbox":"radio";input.name="als-poll-"+poll.id;input.value=option.id;input.checked=myOptions.includes(option.id);input.disabled=!open||(!!mine&&!poll.allow_change_vote);label.append(input,el("span",option.option_text));group.append(label);inputs.push(input);});
+    options.forEach(option=>{const label=el("label",undefined,"als-poll-option"),input=document.createElement("input");input.type=poll.allow_multiple?"checkbox":"radio";input.name="als-poll-"+poll.id;input.value=option.id;input.checked=myOptions.includes(option.id);input.disabled=!open||(!!mine&&!poll.allow_change_vote);const optionText=el("span",option.option_text);optionText.dataset.alsTranslate="true";label.append(input,optionText);group.append(label);inputs.push(input);});
     card.append(group);const actions=el("div",undefined,"als-poll-actions");
     if(open&&(!mine||poll.allow_change_vote)){
       const vote=el("button",mine?"Actualizar voto":"Votar");vote.type="button";
@@ -113,12 +113,13 @@
     if(resultsAllowed){
       const {data:results,error}=await context.client.rpc("get_community_poll_results",{p_poll_id:poll.id});
       if(!error&&results){const resultBox=el("div",undefined,"als-poll-results"),total=Number(results[0]?.total_voters||0),max=Math.max(1,...results.map(x=>Number(x.vote_count||0)));
-        results.forEach(result=>{const row=el("div",undefined,"als-poll-result-row"),pct=total?Math.round(Number(result.vote_count||0)/total*100):0;row.append(el("div",result.option_text+" · "+result.vote_count+" ("+pct+"%)"));const track=el("div",undefined,"als-poll-result-track"),bar=document.createElement("i");bar.style.width=Math.min(100,Number(result.vote_count||0)/max*100)+"%";track.append(bar);row.append(track);resultBox.append(row);});
+        results.forEach(result=>{const row=el("div",undefined,"als-poll-result-row"),pct=total?Math.round(Number(result.vote_count||0)/total*100):0;const resultLabel=el("div"),resultOption=el("span",result.option_text);resultOption.dataset.alsTranslate="true";resultLabel.append(resultOption,document.createTextNode(" · "+result.vote_count+" ("+pct+"%)"));row.append(resultLabel);const track=el("div",undefined,"als-poll-result-track"),bar=document.createElement("i");bar.style.width=Math.min(100,Number(result.vote_count||0)/max*100)+"%";track.append(bar);row.append(track);resultBox.append(row);});
         resultBox.append(el("p",total+" votos","als-poll-meta"));
         if(context.admin&&!poll.anonymous){const {data:voters,error:votersError}=await context.client.rpc("get_community_poll_voters",{p_poll_id:poll.id});if(!votersError&&voters?.length){const voterBox=el("div",undefined,"als-poll-meta");voterBox.append(el("strong","Detalle de participantes"));voters.forEach(voter=>voterBox.append(el("p",voter.option_text+": "+voter.voter_name)));resultBox.append(voterBox);}}
         card.append(resultBox);
       }
     }else card.append(el("p","Los resultados se mostrarán después de votar.","als-poll-meta"));
+    if(window.alsTranslateDynamicNodes)await window.alsTranslateDynamicNodes(card);
     return card;
   }
 
