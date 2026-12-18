@@ -16,7 +16,8 @@
   function read(){try{return {...defaults,...JSON.parse(localStorage.getItem(key)||"{}")}}catch{return {...defaults}}}
   function row(label,id,value){return '<label class="als-pref-row"><span>'+label+'</span><input type="checkbox" id="'+id+'" '+(value?'checked':'')+'></label>'}
   function render(){
-    const root=$("settings"); if(!root||$("alsNotificationPreferences"))return;
+    const root=$("settings"); if(!root)return;
+    $("alsNotificationPreferences")?.remove();
     const p=read(), l=labels[lang()]||labels.es, card=document.createElement("section");
     card.id="alsNotificationPreferences";card.className="card";card.style.cssText="margin:14px 0;padding:16px;border-radius:16px;background:var(--card,#fff);";
     card.innerHTML='<h3>'+l.title+'</h3><p>'+l.desc+'</p><label>'+l.mode+'<select id="alsNotifLanguageMode" class="field"><option value="app">'+l.app+'</option><option value="device">'+l.device+'</option><option value="custom">'+l.custom+'</option></select></label><div id="alsNotifCustomLanguage"><label>'+l.language+'<select id="alsNotifLanguage" class="field"><option value="es">Español</option><option value="en">English</option><option value="ar">العربية</option></select></label></div><h4>'+l.types+'</h4>'+row(l.prayer,"alsNotifPrayer",p.prayer_reminders)+row(l.announcements,"alsNotifAnnouncements",p.announcements)+row(l.events,"alsNotifEvents",p.events)+row(l.forum,"alsNotifForum",p.forum_messages)+row(l.admin,"alsNotifAdmin",p.admin_reminders)+'<p id="alsNotifSaveStatus" role="status" aria-live="polite"></p>';
@@ -36,7 +37,16 @@
     card.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",save));
     const c=client();if(c)c.auth.getUser().then(async({data})=>{if(!data?.user)return;const {data:remote,error}=await c.from("notification_preferences").select("*").eq("user_id",data.user.id).maybeSingle();if(error||!remote)return;localStorage.setItem(key,JSON.stringify({...defaults,...remote}));Object.entries(ids).forEach(([k,id])=>$(id).checked=remote[k]);$("alsNotifLanguageMode").value=remote.language_mode;$("alsNotifLanguage").value=remote.language;conditional();});
   }
-  function boot(){render();if(!$("alsNotificationPreferences"))setTimeout(boot,700);}
+  function boot(){
+    render();
+    const settings=$("settings");
+    if(settings&&!window.__ALS_NOTIF_SETTINGS_OBSERVER__){
+      window.__ALS_NOTIF_SETTINGS_OBSERVER__=new MutationObserver(()=>{if(!$("alsNotificationPreferences"))render();});
+      window.__ALS_NOTIF_SETTINGS_OBSERVER__.observe(settings,{childList:true,subtree:true});
+    }
+  }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+  $("language")?.addEventListener("change",()=>{render();});
+  window.addEventListener("als:language-changed",render);
   window.ALS_getNotificationLanguage=()=>{const p=read();return p.language_mode==="device"?deviceLang():p.language_mode==="app"?lang():p.language;};
 })();
