@@ -56,6 +56,35 @@
       ? "El audio está desactivado."
       : "Voz seleccionada. Pulsa Escuchar para probarla.");
   });
+
+  function activateNativeAdhan() {
+    const voice = document.getElementById("voice")?.value;
+    if (!voice || voice === "silent" || !VOICES[voice]) {
+      status("Selecciona primero un muazzin distinto de «Sin audio».", true);
+      return;
+    }
+    const openNative = (coords) => {
+      const params = new URLSearchParams({ voice });
+      if (coords) {
+        params.set("lat", String(coords.latitude));
+        params.set("lon", String(coords.longitude));
+      }
+      status("Abriendo la configuración nativa de Android…");
+      window.location.href = "alsunnah://configure-adhan?" + params.toString();
+    };
+    if (!navigator.geolocation) {
+      openNative(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      position => openNative(position.coords),
+      () => openNative(null),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
+  }
+  document.getElementById("activateNativeAdhan")?.addEventListener("click", activateNativeAdhan);
+
+  window.activateNativeAdhan = activateNativeAdhan;
   window.playSelectedAdhan = playSelectedAdhan;
   window.stopSelectedAdhan = stopAdhan;
 })();
