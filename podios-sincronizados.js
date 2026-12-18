@@ -143,8 +143,18 @@
     queue.push({ date, name, completed });
 
     setQueue(PRAYER_QUEUE, queue);
-    flushPrayers();
+    void flushPrayers();
+    return true;
   }
+
+  // API compartida para que el nuevo formulario de rezos use la misma cola
+  // offline que el formulario antiguo, sin duplicar escrituras RPC.
+  window.queueAlsPrayerEvent = (name, completed) => {
+    const allowed = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+    const normalized = String(name || "").toLowerCase();
+    if (!allowed.includes(normalized) || typeof completed !== "boolean") return false;
+    return queuePrayer(normalized, completed);
+  };
 
   function prayerNameFromLabel(input) {
     const label = input.closest("label");
