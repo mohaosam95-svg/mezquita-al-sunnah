@@ -56,7 +56,7 @@ Las migraciones de base de datos están en `supabase/migrations/`. Las claves pr
 
 ## Despliegue web
 
-El repositorio contiene la aplicación estática, pero no tiene un destino de hosting ni un workflow de publicación web configurado aquí. La publicación depende del proveedor donde esté alojada la web. Tras conectar ese proveedor a la rama `main`, el contenido de la raíz del repositorio debe servirse como sitio estático, sin un paso de compilación adicional.
+La publicación web se realiza mediante GitHub Actions y GitHub Pages desde la rama `main`. El workflow `.github/workflows/pages.yml` prepara una carpeta `dist` con los recursos de la aplicación y excluye código de servidor, migraciones, pruebas y archivos de respaldo. La URL pública depende de la configuración de Pages del repositorio.
 
 ## Estado de validación
 
