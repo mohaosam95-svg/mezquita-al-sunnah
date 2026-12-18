@@ -8,6 +8,21 @@
   const text = (value, fallback = "—") =>
     typeof value === "string" && value.trim() ? value.trim() : fallback;
 
+  let lastRuntimeFailureAt = 0;
+  function reportRuntimeFailure() {
+    const now = Date.now();
+    if (now - lastRuntimeFailureAt < 30000) return;
+    lastRuntimeFailureAt = now;
+    const client = db();
+    if (!client?.functions?.invoke) return;
+    void client.functions.invoke("audit-event", { body: { event: "unhandled_rejection" } })
+      .catch(() => {});
+  }
+  window.addEventListener("unhandledrejection", reportRuntimeFailure);
+  window.addEventListener("error", event => {
+    if (event?.error) reportRuntimeFailure();
+  });
+
   async function mount() {
     const settings = $("settings");
     const client = db();
