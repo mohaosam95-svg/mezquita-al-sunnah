@@ -64,7 +64,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   const auth = read("auth-mezquita.js");
   assert.match(auth, /id="auth-google"/);
   assert.match(auth, /signInWithOAuth\(\{[\s\S]*provider: "google"/);
-  assert.match(auth, /redirectTo: location\.origin \+ location\.pathname/);
+  assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
   assert.match(html, /auth-mezquita\.js\?v=20261218-google3/);
@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /al-sunnah-shell-v16/);
+  assert.match(sw, /al-sunnah-shell-v17/);
 });
 
 
