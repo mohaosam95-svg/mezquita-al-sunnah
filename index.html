@@ -182,7 +182,32 @@ async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lo
 function renderTimes(){let now=new Date(),upcoming=[];prayerNames.forEach(n=>{let el=timeToDate(prayerTimes[n]);if(el>now&&n!=="Shuruq")upcoming.push({n,at:el})});if(!upcoming.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);$("nextPrayer").textContent="Fajr";$("countdown").textContent="Próximo día";}else{upcoming.sort((a,b)=>a.at-b.at);$("nextPrayer").textContent=upcoming[0].n;$("countdown").dataset.target=upcoming[0].at.toISOString()}$("prayerGrid").innerHTML="";prayerNames.forEach(n=>{let d=document.createElement("div");d.className="prayer";d.innerHTML=`<b>${n}</b><span>${prayerTimes[n]||"--:--"}</span>`;if(upcoming[0]?.n===n)d.classList.add("active");$("prayerGrid").append(d)});$("todayText").textContent=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(now)}
 function tick(){let target=$("countdown").dataset.target;if(!target)return;let ms=new Date(target)-new Date();if(ms<=0){$("countdown").textContent="00:00:00";loadPrayerTimes();return}let s=Math.floor(ms/1000);$("countdown").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
 setInterval(tick,1000);
-function scheduleVisibleNotifications(){notifyTimers.forEach(clearTimeout);notifyTimers=[];if(!("Notification"in window)||Notification.permission!=="granted")return;let now=Date.now();["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(n=>{let at=timeToDate(prayerTimes[n]).getTime();[ {offset:10*60*1000,enabled:$("preAlert").checked,title:`Faltan 10 minutos para ${n}`,body:"Prepárate para la oración."},{offset:0,enabled:$("onTimeAlert").checked,title:`Ha llegado la hora de ${n}`,body:"Que Allah acepte tu oración."} ].forEach(a=>{let delay=at-a.offset-now;if(a.enabled&&delay>0&&delay<24*60*60*1000){let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{body:a.body,tag:n+"-"+a.offset}),delay);notifyTimers.push(id)}})})}
+async function scheduleVisibleNotifications(){
+  notifyTimers.forEach(clearTimeout);
+  notifyTimers=[];
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  if("serviceWorker" in navigator && "PushManager" in window){
+    try{
+      const registration=await navigator.serviceWorker.ready;
+      if(await registration.pushManager.getSubscription())return;
+    }catch(error){console.warn("No se pudo comprobar la suscripción push:",error)}
+  }
+  let now=Date.now();
+  ["Fajr","Dhuhr","Asr","Maghrib","Isha"].forEach(n=>{
+    let at=timeToDate(prayerTimes[n]).getTime();
+    [
+      {offset:10*60*1000,enabled:$("preAlert").checked,body:"Prepárate para la oración."},
+      {offset:0,enabled:$("onTimeAlert").checked,body:"Que Allah acepte tu oración."}
+    ].forEach(a=>{
+      let delay=at-a.offset-now;
+      if(a.enabled&&delay>0&&delay<24*60*60*1000){
+        let id=setTimeout(()=>new Notification("Mezquita Al-Sunnah",{body:a.body,tag:n+"-"+a.offset}),delay);
+        notifyTimers.push(id);
+      }
+    });
+  });
+}
+window.addEventListener("als:push-subscription-changed",()=>void scheduleVisibleNotifications());
 $("enableNotifications").onclick=async()=>{if(!("Notification"in window)){$("notificationStatus").textContent="Este navegador no admite notificaciones.";return}let p=await Notification.requestPermission();$("notificationStatus").textContent=p==="granted"?"Permiso concedido. En esta demo los avisos funcionan mientras la página mantiene activos sus temporizadores.":"No se concedió permiso.";scheduleVisibleNotifications()};
 $("preAlert").onchange=scheduleVisibleNotifications;$("onTimeAlert").onchange=scheduleVisibleNotifications;
 $("saveLocation").onclick=()=>{store.set("location",{city:$("city").value,lat:$("lat").value,lon:$("lon").value,method:$("method").value,asr:$("asr").value});loadPrayerTimes()};
