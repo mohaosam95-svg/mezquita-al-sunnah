@@ -5,6 +5,7 @@
   window.__ALS_IMMEDIATE_PUSH_V2__ = true;
 
   const $ = id => document.getElementById(id);
+  const t = value => window.alsTranslateText ? window.alsTranslateText(value) : value;
   const sb = () => window.mezquitaSupabase;
 
   function el(tag, text, cls) {
@@ -166,7 +167,7 @@
           ? "¿Enviar esta notificación a TODOS los miembros?"
           : `¿Enviar esta notificación a ${userIds.length} miembro(s)?`;
 
-        if (!confirm(confirmation)) return;
+        if (!confirm(t(confirmation))) return;
 
         send.disabled = true;
         status.textContent = "Enviando notificación…";
