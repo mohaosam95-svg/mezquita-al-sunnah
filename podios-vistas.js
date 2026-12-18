@@ -90,7 +90,7 @@
   document.head.appendChild(style);
 
   function initials(name) {
-    return String(name||"M").trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"M";
+    return String(name||"M").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"M";
   }
   function photo(url,name) {
     const fallback=()=>{
