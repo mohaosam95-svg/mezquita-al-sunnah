@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-guest2/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-guest3/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v22/);
+  assert.match(sw, /masjid-al-sunnah-shell-v23/);
 });
 
 
@@ -638,6 +638,7 @@ test("la pantalla inicial da la bienvenida y ofrece modo invitado de solo lectur
   assert.match(html,/id="home-welcome-card"/);
   assert.match(html,/As-salamu alaykum/);
   assert.match(auth,/id="auth-guest"/);
+  assert.match(auth,/#als-guest-banner\[hidden\]\{display:none!important\}/);
   assert.match(auth,/als_guest_mode/);
   assert.match(auth,/window\.ALS_GUEST_MODE/);
   assert.match(auth,/applyGuestReadOnly/);
