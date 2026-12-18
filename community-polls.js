@@ -16,6 +16,7 @@
     ".als-poll-fields textarea{min-height:84px;resize:vertical}",
     ".als-poll-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.als-poll-check input{width:18px;height:18px;accent-color:#176b43}",
     ".als-poll-mini-preview{display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px;border:1px solid #e3ebe4;border-radius:11px;background:#fff}",
+    ".als-poll-mini-preview[hidden]{display:none!important}",
     ".als-poll-mini-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:10px;background:#e8f1e9;color:#164b30;font-size:22px}",
     ".als-poll-mini-copy{min-width:0;flex:1}.als-poll-mini-copy strong{display:block;overflow-wrap:anywhere;font-size:13px}.als-poll-mini-copy small{display:block;color:#718075;font-size:11px;margin-top:3px}",
     ".als-poll-card{border:1px solid #dce8de;border-radius:15px;padding:14px;margin:12px 0;background:#f9fcf9;box-shadow:0 2px 9px #163c240a}",
