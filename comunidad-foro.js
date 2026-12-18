@@ -151,13 +151,14 @@
           if(post.message_type==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=signed.signedUrl;article.append(audio)}
           else{const img=document.createElement("img");img.src=signed.signedUrl;img.alt="Imagen compartida en el chat";img.loading="lazy";article.append(img)}
         }else article.append(el("p","als-body","No se pudo cargar el archivo adjunto."));
-        if(post.body&&post.body!=="🎙️ Mensaje de voz"&&post.body!=="📷 Imagen")article.append(el("p","als-body",post.body));
-      }else article.append(el("div","als-body",post.body));
+        if(post.body&&post.body!=="📷 Imagen"){const caption=el("p","als-body",post.body);caption.dataset.alsTranslate="true";article.append(caption);}
+      }else {const message=el("div","als-body",post.body);message.dataset.alsTranslate="true";article.append(message);}
       box.append(article);
     }
     const targetId=new URLSearchParams(location.search).get("message");
     if(targetId){const target=box.querySelector('[data-item-id="'+CSS.escape(targetId)+'"]');if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid #d5b65c";}}
     else box.scrollTop=box.scrollHeight;
+    if(window.alsTranslateDynamicNodes)await window.alsTranslateDynamicNodes(box);
   }
   async function deleteMessage(post){
     if(!confirm(t("¿Eliminar este mensaje?")))return;
