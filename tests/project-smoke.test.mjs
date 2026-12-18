@@ -218,6 +218,24 @@ test("las preferencias de oración se sincronizan con Supabase", () => {
   assert.match(settings, /on_time_alert/);
 });
 
+test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const match = sw.match(/const FILES = (\\[[\\s\\S]*?\\]);/);
+  assert.ok(match, "No se encontró la lista de recursos precargados");
+  const precached = JSON.parse(match[1]);
+  const localScripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)]
+    .map(item => item[1])
+    .filter(src => !/^(https?:)?\\/\\//i.test(src) && !src.startsWith("data:"));
+  assert.ok(localScripts.length > 0);
+  for (const src of localScripts) {
+    assert.ok(precached.includes("./" + src), "Falta precargar el módulo: " + src);
+  }
+  assert.match(sw, /const isStaticAsset = \\/\\.\\(\?:js\|css\|svg\|json/);
+  assert.match(sw, /caches\\.match\\(request\\)\\.then\\(cached =>/);
+  assert.match(sw, /al-sunnah-shell-v5/);
+});
+
 test("el Service Worker incluye recepción de Web Push", () => {
   const sw = read("sw.js");
   assert.match(sw, /addEventListener\(["']push["']/);
