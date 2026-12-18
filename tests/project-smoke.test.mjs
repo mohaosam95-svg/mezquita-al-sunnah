@@ -762,7 +762,7 @@ test("las imágenes del foro se optimizan antes de aplicar el máximo del almace
 test("los enlaces de OAuth y recuperación usan el dominio activo de la aplicación",()=>{
   const auth=read("auth-mezquita.js");
   assert.match(auth,/new URL\("\.\/", location\.href\)/);
-  assert.match(auth,/emailRedirectTo: location\.origin \+ location\.pathname/);
+  assert.match(auth,/emailRedirectTo: oauthRedirect\(\)/);
 });
 
 test("la configuración de notificaciones incluye ejemplos visuales en los tres idiomas",()=>{
