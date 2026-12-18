@@ -25,9 +25,9 @@ test("todos los scripts locales cargados desde index.html existen y tienen sinta
 
 test("los scripts JavaScript incrustados en index.html tienen sintaxis válida", () => {
   const html = read("index.html");
-  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter(match => !/\\bsrc=/i.test(match[1]))
-    .filter(match => !/application\\/(?:json|ld\\+json)/i.test(match[1]))
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc=/i.test(match[1]))
+    .filter(match => !/application\/(?:json|ld\+json)/i.test(match[1]))
     .map(match => match[2])
     .filter(code => code.trim());
   const directory = mkdtempSync(join(tmpdir(), "als-inline-"));
