@@ -203,6 +203,31 @@ test("el traductor admite mensajes con cantidades variables y los tres idiomas",
 });
 
 
+
+test("avisos y eventos están integrados en la interfaz y usan las tablas existentes", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const module = read("comunidad-contenido.js");
+  assert.match(html, /comunidad-contenido\\.js\\?v=/);
+  assert.match(sw, /\\.\\/comunidad-contenido\\.js\\?v=/);
+  assert.match(module, /from\\("announcements"\\)/);
+  assert.match(module, /from\\("events"\\)/);
+  assert.match(module, /published", true/);
+  assert.match(module, /starts_at/);
+  assert.match(module, /addMenuItem\\("announcements"/);
+  assert.match(module, /addMenuItem\\("events"/);
+});
+
+test("la gestión de avisos y eventos solo se crea para administradores actuales", () => {
+  const module = read("comunidad-contenido.js");
+  assert.match(module, /\\["admin","superadmin"\\]\\.includes\\(profile\\?\\.role\\)/);
+  assert.match(module, /data\\.user\\.app_metadata\\?\\.role === "superadmin"/);
+  assert.doesNotMatch(module, /app_metadata\\?\\.role === "admin"/);
+  assert.match(module, /if \\(admin\\) buildAnnouncementForm/);
+  assert.match(module, /if \\(admin\\) buildEventForm/);
+});
+
+
 test("la preferencia de idioma se mantiene separada por cuenta", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.match(language, /LANG_USER_KEY/);
