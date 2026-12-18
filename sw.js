@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v36";
+const CACHE = "masjid-al-sunnah-shell-v37";
 const FILES = [
   "./",
   "./index.html",
@@ -32,7 +32,8 @@ const FILES = [
   "./adhkar-preferences.js?v=20261218-conditional1",
   "./comunidad-contenido.js?v=20261218-post-media1",
   "./community-polls.js?v=20261218-polls2",
-  "./notification-preferences.js?v=20261218-language-preferences4"
+  "./notification-preferences.js?v=20261218-language-preferences4",
+  "./settings-switches.js?v=20261218-ios1"
 ];
 
 self.addEventListener("install", event => {
