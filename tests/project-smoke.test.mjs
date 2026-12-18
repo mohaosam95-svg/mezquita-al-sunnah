@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v38/);
+  assert.match(sw, /masjid-al-sunnah-shell-v39/);
 });
 
 
@@ -826,4 +826,58 @@ test("el creciente del emblema queda separado del arco verde", () => {
   const logo = read("logo-alsunnah.svg");
   assert.ok(logo.includes("C307 103 285 148 256 148"));
   assert.ok(logo.includes("C95 225 190 182 256 182"));
+});
+
+
+test("el panel de control y auditoría está integrado y protegido para administradores", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const panel = read("admin-audit-control.js");
+  const migration = read("supabase/migrations/20261218200000_community_audit_events.sql");
+  assert.match(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
+  assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
+  assert.match(panel, /profiles/);
+  assert.match(panel, /admin_logs/);
+  assert.match(panel, /als-audit-filter/);
+  assert.match(panel, /Registros de asistencia/);
+  assert.match(panel, /db_insert: "Registro creado"/);
+  assert.match(panel, /client_runtime_failure: "Error no controlado en el navegador"/);
+  assert.match(panel, /getUser\(\)/);
+  assert.match(panel, /\["admin", "superadmin"\]/);
+  assert.match(migration, /capture_community_audit_event/);
+  assert.match(migration, /security definer/i);
+  assert.match(migration, /changed_fields/);
+  assert.match(migration, /database_trigger/);
+  assert.ok(!migration.includes("'email'") && !migration.includes("'password'") && !migration.includes("'message_body'"));
+});
+
+
+test("el panel de control y auditoría incluye textos localizados en español, inglés y árabe", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  for (const phrase of [
+    "🛡️ Centro de control y auditoría",
+    "Actividad reciente",
+    "Acciones registradas",
+    "Todavía no hay acciones registradas para este filtro."
+  ]) {
+    assert.ok(language.includes('"' + phrase + '"'), "Falta la traducción del panel: " + phrase);
+  }
+  assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ Control center and audit"/);
+  assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ مركز التحكم وسجل التدقيق"/);
+});
+
+
+test("los errores no controlados del navegador se registran sin enviar texto privado", () => {
+  const panel = read("admin-audit-control.js");
+  const edge = read("supabase/functions/audit-event/index.ts");
+  const account = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(panel, /addEventListener\("unhandledrejection"/);
+  assert.match(panel, /event: "unhandled_rejection"/);
+  assert.match(edge, /auth\.getUser/);
+  assert.match(edge, /client_runtime_failure/);
+  assert.match(edge, /body\.event !== "unhandled_rejection"/);
+  assert.match(edge, /30000/);
+  assert.match(read("supabase/config.toml"), /\[functions\.audit-event\][\s\S]*verify_jwt = true/);
+  assert.match(account, /writeAudit\("admin_password_reset"/);
+  assert.match(account, /email_provider_rejected/);
 });
