@@ -88,10 +88,7 @@
         onProgress:(sent,total)=>status("Subiendo archivo: "+Math.round(sent/total*100)+"%"),
         onSuccess:resolve
       });
-      upload.findPreviousUploads().then(previous=>{
-        if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
-        upload.start();
-      }).catch(reject);
+      upload.start();
     });return path;
   }
   async function sendMessage({body,type="text",file=null}){
