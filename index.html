@@ -186,7 +186,7 @@ function renderPodiums(){const members=store.get("members",[]);const draw=(id,ke
 
 
 function timeToDate(time,date=new Date()){let [h,m]=time.split(":").map(Number);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m,0,0)}
-async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lon").value),method=$("method").value,asr=$("asr").value;let d=new Date();let stamp=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;$("locationStatus").textContent="Consultando horarios...";try{let url=`https://api.aladhan.com/v1/timings/${stamp}?latitude=${lat}&longitude=${lon}&method=${method}&school=${asr}`;let res=await fetch(url);if(!res.ok)throw Error("HTTP "+res.status);let json=await res.json();if(json.code!==200)throw Error("Respuesta de horarios no válida");let t=json.data.timings;prayerTimes={Fajr:t.Fajr,Shuruq:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha};renderTimes();scheduleVisibleNotifications();$("locationStatus").textContent=`Horarios actualizados para ${$("city").value}. Fuente: AlAdhan. Comprueba los ajustes locales de tu mezquita.`}catch(e){$("locationStatus").textContent="No se pudieron cargar los horarios. Comprueba Internet e inténtalo de nuevo.";console.error(e)}}
+async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lon").value),method=$("method").value,asr=$("asr").value;let d=new Date();let stamp=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;$("locationStatus").textContent="Consultando horarios...";try{let url=`https://api.aladhan.com/v1/timings/${stamp}?latitude=${lat}&longitude=${lon}&method=${method}&school=${asr}`;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);let res;try{res=await fetch(url,{signal:controller.signal})}finally{clearTimeout(timeout)}if(!res.ok)throw Error("HTTP "+res.status);let json=await res.json();if(json.code!==200)throw Error("Respuesta de horarios no válida");let t=json.data.timings;prayerTimes={Fajr:t.Fajr,Shuruq:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha};renderTimes();scheduleVisibleNotifications();$("locationStatus").textContent=`Horarios actualizados para ${$("city").value}. Fuente: AlAdhan. Comprueba los ajustes locales de tu mezquita.`}catch(e){$("locationStatus").textContent=e?.name==="AbortError"?"La consulta de horarios ha tardado demasiado. Comprueba Internet y vuelve a intentarlo.":"No se pudieron cargar los horarios. Comprueba Internet e inténtalo de nuevo.";console.error("Horarios de oración:",e)}}
 function renderTimes(){let now=new Date(),upcoming=[];prayerNames.forEach(n=>{let el=timeToDate(prayerTimes[n]);if(el>now&&n!=="Shuruq")upcoming.push({n,at:el})});if(!upcoming.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);$("nextPrayer").textContent="Fajr";$("countdown").textContent="Próximo día";}else{upcoming.sort((a,b)=>a.at-b.at);$("nextPrayer").textContent=upcoming[0].n;$("countdown").dataset.target=upcoming[0].at.toISOString()}$("prayerGrid").innerHTML="";prayerNames.forEach(n=>{let d=document.createElement("div");d.className="prayer";d.innerHTML=`<b>${n}</b><span>${prayerTimes[n]||"--:--"}</span>`;if(upcoming[0]?.n===n)d.classList.add("active");$("prayerGrid").append(d)});$("todayText").textContent=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(now)}
 function tick(){let target=$("countdown").dataset.target;if(!target)return;let ms=new Date(target)-new Date();if(ms<=0){$("countdown").textContent="00:00:00";loadPrayerTimes();return}let s=Math.floor(ms/1000);$("countdown").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
 setInterval(tick,1000);
@@ -231,7 +231,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="mejoras-golden.js?v=20261218-audit2"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth-mezquita.js?v=20261218-guest5"></script>
+<script src="auth-mezquita.js?v=20261218-guest6"></script>
 <script src="dynamic-translation.js?v=20261218-dynamic1"></script>
 <script src="member-search.js?v=20261218-search1"></script>
 <script src="adhkar-flow.js?v=20261218-flow4"></script>
@@ -247,7 +247,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="integracion-total.js?v=20261218-audit1"></script>
 <script src="actualizacion-integral-alsunnah.js?v=20261218-language12"></script>
 <script src="traducciones-extra.js?v=20261218-language1"></script>
-  <script src="cargando-global.js"></script>
+  <script src="cargando-global.js?v=20261218-loader1"></script>
 <script src="podios-vistas.js?v=20261218-audit1"></script>
 
 
