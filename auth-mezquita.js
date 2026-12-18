@@ -36,6 +36,17 @@
     #masjid-auth-gate .auth-secondary {
       background:#eee;color:#183d2b;
     }
+    #masjid-auth-gate .auth-google {
+      display:flex;align-items:center;justify-content:center;gap:12px;
+      background:#fff;color:#263238;border:1px solid #d5ddd7;
+      box-shadow:0 2px 6px #0000000d;
+    }
+    #masjid-auth-gate .auth-google span {
+      display:inline-flex;align-items:center;justify-content:center;
+      width:22px;height:22px;border-radius:50%;background:#fff;
+      color:#4285f4;font-size:20px;font-weight:800;
+    }
+    #masjid-auth-gate .auth-google:disabled {opacity:.65;cursor:wait;}
     #masjid-auth-gate .auth-status {
       font-size:14px;min-height:40px;margin-top:12px;
       overflow-wrap:anywhere;
@@ -112,6 +123,9 @@
           placeholder="Contraseña" required minlength="6">
         <button type="submit">Iniciar sesión</button>
       </form>
+      <button type="button" id="auth-google" class="auth-google">
+        <span aria-hidden="true">G</span> Continuar con Google
+      </button>
 
       <form id="masjid-register" hidden>
         <input id="auth-name" placeholder="Nombre completo" required>
@@ -141,6 +155,7 @@
     const registering = $("masjid-register").hidden;
     $("masjid-register").hidden = !registering;
     $("masjid-login").hidden = registering;
+    $("auth-google").hidden = registering;
     $("auth-reset").hidden = registering;
     $("auth-toggle").textContent = registering
       ? "Ya tengo una cuenta"
@@ -209,6 +224,25 @@
 
     if (error) console.error("Perfil:", error.message);
   }
+
+  $("auth-google").onclick = async () => {
+    const button = $("auth-google");
+    button.disabled = true;
+    status("Conectando con Google...");
+    try {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: location.origin + location.pathname
+        }
+      });
+      if (error) status("No se pudo iniciar sesión con Google: " + error.message);
+    } catch (error) {
+      status("No se pudo iniciar sesión con Google: " + (error?.message || "Error inesperado."));
+    } finally {
+      button.disabled = false;
+    }
+  };
 
   $("masjid-login").onsubmit = async e => {
     e.preventDefault();
