@@ -107,7 +107,8 @@
           platform: "web",
           enabled: true,
           user_agent: navigator.userAgent.slice(0, 500),
-          last_seen_at: new Date().toISOString()
+          last_seen_at: new Date().toISOString(),
+          device_language: (navigator.languages?.[0] || navigator.language || "es").slice(0, 20)
         }, {
           onConflict: "endpoint"
         });
@@ -147,7 +148,8 @@
         platform: "web",
         enabled: true,
         user_agent: navigator.userAgent.slice(0, 500),
-        last_seen_at: new Date().toISOString()
+        last_seen_at: new Date().toISOString(),
+        device_language: (navigator.languages?.[0] || navigator.language || "es").slice(0, 20)
       }, { onConflict: "endpoint" });
       if (saveError) throw saveError;
 
