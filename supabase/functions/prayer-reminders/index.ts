@@ -22,7 +22,7 @@ const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 
 webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
-const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
+const PRAYERS = ["Fajr", "Shuruq", "Dhuhr", "Asr", "Maghrib", "Isha"] as const;
 type PrayerName = typeof PRAYERS[number];
 
 function json(body: unknown, status = 200) {
@@ -248,7 +248,7 @@ async function processPrayerReminders() {
 
   for (let offset = 0; ; offset += 500) {
     const { data: settings, error } = await admin.from("prayer_notification_settings")
-      .select("user_id,city,latitude,longitude,method,school,pre_alert,on_time_alert,voice,timezone,enabled")
+      .select("user_id,city,latitude,longitude,method,school,pre_alert,on_time_alert,prayer_options,voice,timezone,enabled")
       .eq("enabled", true)
       .order("user_id")
       .range(offset, offset + 499);
@@ -258,7 +258,9 @@ async function processPrayerReminders() {
 
     for (const setting of settings) {
       processedSettings++;
-      if (!setting.pre_alert && !setting.on_time_alert) continue;
+      const perPrayer = setting.prayer_options && typeof setting.prayer_options === "object" ? setting.prayer_options : {};
+      const anyPrayerEnabled = PRAYERS.some(prayer => { const option = perPrayer[prayer] || {}; return option.pre_alert === true || option.on_time === true; });
+      if (!anyPrayerEnabled && !setting.pre_alert && !setting.on_time_alert) continue;
 
       try {
         const zone = validTimeZone(setting.timezone);
@@ -266,12 +268,14 @@ async function processPrayerReminders() {
         const { timings, timezone } = await getPrayerTimes(setting, date, zone);
 
         for (const prayer of PRAYERS) {
-          const prayerAt = localPrayerTimeToUtc(date, timings[prayer], timezone);
+          const timingKey = prayer === "Shuruq" ? "Sunrise" : prayer;
+          const prayerAt = localPrayerTimeToUtc(date, timings[timingKey], timezone);
           if (!prayerAt) continue;
 
+          const preference = perPrayer[prayer] || {};
           const alerts: Array<{ type: "pre_10" | "on_time"; enabled: boolean; at: Date }> = [
-            { type: "pre_10", enabled: !!setting.pre_alert, at: new Date(prayerAt.getTime() - 10 * 60_000) },
-            { type: "on_time", enabled: !!setting.on_time_alert, at: prayerAt }
+            { type: "pre_10", enabled: typeof preference.pre_alert === "boolean" ? preference.pre_alert : !!setting.pre_alert, at: new Date(prayerAt.getTime() - 10 * 60_000) },
+            { type: "on_time", enabled: typeof preference.on_time === "boolean" ? preference.on_time : !!setting.on_time_alert, at: prayerAt }
           ];
 
           for (const alert of alerts) {
