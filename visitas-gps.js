@@ -2,7 +2,7 @@
   "use strict";
 
   const db = window.mezquitaSupabase;
-  const section = document.getElementById("podiums");
+  const section = document.getElementById("visit");
 
   if (!section) return;
 
@@ -50,14 +50,6 @@
       </button>
       <p class="gps-status" id="gpsRegisterStatus" aria-live="polite"></p>
     </div>
-    <h3>🏆 Podio de asistencia</h3>
-    <label for="gpsPodiumPeriod">Periodo de clasificación</label>
-    <select class="gps-period" id="gpsPodiumPeriod">
-      <option value="week">Esta semana</option>
-      <option value="month">Este mes</option>
-      <option value="all">Clasificación general</option>
-    </select>
-    <div id="gpsPodiumList" class="rank-list">Cargando clasificación...</div>
     <h3 style="margin-top:22px">🗓️ Mis últimas visitas</h3>
     <div id="gpsVisitHistory">Cargando historial...</div>
     <p class="muted" style="margin-top:12px">
@@ -66,23 +58,12 @@
     </p>
   `;
 
-  const back = section.querySelector(".back");
-  if (back) back.insertAdjacentElement("afterend", panel);
-  else section.prepend(panel);
-
-  // Oculta el antiguo podio local para no confundirlo con el conectado.
-  const oldPodium = document.getElementById("attendancePodium");
-  if (oldPodium) {
-    const oldCard = oldPodium.closest(".podium-card");
-    if (oldCard) oldCard.hidden = true;
-  }
-
+  const host = section.querySelector("#gpsVisitContent") || section;
+  host.append(panel);
   const $ = id => document.getElementById(id);
   const button = $("gpsRegisterButton");
   const status = $("gpsRegisterStatus");
-  const podiumList = $("gpsPodiumList");
   const historyBox = $("gpsVisitHistory");
-  const periodSelect = $("gpsPodiumPeriod");
 
   function message(text, isError = false) {
     status.textContent = text;
@@ -133,66 +114,6 @@
     return data.user;
   }
 
-  async function loadPodium() {
-    if (!db) {
-      emptyMessage(podiumList, "No se encuentra la conexión con Supabase.");
-      return;
-    }
-
-    podiumList.textContent = "Comprobando sesión…";
-
-    // Este método también puede invocarse desde el selector de periodo.
-    // Verificar aquí evita que una llamada directa adelante a refreshAll().
-    const { data: authData, error: authError } = await db.auth.getSession();
-    if (authError) {
-      console.warn("No se pudo verificar la sesión antes del podio:", authError);
-      emptyMessage(podiumList, "No se pudo comprobar la sesión. Vuelve a intentarlo.");
-      return;
-    }
-    if (!authData?.session?.user) {
-      emptyMessage(podiumList, "Inicia sesión para consultar el podio de asistencia.");
-      return;
-    }
-
-    podiumList.textContent = "Cargando clasificación…";
-
-    const { data, error } = await db.rpc("get_attendance_podium", {
-      p_period: periodSelect.value
-    });
-
-    if (error) {
-      console.error("Error del podio GPS:", error);
-      emptyMessage(podiumList, "No se pudo cargar el podio: " + error.message);
-      return;
-    }
-
-    podiumList.replaceChildren();
-
-    if (!data || data.length === 0) {
-      emptyMessage(podiumList, "Todavía no hay visitas registradas en este periodo.");
-      return;
-    }
-
-    data.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "rank-row" + (Number(item.rank_position) === 1 ? " first" : Number(item.rank_position) === 2 ? " second" : Number(item.rank_position) === 3 ? " third" : "");
-
-      const number = document.createElement("div");
-      number.className = "rank-number";
-      number.textContent = String(item.rank_position);
-
-      addAvatar(row, item.avatar_url, item.display_name);
-
-      const score = document.createElement("span");
-      score.className = "rank-score";
-      score.textContent = `${item.visit_count} visitas`;
-
-      row.prepend(number);
-      row.appendChild(score);
-      podiumList.appendChild(row);
-    });
-  }
-
   async function loadHistory() {
     if (!db) return;
 
@@ -240,26 +161,22 @@
 
   async function refreshAll() {
     if (!db?.auth) {
-      emptyMessage(podiumList, "No se encuentra la conexión con Supabase.");
       emptyMessage(historyBox, "No se encuentra la conexión con Supabase.");
       button.disabled = true;
       return;
     }
-
     try {
       const { data, error } = await db.auth.getSession();
       if (error) throw error;
       if (!data?.session) {
-        emptyMessage(podiumList, "Inicia sesión para consultar el podio de asistencia.");
         emptyMessage(historyBox, "Inicia sesión para consultar tu historial.");
         button.disabled = true;
         return;
       }
       button.disabled = false;
-      await Promise.all([loadPodium(), loadHistory()]);
+      await loadHistory();
     } catch (error) {
       console.warn("No se pudo verificar la sesión de asistencia:", error);
-      emptyMessage(podiumList, "No se pudo verificar la sesión.");
       emptyMessage(historyBox, "No se pudo verificar la sesión.");
       button.disabled = true;
     }
@@ -329,11 +246,10 @@
   }
 
   button.addEventListener("click", registerWithGPS);
-  periodSelect.addEventListener("change", loadPodium);
 
   document.addEventListener("click", event => {
     const target = event.target.closest("[data-go]");
-    if (target && target.dataset.go === "podiums") {
+    if (target && target.dataset.go === "visit") {
       setTimeout(refreshAll, 150);
     }
   });
