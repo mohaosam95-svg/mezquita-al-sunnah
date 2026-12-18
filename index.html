@@ -84,14 +84,21 @@
     try { const u = new URL(value, location.href); return u.origin + u.pathname; }
     catch { return ""; }
   }
+  function cleanText(value) {
+    return String(value || "").replace(/Bearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi, "Bearer [oculto]")
+      .replace(/\\beyJ[A-Za-z0-9._-]{20,}/g, "[token oculto]")
+      .replace(/([?&](?:access_token|refresh_token|token|code)=)[^&\\s]+/gi, "$1[oculto]")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[correo oculto]")
+      .slice(0, 5000);
+  }
   function save(type, message, source, line, column, stack) {
     try {
       const current = JSON.parse(localStorage.getItem(KEY) || "[]");
       const item = {
         id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2)),
-        type, message: String(message || "Error sin mensaje").slice(0, 1800),
+        type, message: cleanText(message || "Error sin mensaje").slice(0, 1800),
         source: cleanUrl(source), line: Number(line) || null, column: Number(column) || null,
-        stack: String(stack || "").slice(0, 5000), time: new Date().toISOString()
+        stack: cleanText(stack || ""), time: new Date().toISOString()
       };
       current.push(item);
       localStorage.setItem(KEY, JSON.stringify(current.slice(-30)));
