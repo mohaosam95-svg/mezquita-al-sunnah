@@ -41,10 +41,8 @@
       background:#fff;color:#263238;border:1px solid #d5ddd7;
       box-shadow:0 2px 6px #0000000d;
     }
-    #masjid-auth-gate .auth-google span {
-      display:inline-flex;align-items:center;justify-content:center;
-      width:22px;height:22px;border-radius:50%;background:#fff;
-      color:#4285f4;font-size:20px;font-weight:800;
+    #masjid-auth-gate .auth-google .google-g-icon {
+      display:block;flex:0 0 22px;
     }
     #masjid-auth-gate .auth-google:disabled {opacity:.65;cursor:wait;}
     #masjid-auth-gate .auth-status {
@@ -124,7 +122,12 @@
         <button type="submit">Iniciar sesión</button>
       </form>
       <button type="button" id="auth-google" class="auth-google">
-        <span aria-hidden="true">G</span> Continuar con Google
+        <svg class="google-g-icon" viewBox="0 0 48 48" width="22" height="22" aria-hidden="true" focusable="false">
+          <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-1.9 4.6-4.1 6v5h6.6c3.9-3.6 6.1-8.8 6.1-14.7z"/>
+          <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44z"/>
+          <path fill="#FBBC05" d="M12.6 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18z"/>
+          <path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.8 29.5 4 24 4 16 4 9.2 8.5 5.8 15l6.8 5.2c1.6-4.8 6.1-8.4 11.4-8.4z"/>
+        </svg> Continuar con Google
       </button>
 
       <form id="masjid-register" hidden>
@@ -316,6 +319,49 @@
       email.className = "muted";
       host.insertBefore(email, logout);
 
+      const linkGoogleButton = document.createElement("button");
+      linkGoogleButton.type = "button";
+      linkGoogleButton.id = "als-account-link-google";
+      linkGoogleButton.className = "btn";
+      linkGoogleButton.textContent = "Vincular cuenta de Google";
+      host.insertBefore(linkGoogleButton, logout);
+
+      const identityStatus = document.createElement("p");
+      identityStatus.id = "als-account-google-status";
+      identityStatus.className = "muted";
+      identityStatus.setAttribute("aria-live", "polite");
+      host.insertBefore(identityStatus, logout);
+
+      linkGoogleButton.onclick = async () => {
+        linkGoogleButton.disabled = true;
+        identityStatus.textContent = "Preparando la vinculación segura con Google...";
+        try {
+          const { data: current, error: userError } = await sb.auth.getUser();
+          if (userError || !current?.user) {
+            throw new Error("Tu sesión no está activa. Inicia sesión primero con tu cuenta actual.");
+          }
+          const hasGoogle = (current.user.identities || []).some(
+            identity => identity.provider === "google"
+          );
+          if (hasGoogle) {
+            identityStatus.textContent = "Google ya está vinculado a esta cuenta.";
+            return;
+          }
+          const { error } = await sb.auth.linkIdentity({
+            provider: "google",
+            options: {
+              redirectTo: location.origin + location.pathname
+            }
+          });
+          if (error) throw error;
+          identityStatus.textContent = "Continúa en la ventana de Google para autorizar la vinculación.";
+        } catch (error) {
+          identityStatus.textContent = "No se pudo vincular Google: " + (error?.message || "Error inesperado.");
+        } finally {
+          linkGoogleButton.disabled = false;
+        }
+      };
+
       const changeButton = document.createElement("button");
       changeButton.type = "button";
       changeButton.id = "als-account-change-password";
@@ -422,6 +468,22 @@
     }
     $("als-account-change-password").hidden = !session;
     $("als-account-reset-password").hidden = !session;
+    $("als-account-link-google").hidden = !session;
+    $("als-account-google-status").textContent = "";
+    if (session?.user) {
+      const linked = (session.user.identities || []).some(
+        identity => identity.provider === "google"
+      );
+      $("als-account-link-google").textContent = linked
+        ? "Cuenta de Google vinculada"
+        : "Vincular cuenta de Google";
+      $("als-account-link-google").disabled = linked;
+      $("als-account-google-status").textContent = linked
+        ? "Google ya está vinculado a tu perfil."
+        : "Vincula Google a este perfil sin crear otra cuenta.";
+    } else {
+      $("als-account-link-google").disabled = false;
+    }
     if (!session) {
       $("als-account-password-form").hidden = true;
       $("als-account-password-form").style.display = "none";
