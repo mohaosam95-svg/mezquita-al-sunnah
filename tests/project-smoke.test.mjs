@@ -896,3 +896,12 @@ test("la eliminación de miembros registra éxitos y fallos sin guardar datos pe
   assert.match(remove, /await auditDelete\(targetId,"success"\)/);
   assert.doesNotMatch(remove, /details:\{display_name:/);
 });
+
+
+test("el perfil del superadministrador coincide con su rol raíz inmutable de Auth", () => {
+  const migration = read("supabase/migrations/20261218170000_sync_superadmin_profile_role.sql");
+  assert.match(migration, /raw_app_meta_data\s*->>\s*'role'\s*=\s*'superadmin'/);
+  assert.match(migration, /set role\s*=\s*'superadmin'/);
+  assert.match(migration, /v_root_count <> 1/);
+  assert.doesNotMatch(migration, /5af45b5a|@gmail\.com/i);
+});
