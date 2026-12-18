@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-guest3/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-guest4/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v24/);
+  assert.match(sw, /masjid-al-sunnah-shell-v25/);
 });
 
 
@@ -630,6 +630,7 @@ test("la elección de género se oculta después de guardarse y el rol recitador
 test("el podio de asistencia aplica oro, plata y bronce a los tres primeros",()=>{const gps=read("visitas-gps.js");const html=read("index.html");assert.match(gps,/rank_position\) === 1 \? " first"/);assert.match(gps,/rank_position\) === 2 \? " second"/);assert.match(gps,/rank_position\) === 3 \? " third"/);assert.match(html,/\.rank-row\.first\{background:linear-gradient\(110deg,#fff5cf,#fff\)/);});
 
 test("el progreso de Adhkar se separa por categoría y día de Madrid",()=>{const flow=read("adhkar-flow.js");const renderer=read("mejoras-golden.js");const migration=read("supabase/migrations/20261218160000_adhkar_daily_progress.sql");assert.match(flow,/progress_date:progressDate/);assert.match(flow,/eq\("progress_date",today\)/);
+  assert.match(flow,/localStorage\.setItem\("adhkar_count_"\+category\+\"_"/);
   assert.match(flow,/if\(!loadingProgress\)void loadProgress\(\)/);assert.match(flow,/adhkar_count_\"\+category\+\"_/);assert.match(renderer,/adhkar_count_\" \+ tab \+ \"_/);assert.match(migration,/add column if not exists progress_date date/);});
 
 test("la pantalla inicial da la bienvenida y ofrece modo invitado de solo lectura",()=>{
@@ -653,6 +654,7 @@ test("el modo invitado no permite acceder a funciones privadas ni modificar dato
   const html=read("index.html");
   assert.match(html,/window\.ALS_GUEST_MODE&&\["tasbih","prayers","podiums","qibla","community","settings"\]/);
   assert.match(auth,/event\.stopImmediatePropagation\(\)/);
+  assert.match(auth,/\["home","quran","adhkar"\]\.includes\(navigation\.dataset\.go\)/);
   assert.match(auth,/control\.disabled = true/);
   assert.match(auth,/El directorio, el foro, los avisos y los eventos están reservados a miembros registrados/);
 });
