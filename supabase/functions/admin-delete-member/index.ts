@@ -15,9 +15,9 @@ Deno.serve(async(req:Request)=>{
   if(callerError||!caller)return reply(401,{error:"Sesión no válida."});
   const {data:callerProfile,error:callerProfileError}=await adminClient.from("profiles").select("role").eq("id",caller.id).maybeSingle();
   if(callerProfileError)return reply(500,{error:"No se pudo verificar el administrador."});
-  const callerRole=callerProfile?.role||caller.app_metadata?.role||"member";
+  const callerRole=callerProfile?.role||"member";
   const isRoot=callerRole==="superadmin"||caller.app_metadata?.role==="superadmin";
-  if(!isRoot&&callerRole!=="admin"&&caller.app_metadata?.role!=="admin")return reply(403,{error:"Solo los administradores pueden eliminar miembros."});
+  if(!isRoot&&callerRole!=="admin")return reply(403,{error:"Solo los administradores pueden eliminar miembros."});
   let body:{userId?:string};try{body=await req.json();}catch{return reply(400,{error:"Solicitud no válida."});}
   const targetId=String(body.userId||"");
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId))return reply(400,{error:"Miembro no válido."});
