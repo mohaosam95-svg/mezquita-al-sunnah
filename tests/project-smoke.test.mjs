@@ -219,8 +219,8 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(!forum.includes("async function loadAnnouncements"));
   assert.ok(!forum.includes("async function loadEvents"));
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
-  assert.ok(html.includes("comunidad-foro.js?v=20261218-image-compress1"));
-  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-image-compress1"));
+  assert.ok(html.includes("comunidad-foro.js?v=20261218-whatsapp-chat1"));
+  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-whatsapp-chat1"));
   assert.match(sw, /const CACHE = "masjid-al-sunnah-shell-v[0-9]+";/);
 });
 
@@ -339,10 +339,16 @@ test("las sesiones de lectura conservan su fecha cuando se sincronizan tarde", (
   assert.match(migration, /on conflict\s*\(user_id\s*,\s*session_id\)\s*do nothing/i);
 });
 
-test("el ranking conserva el panel de asistencia GPS", () => {
+test("el registro de visitas es independiente y el ranking de asistencia permanece en Podios", () => {
   const podiums = read("podios-vistas.js");
-  assert.match(podiums, /section\.querySelector\("#gpsAttendancePanel"\)/);
-  assert.match(podiums, /backButton\.insertAdjacentElement\("afterend", gpsPanel\)/);
+  const visits = read("visitas-gps.js");
+  const html = read("index.html");
+  assert.ok(!podiums.includes("gpsAttendancePanel"));
+  assert.match(podiums, /id:"attendance",title:"Asistencia a la mezquita",icon:"🕌",rpc:"get_attendance_podium"/);
+  assert.match(html, /<section id="visit" class="view">/);
+  assert.match(html, /data-go="visit"/);
+  assert.match(visits, /getElementById\("visit"\)/);
+  assert.ok(!visits.includes("gpsPodiumList"));
 });
 
 test("el clic de una notificación permanece dentro del alcance de la PWA", () => {
@@ -447,7 +453,8 @@ test("GitHub Pages no publica respaldos ni módulos antiguos no cargados", () =>
 test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
   const source = read("visitas-gps.js");
   assert.match(source, /async function refreshAll\(\)[\s\S]*?db\.auth\.getSession\(\)/);
-  assert.match(source, /Inicia sesión para consultar el podio de asistencia/);
+  assert.match(source, /Inicia sesión para consultar tu historial/);
+  assert.ok(!source.includes("async function loadPodium"));
   assert.match(source, /button\.disabled = true/);
 });
 
@@ -640,7 +647,15 @@ test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () =
 });
 
 test("la elección de género se oculta después de guardarse y el rol recitador tiene etiqueta canónica",()=>{const auth=read("auth-mezquita.js");assert.match(auth,/if \(profile\.gender === "unspecified"\)/);assert.match(auth,/profile\.gender === "male" \|\| profile\.gender === "female"/);assert.match(auth,/recitador: "Recitador"/);});
-test("el podio de asistencia aplica oro, plata y bronce a los tres primeros",()=>{const gps=read("visitas-gps.js");const html=read("index.html");assert.match(gps,/rank_position\) === 1 \? " first"/);assert.match(gps,/rank_position\) === 2 \? " second"/);assert.match(gps,/rank_position\) === 3 \? " third"/);assert.match(html,/\.rank-row\.first\{background:linear-gradient\(110deg,#fff5cf,#fff\)/);});
+test("el podio de asistencia aplica oro, plata y bronce a los tres primeros",()=>{
+  const rankings=read("podios-vistas.js");
+  assert.match(rankings,/cls:"first"/);
+  assert.match(rankings,/cls:"second"/);
+  assert.match(rankings,/cls:"third"/);
+  assert.match(rankings,/\.pv-winner\.first/);
+  assert.match(rankings,/\.pv-winner\.second/);
+  assert.match(rankings,/\.pv-winner\.third/);
+});
 
 test("el progreso de Adhkar se separa por categoría y día de Madrid",()=>{const flow=read("adhkar-flow.js");const renderer=read("mejoras-golden.js");const migration=read("supabase/migrations/20261218160000_adhkar_daily_progress.sql");assert.match(flow,/progress_date:progressDate/);assert.match(flow,/eq\("progress_date",today\)/);
   assert.match(flow,/localStorage\.setItem\("adhkar_count_"\+category\+\"_"/);
@@ -665,7 +680,7 @@ test("la pantalla inicial da la bienvenida y ofrece modo invitado de solo lectur
 test("el modo invitado no permite acceder a funciones privadas ni modificar datos",()=>{
   const auth=read("auth-mezquita.js");
   const html=read("index.html");
-  assert.match(html,/window\.ALS_GUEST_MODE&&\["tasbih","prayers","podiums","qibla","community","settings"\]/);
+  assert.match(html,/window\.ALS_GUEST_MODE&&\["tasbih","prayers","podiums","visit","qibla","community","settings"\]/);
   assert.match(auth,/event\.stopImmediatePropagation\(\)/);
   assert.match(auth,/\["home","quran","adhkar"\]\.includes\(navigation\.dataset\.go\)/);
   assert.match(auth,/control\.disabled = true/);
@@ -938,12 +953,61 @@ test("los podios no ejecutan RPC protegidas antes de recuperar una sesión", () 
 
   const attendance = read("visitas-gps.js");
   const attendanceLoader = attendance.slice(
-    attendance.indexOf("async function loadPodium"),
-    attendance.indexOf("async function loadHistory")
+    attendance.indexOf("async function refreshAll"),
+    attendance.indexOf("async function registerWithGPS")
   );
-  assert.match(attendanceLoader, /db\.auth\.getSession\(\)[\s\S]*db\.rpc\(/);
+  assert.match(attendanceLoader, /db\.auth\.getSession\(\)[\s\S]*loadHistory\(\)/);
+  assert.ok(!attendance.includes("async function loadPodium"));
 });
 
+
+test("el buscador muestra únicamente las tarjetas de miembros coincidentes",()=>{
+  const search=read("member-search.js");
+  assert.match(search,/querySelectorAll\("\.member-list-card"\)/);
+  assert.match(search,/card\.hidden=!match/);
+  assert.match(search,/setProperty\("display",match\?"":"none","important"\)/);
+  assert.match(search,/No hay miembros que coincidan/);
+});
+
+test("el contador de Adhkar ocupa una tarjeta y queda en un círculo inferior pulsable",()=>{
+  const renderer=read("mejoras-golden.js");
+  assert.match(renderer,/min-height:clamp\(440px,68vh,720px\)/);
+  assert.match(renderer,/data-adhkar-count/);
+  assert.match(renderer,/order:3/);
+  assert.match(renderer,/border-radius:50%/);
+});
+
+test("las votaciones se adjuntan a mensajes, eventos y avisos y no crean secciones separadas",()=>{
+  const polls=read("community-polls.js");
+  const forum=read("comunidad-foro.js");
+  const content=read("comunidad-contenido.js");
+  const migration=read("supabase/migrations/20261218192837_community_poll_attachments.sql");
+  assert.match(polls,/linked_item_type:target,linked_item_id:itemId/);
+  assert.match(polls,/renderAttachments/);
+  assert.match(polls,/mountComposer/);
+  assert.ok(!polls.includes("alsForumPolls"));
+  assert.ok(!polls.includes("alsAnnouncementPolls"));
+  assert.match(forum,/saveAttached\("forum"/);
+  assert.match(content,/saveAttached\("announcements"/);
+  assert.match(content,/saveAttached\("events"/);
+  assert.match(migration,/add column if not exists linked_item_id uuid/);
+});
+
+test("el chat muestra avatares circulares y bocadillos legibles",()=>{
+  const forum=read("comunidad-foro.js");
+  assert.match(forum,/als-chat-avatar/);
+  assert.match(forum,/width:42px;height:42px/);
+  assert.match(forum,/font-size:16px/);
+  assert.match(forum,/border-radius:17px/);
+});
+
+test("los rankings se abren en una vista exclusiva con botón de regreso",()=>{
+  const rankings=read("podios-vistas.js");
+  assert.match(rankings,/pv-ranking-open/);
+  assert.match(rankings,/← Todos los rankings/);
+  assert.match(rankings,/menu\.style\.display = "none"/);
+  assert.match(rankings,/section\.classList\.add\("pv-ranking-open"\)/);
+});
 
 test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horaria", () => {
   const html = read("index.html");
