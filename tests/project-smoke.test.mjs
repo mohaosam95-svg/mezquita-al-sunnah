@@ -837,6 +837,8 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
   assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
   assert.match(panel, /profiles/);
+  assert.match(panel, /onAuthStateChange/);
+  assert.doesNotMatch(panel, /new MutationObserver/);
   assert.match(panel, /admin_logs/);
   assert.match(panel, /als-audit-filter/);
   assert.match(panel, /Registros de asistencia/);
@@ -893,4 +895,13 @@ test("la eliminación de miembros registra éxitos y fallos sin guardar datos pe
   assert.match(remove, /related_records_update_failed/);
   assert.match(remove, /await auditDelete\(targetId,"success"\)/);
   assert.doesNotMatch(remove, /details:\{display_name:/);
+});
+
+
+test("el perfil del superadministrador coincide con su rol raíz inmutable de Auth", () => {
+  const migration = read("supabase/migrations/20261218170000_sync_superadmin_profile_role.sql");
+  assert.match(migration, /raw_app_meta_data\s*->>\s*'role'\s*=\s*'superadmin'/);
+  assert.match(migration, /set role\s*=\s*'superadmin'/);
+  assert.match(migration, /v_root_count <> 1/);
+  assert.doesNotMatch(migration, /5af45b5a|@gmail\.com/i);
 });
