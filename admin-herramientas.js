@@ -116,6 +116,19 @@
         <p id="als-notice-status" role="status"></p>
       </div>
       <hr>
+      <div class="als-admin-section" id="als-prayer-audience-section">
+        <h4>🕌 Destinatarios de la pregunta automática</h4>
+        <p>Elige quién recibirá la pregunta que se envía 20 minutos después de cada oración. Se respetan las preferencias individuales de cada miembro.</p>
+        <label>¿Quién recibe la pregunta?</label>
+        <select id="als-prayer-audience">
+          <option value="all">Todos los miembros</option>
+          <option value="selected">Solo miembros seleccionados</option>
+        </select>
+        <div id="als-prayer-audience-members" hidden></div>
+        <button type="button" id="als-save-prayer-audience">Guardar destinatarios</button>
+        <p id="als-prayer-audience-status" role="status" aria-live="polite"></p>
+      </div>
+      <hr>
       <div class="als-admin-section">
         <h4>📋 Historial de notificaciones</h4>
         <button type="button" id="als-refresh-notices">Actualizar historial</button>
@@ -238,6 +251,63 @@
       });
     }
 
+    async function loadPrayerAudience() {
+      const box = $("als-prayer-audience-members");
+      const select = $("als-prayer-audience");
+      const status = $("als-prayer-audience-status");
+      const [{ data: members, error: membersError }, { data: config, error: configError }] = await Promise.all([
+        ctx.client.from("profiles").select("id,first_name,last_name,display_name").order("first_name"),
+        ctx.client.from("prayer_reminder_audience").select("audience,target_user_ids").eq("id", 1).maybeSingle()
+      ]);
+      if (membersError) throw membersError;
+      if (configError) throw configError;
+      const selected = new Set(config?.target_user_ids || []);
+      select.value = config?.audience === "selected" ? "selected" : "all";
+      box.replaceChildren();
+      (members || []).forEach(member => {
+        const name = [member.first_name, member.last_name].filter(Boolean).join(" ") ||
+          member.display_name || "Miembro";
+        const label = make("label");
+        const check = make("input");
+        check.type = "checkbox";
+        check.value = member.id;
+        check.checked = selected.has(member.id);
+        label.append(check, document.createTextNode(" " + name));
+        box.append(label);
+      });
+      box.hidden = select.value !== "selected";
+      select.onchange = () => { box.hidden = select.value !== "selected"; };
+      status.textContent = "";
+    }
+
+    $("als-save-prayer-audience").onclick = async () => {
+      const status = $("als-prayer-audience-status");
+      const audience = $("als-prayer-audience").value;
+      const targetIds = [...$("als-prayer-audience-members").querySelectorAll("input:checked")].map(input => input.value);
+      if (audience === "selected" && !targetIds.length) {
+        status.textContent = "Selecciona al menos un miembro.";
+        return;
+      }
+      const button = $("als-save-prayer-audience");
+      button.disabled = true;
+      status.textContent = "Guardando destinatarios…";
+      try {
+        const { error } = await ctx.client.from("prayer_reminder_audience").upsert({
+          id: 1,
+          audience,
+          target_user_ids: audience === "selected" ? targetIds : [],
+          updated_by: ctx.user.id,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+        if (error) throw error;
+        status.textContent = "La selección se ha guardado.";
+      } catch (error) {
+        status.textContent = "No se pudo guardar la selección: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    };
+
     $("als-notice-audience").onchange = () => {
       $("als-notice-members").hidden = $("als-notice-audience").value !== "selected";
     };
@@ -354,6 +424,7 @@
 
     try {
       await loadMembers();
+      await loadPrayerAudience();
     } catch (e) {
       $("als-notice-status").textContent = "No se pudo cargar la lista de miembros: " + e.message;
     }
