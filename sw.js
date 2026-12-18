@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v50";
+const CACHE = "masjid-al-sunnah-shell-v51";
 const FILES = [
   "./",
   "./index.html",
@@ -6,20 +6,20 @@ const FILES = [
   "./icon.svg",
   "./logo-alsunnah.svg",
   "./logo-alsunnah.jpg",
-  "./mejoras-golden.js?v=20261218-audit2",
+  "./mejoras-golden.js?v=20261218-adhkar-card1",
   "./auth-mezquita.js?v=20261218-guest10",
-  "./member-search.js?v=20261218-search1",
+  "./member-search.js?v=20261218-search2",
   "./adhkar-flow.js?v=20261218-flow4",
-  "./comunidad-foro.js?v=20261218-image-compress1",
+  "./comunidad-foro.js?v=20261218-whatsapp-chat1",
   "./recitadores.js?v=20261218-reciter-photos1",
-  "./visitas-gps.js?v=20261218-session-guard1",
+  "./visitas-gps.js?v=20261218-visit-section1",
   "./podios-sincronizados.js?v=20261218-prayer-queue1",
   "./integracion-total.js?v=20261218-audit1",
   "./actualizacion-integral-alsunnah.js?v=20261218-language13",
   "./traducciones-extra.js?v=20261218-language1",
   "./dynamic-translation.js?v=20261218-dynamic1",
   "./cargando-global.js?v=20261218-loader1",
-  "./podios-vistas.js?v=20261218-session-guard1",
+  "./podios-vistas.js?v=20261218-ranking-view1",
   "./quran-vector-engine.bundle.js",
   "./quran-mushaf.js?v=20261217-2",
   "./quran-mushaf-interacciones.js?v=20261218-mushaf-translate1",
@@ -33,7 +33,7 @@ const FILES = [
   "./prayer-options-ui.js?v=20261218-conditional2",
   "./adhkar-preferences.js?v=20261218-layout2",
   "./comunidad-contenido.js?v=20261218-post-media1",
-  "./community-polls.js?v=20261218-polls2",
+  "./community-polls.js?v=20261218-poll-attachments1",
   "./notification-preferences.js?v=20261218-language-preferences4",
   "./settings-switches.js?v=20261218-ios1"
 ];
