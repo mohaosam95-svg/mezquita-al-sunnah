@@ -368,13 +368,15 @@
 
         if (category.id === "account") {
           addModuleLink(empty, "community", "Abrir comunidad y miembros");
-        } else if (category.id === "quran") {
-          addModuleLink(empty, "quran", "Abrir el Corán");
-        } else if (category.id === "adhkar") {
-          addModuleLink(empty, "adhkar", "Abrir Adhkar");
         }
 
         panel.append(empty);
+      }
+
+      if (category.id === "quran") {
+        addModuleLink(panel, "quran", "Abrir el Corán y sus ajustes");
+      } else if (category.id === "adhkar") {
+        addModuleLink(panel, "adhkar", "Abrir Adhkar");
       }
 
       panels[category.id] = panel;
