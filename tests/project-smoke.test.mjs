@@ -1087,3 +1087,11 @@ test("el Service Worker reemplaza notificaciones repetidas sin volver a avisar",
   assert.match(sw, /renotify: false/);
   assert.match(sw, /tag: data\.tag/);
 });
+
+test("el reproductor del adhan no fuerza CORS en los audios normales y dispone de respaldo", () => {
+  const audio = read("adhan-audio.js");
+  assert.match(audio, /trimAudio\.crossOrigin = "anonymous"/);
+  assert.match(audio, /sin análisis del silencio inicial/);
+  assert.match(audio, /new Audio\(\)/);
+  assert.doesNotMatch(audio, /audio\.crossOrigin = "anonymous"/);
+});
