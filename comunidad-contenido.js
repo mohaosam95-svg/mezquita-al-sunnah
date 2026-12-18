@@ -405,7 +405,11 @@
         status.textContent = "La fecha de finalización debe ser posterior al inicio."; return;
       }
       if (audience.value === "selected") {
-        await recipientsReady;
+        try { await recipientsReady; }
+        catch (error) {
+          status.textContent = "No se pudo cargar la lista de miembros: " + (error.message || "Error desconocido.");
+          return;
+        }
         if (!recipients.querySelector('input[type="checkbox"]:checked')) {
           status.textContent = "Selecciona al menos un destinatario o elige todos los miembros.";
           return;
@@ -413,7 +417,6 @@
       }
       save.disabled = true; status.textContent = "Guardando evento...";
       try {
-        await recipientsReady;
         let userId = null;
         if (!editing) {
           const { data, error } = await client.auth.getUser();
