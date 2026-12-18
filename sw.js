@@ -11,7 +11,7 @@ const FILES = [
   "./visitas-gps.js?v=20261218-session-guard1",
   "./podios-sincronizados.js?v=20261218-prayer-queue1",
   "./integracion-total.js?v=20261218-audit1",
-  "./actualizacion-integral-alsunnah.js?v=20261218-copy-fix1",
+  "./actualizacion-integral-alsunnah.js?v=20261218-language2",
   "./cargando-global.js",
   "./podios-vistas.js?v=20261218-audit1",
   "./quran-vector-engine.bundle.js",
