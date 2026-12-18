@@ -181,6 +181,14 @@ test("los textos dinámicos de los módulos tienen traducción inglesa y árabe"
   assert.match(language, /"Página anterior":"الصفحة السابقة"/);
 });
 
+test("el traductor no se realimenta con el MutationObserver al escribir atributos", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(language, /if \(current !== translated\) element\.setAttribute\(attribute, translated\)/);
+  assert.match(language, /authEmail && authEmail\.placeholder !== values\[0\]/);
+  assert.match(language, /authPassword && authPassword\.placeholder !== values\[1\]/);
+  assert.match(language, /authEmailRegister && authEmailRegister\.placeholder !== values\[0\]/);
+});
+
 test("el traductor actualiza placeholder, aria-label y title de controles dinámicos", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.ok(language.includes('querySelectorAll("[placeholder], [aria-label], [title]")'));
