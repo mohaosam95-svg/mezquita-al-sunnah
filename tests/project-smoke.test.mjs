@@ -118,7 +118,7 @@ test("el Mushaf vectorial mantiene las 604 páginas y el motor cargado", () => {
 
 test("el Tasbih envía la fecha original del evento offline", () => {
   const sync = read("podios-sincronizados.js");
-  const migration = read("supabase/migrations/20261218110000_record_tasbih_event_for_date.sql");
+  const migration = read("supabase/migrations/20261218104638_integral_fixes_december_2026.sql");
   assert.match(sync, /record_tasbih_event_for_date/);
   assert.match(sync, /p_activity_date:\s*event\.date\s*\|\|\s*madridDate\(\)/);
   assert.match(migration, /auth\.uid\(\)/);
@@ -139,7 +139,7 @@ test("guardar lectura del Corán refresca los podios", () => {
 
 test("las sesiones de lectura conservan su fecha cuando se sincronizan tarde", () => {
   const reader = read("quran-mushaf-interacciones.js");
-  const migration = read("supabase/migrations/20261218112000_record_quran_reading_session_for_date.sql");
+  const migration = read("supabase/migrations/20261218104638_integral_fixes_december_2026.sql");
   assert.match(reader, /record_quran_reading_session_for_date/);
   assert.match(reader, /p_recorded_at:\s*item\.recordedAt\s*\|\|\s*new Date\(\)\.toISOString\(\)/);
   assert.match(migration, /auth\.uid\(\)/);
