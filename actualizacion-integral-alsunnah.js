@@ -11,6 +11,11 @@
 
   const dictionaries = {
     en: {
+      "Ahmed al-Imadi":"Ahmed al-Imadi",
+      "Majed al-Hamathani":"Majed al-Hamathani",
+      "Mokhtar Hadj Slimane":"Mokhtar Hadj Slimane",
+      "Nasser al-Qatami":"Nasser al-Qatami",
+      "Aaqib Azeez":"Aaqib Azeez",
       "Ya la he instalado":"I've installed it",
       "📍 Registrar mi visita a la mezquita":"📍 Register my mosque visit",
       "Activar asistencia automática":"Enable automatic attendance",
@@ -197,6 +202,11 @@
       "¡Objetivo completado!":"Goal completed!"
     },
     ar: {
+      "Ahmed al-Imadi":"أحمد العمادي",
+      "Majed al-Hamathani":"ماجد الحماثاني",
+      "Mokhtar Hadj Slimane":"مختار حاج سليمان",
+      "Nasser al-Qatami":"ناصر القطامي",
+      "Aaqib Azeez":"عاقب عزيز",
       "Ya la he instalado":"لقد قمت بتثبيته",
       "📍 Registrar mi visita a la mezquita":"📍 تسجيل زيارتي للمسجد",
       "Activar asistencia automática":"تفعيل تسجيل الحضور التلقائي",
