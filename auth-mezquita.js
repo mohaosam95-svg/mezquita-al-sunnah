@@ -209,6 +209,18 @@
       event.stopImmediatePropagation();
     }
   }, true);
+  function applyGuestReadOnly() {
+    if (!window.ALS_GUEST_MODE) return;
+    document.querySelectorAll("input,textarea,select,button,a,[role=button]").forEach(control => {
+      if (control.matches("[data-go],#als-guest-exit,#language")) return;
+      if (control.closest("#masjid-auth-gate")) return;
+      if ("disabled" in control) control.disabled = true;
+      else control.setAttribute("aria-disabled", "true");
+      control.setAttribute("data-als-guest-disabled", "1");
+    });
+  }
+  const guestObserver = new MutationObserver(applyGuestReadOnly);
+  guestObserver.observe(document.body, { childList: true, subtree: true });
   window.ALS_GUEST_NOTICE = () => {
     const message = window.alsTranslateText
       ? window.alsTranslateText("El modo invitado es solo de lectura. Inicia sesión para utilizar esta función.")
@@ -820,6 +832,8 @@
     window.ALS_GUEST_MODE = !session && guestMode;
     gate.style.display = session || guestMode ? "none" : "flex";
     guestBanner.hidden = !guestMode || !!session;
+    document.body.classList.toggle("als-guest-mode", guestMode && !session);
+    applyGuestReadOnly();
     logout.hidden = !session;
     renderAccountSettings(session);
 
