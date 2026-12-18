@@ -28,20 +28,24 @@
     const goal=Number((card.querySelector(".g-row strong")?.textContent||"").split("/").pop())||count;
     try{
       const {data}=await c.auth.getUser();if(!data?.user)return;
-      const {error}=await c.from("adhkar_progress").upsert({user_id:data.user.id,category_id:category,item_id:id,count,completed:count>=goal,updated_at:new Date().toISOString()},{onConflict:"user_id,category_id,item_id"});
+      const progressDate=todayMadrid();
+      const {error}=await c.from("adhkar_progress").upsert({user_id:data.user.id,category_id:category,item_id:id,count,completed:count>=goal,progress_date:progressDate,updated_at:new Date().toISOString()},{onConflict:"user_id,category_id,item_id"});
       if(error)throw error;
     }catch(error){console.warn("No se pudo sincronizar el contador de Adhkar:",error);}
+  }
+  function todayMadrid(){
+    const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const get=type=>parts.find(part=>part.type===type)?.value||"";
+    return get("year")+"-"+get("month")+"-"+get("day");
   }
   async function loadProgress(){
     const c=client();if(!c)return;
     try{
       const {data}=await c.auth.getUser();if(!data?.user)return;
-      const {data:rows,error}=await c.from("adhkar_progress").select("item_id,count").eq("user_id",data.user.id).eq("category_id",category);
+      const today=todayMadrid();
+      const {data:rows,error}=await c.from("adhkar_progress").select("item_id,count").eq("user_id",data.user.id).eq("category_id",category).eq("progress_date",today);
       if(error)throw error;
-      const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-      const get=type=>parts.find(part=>part.type===type)?.value||"";
-      const today=get("year")+"-"+get("month")+"-"+get("day");
-      (rows||[]).forEach(row=>localStorage.setItem("als_adhkar_count_"+row.item_id+"_"+today,String(row.count)));
+      (rows||[]).forEach(row=>localStorage.setItem("als_adhkar_count_"+category+"_"+row.item_id+"_"+today,String(row.count)));
       const tab=document.querySelector('[data-adhkar-tab="'+category+'"]');if(tab)tab.click();
     }catch(error){console.warn("No se pudo recuperar el progreso de Adhkar:",error);}
   }
