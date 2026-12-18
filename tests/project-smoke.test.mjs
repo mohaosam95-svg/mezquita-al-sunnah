@@ -876,6 +876,7 @@ test("los errores no controlados del navegador se registran sin enviar texto pri
   assert.match(edge, /client_runtime_failure/);
   assert.match(edge, /body\.event !== "unhandled_rejection"/);
   assert.match(edge, /30000/);
+  assert.match(read("supabase/config.toml"), /\[functions\.audit-event\][\s\S]*verify_jwt = true/);
   assert.match(account, /writeAudit\("admin_password_reset"/);
   assert.match(account, /email_provider_rejected/);
 });
