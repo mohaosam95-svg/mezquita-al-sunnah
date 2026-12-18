@@ -9,6 +9,11 @@
 
   if (!button || !status) return;
 
+  function normalizedDeviceLanguage() {
+    const value = (navigator.languages?.[0] || navigator.language || "es").toLowerCase();
+    return value.startsWith("ar") ? "ar" : value.startsWith("en") ? "en" : "es";
+  }
+
   function say(message) {
     status.textContent = message;
   }
@@ -108,7 +113,7 @@
           enabled: true,
           user_agent: navigator.userAgent.slice(0, 500),
           last_seen_at: new Date().toISOString(),
-          device_language: (navigator.languages?.[0] || navigator.language || "es").slice(0, 20)
+          device_language: normalizedDeviceLanguage()
         }, {
           onConflict: "endpoint"
         });
@@ -149,7 +154,7 @@
         enabled: true,
         user_agent: navigator.userAgent.slice(0, 500),
         last_seen_at: new Date().toISOString(),
-        device_language: (navigator.languages?.[0] || navigator.language || "es").slice(0, 20)
+        device_language: normalizedDeviceLanguage()
       }, { onConflict: "endpoint" });
       if (saveError) throw saveError;
 
