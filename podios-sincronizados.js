@@ -135,7 +135,7 @@
   }
 
   function queuePrayer(name, completed, dateOverride) {
-    const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(dateOverride || "")) ? String(dateOverride) : madridDate();
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(dateOverride || "")) ? String(dateOverride) : madridDate();
     let queue = getQueue(PRAYER_QUEUE);
 
     // Conserva solo el último estado de esa oración de hoy.
@@ -161,7 +161,7 @@
     const prayer = String(params.get("confirmPrayer") || "").toLowerCase();
     const date = params.get("date") || "";
     const allowed = ["fajr","dhuhr","asr","maghrib","isha"];
-    if (!allowed.includes(prayer) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return;
+    if (!allowed.includes(prayer) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
     queuePrayer(prayer, true, date);
     params.delete("confirmPrayer");
     params.delete("date");
