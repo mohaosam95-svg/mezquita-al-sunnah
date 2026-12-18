@@ -1,7 +1,7 @@
 {
-  "name": "Mezquita Al-Sunnah",
-  "short_name": "Al-Sunnah",
-  "description": "Mezquita Al-Sunnah: oración, Corán, adhkar, tasbih y comunidad.",
+  "name": "Masjid Al-Sunnah",
+  "short_name": "Masjid",
+  "description": "Masjid Al-Sunnah: prayer, Quran, adhkar, tasbih and community.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
