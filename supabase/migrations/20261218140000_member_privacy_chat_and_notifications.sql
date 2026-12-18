@@ -127,7 +127,8 @@ alter table public.forum_posts
   add constraint forum_posts_attachment_consistency_check
   check (
     (message_type = 'text' and attachment_path is null)
-    or (message_type in ('audio','image','sticker') and attachment_path is not null)
+    or (message_type in ('audio','image') and attachment_path is not null)
+    or message_type = 'sticker'
   );
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
@@ -230,15 +231,15 @@ create or replace function private.notify_published_announcement()
 returns trigger language plpgsql security definer set search_path=''
 as $function$
 begin
-  if new.published and (
-    tg_op = 'INSERT'
-    or (tg_op = 'UPDATE' and old.published is distinct from true)
-  ) then
+  if tg_op = 'INSERT' then
+    if new.published then
+      perform private.enqueue_community_notification(
+        'Nuevo aviso: ' || new.title,left(new.body,180),new.created_by,'all'
+      );
+    end if;
+  elsif tg_op = 'UPDATE' and new.published and old.published is distinct from true then
     perform private.enqueue_community_notification(
-      'Nuevo aviso: ' || new.title,
-      left(new.body,180),
-      new.created_by,
-      'all'
+      'Nuevo aviso: ' || new.title,left(new.body,180),new.created_by,'all'
     );
   end if;
   return new;
