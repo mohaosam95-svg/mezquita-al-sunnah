@@ -64,6 +64,22 @@ test("el clic de una notificación permanece dentro del ámbito de la PWA", () =
   assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
 });
 
+test("las Edge Functions desplegadas están versionadas y protegen los secretos", () => {
+  const push = read("supabase/functions/push-notifications/index.ts");
+  const account = read("supabase/functions/admin-account-management/index.ts");
+  const remove = read("supabase/functions/admin-delete-member/index.ts");
+  const prayer = read("supabase/functions/prayer-reminders/index.ts");
+  const config = read("supabase/config.toml");
+  assert.match(push, /Deno\.env\.get\("VAPID_PRIVATE_KEY"\)/);
+  assert.match(push, /claim_due_admin_notifications/);
+  assert.match(account, /targetIsRoot/);
+  assert.match(remove, /targetIsRoot/);
+  assert.match(prayer, /PUSH_CRON_SECRET/);
+  assert.match(config, /\[functions\.push-notifications\][\s\S]*verify_jwt = false/);
+  assert.match(config, /\[functions\.prayer-reminders\][\s\S]*verify_jwt = false/);
+  assert.doesNotMatch(push, /VAPID_PRIVATE_KEY\s*=\s*["'][^"']+["']/);
+});
+
 test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
   const push = read("push-client.js");
   const auth = read("auth-mezquita.js");
