@@ -122,7 +122,7 @@ test("el Tasbih envía la fecha original del evento offline", () => {
   assert.match(sync, /record_tasbih_event_for_date/);
   assert.match(sync, /p_activity_date:\s*event\.date\s*\|\|\s*madridDate\(\)/);
   assert.match(migration, /auth\.uid\(\)/);
-  assert.match(migration, /on conflict \(event_id\) do nothing/i);
+  assert.match(migration, /on conflict\s*\(event_id\)\s*do nothing/i);
 });
 
 test("el contador clásico de Tasbih también sincroniza sus pulsaciones", () => {
@@ -143,7 +143,7 @@ test("las sesiones de lectura conservan su fecha cuando se sincronizan tarde", (
   assert.match(reader, /record_quran_reading_session_for_date/);
   assert.match(reader, /p_recorded_at:\s*item\.recordedAt\s*\|\|\s*new Date\(\)\.toISOString\(\)/);
   assert.match(migration, /auth\.uid\(\)/);
-  assert.match(migration, /on conflict \(user_id, session_id\) do nothing/i);
+  assert.match(migration, /on conflict\s*\(user_id\s*,\s*session_id\)\s*do nothing/i);
 });
 
 test("el ranking conserva el panel de asistencia GPS", () => {
