@@ -299,10 +299,6 @@
     addSection("events", "📅", "Próximos eventos", "Actividades, encuentros y acontecimientos de la mezquita.");
     addMenuItem("announcements", "📣", "Avisos", "Comunicados de la comunidad");
     addMenuItem("events", "📅", "Eventos", "Actividades y encuentros");
-    document.addEventListener("click", event => {
-      const target = event.target.closest("[data-go]");
-      if (target && ["announcements","events"].includes(target.dataset.go)) navigate(target.dataset.go);
-    });
     const client = db();
     client?.auth?.onAuthStateChange(() => {
       if ($("announcements")?.classList.contains("show")) void loadAnnouncements();
