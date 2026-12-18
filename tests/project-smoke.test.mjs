@@ -302,11 +302,14 @@ test("Los permisos de administrador revalidan el rol actual y no un JWT antiguo"
   const immediate = read("admin-envio-inmediato.js");
   const reciters = read("recitadores.js");
   const sql = read("supabase/migrations/20261218120154_revalidate_admin_role_from_current_profile.sql");
+  const push = read("supabase/functions/push-notifications/index.ts");
   assert.match(settings, /includes\(profile\?\.role\)[\s\S]*?app_metadata\?\.role === "superadmin"/);
   assert.match(admin, /role === "superadmin"[\s\S]*?includes\(profileRole\)/);
   assert.match(roles, /includes\(profile\?\.role\)[\s\S]*?app_metadata\?\.role === "superadmin"/);
   assert.match(immediate, /profileAdmin[\s\S]*?rootClaim/);
   assert.match(reciters, /includes\(profile\?\.role\)\|\|appRole==="superadmin"/);
   assert.match(sql, /app_metadata.*superadmin/);
+  assert.match(push, /profileAdmin[\\s\\S]*?rootClaim/);
+  assert.doesNotMatch(push, /app_metadata\\?\\.role\\)\\)\\s*\\{/);
   assert.doesNotMatch(sql, /app_metadata.*'admin','superadmin'/);
 });
