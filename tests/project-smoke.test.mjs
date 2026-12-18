@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v33/);
+  assert.match(sw, /masjid-al-sunnah-shell-v34/);
 });
 
 
@@ -757,4 +757,10 @@ test("las imágenes del foro se optimizan antes de aplicar el máximo del almace
   assert.match(forum,/createImageBitmap/);
   assert.match(forum,/canvas\.toBlob/);
   assert.match(forum,/MAX_FILE/);
+});
+
+test("los enlaces de OAuth y recuperación usan el dominio activo de la aplicación",()=>{
+  const auth=read("auth-mezquita.js");
+  assert.match(auth,/new URL\("\.\/", location\.href\)/);
+  assert.match(auth,/emailRedirectTo: location\.origin \+ location\.pathname/);
 });
