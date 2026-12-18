@@ -382,6 +382,10 @@
     "Fecha no disponible":"Date unavailable",
     "Campos:":"Fields:",
     "Acción":"Action",
+    "Registro creado":"Record created",
+    "Registro actualizado":"Record updated",
+    "Registro eliminado":"Record deleted",
+    "Miembro eliminado":"Member deleted",
     "Todavía no hay acciones registradas para este filtro.":"No actions have been recorded for this filter yet.",
     "No se pudo completar la consulta:":"Could not complete the query:"
   });
@@ -409,6 +413,10 @@
     "Fecha no disponible":"التاريخ غير متاح",
     "Campos:":"الحقول:",
     "Acción":"إجراء",
+    "Registro creado":"تم إنشاء السجل",
+    "Registro actualizado":"تم تحديث السجل",
+    "Registro eliminado":"تم حذف السجل",
+    "Miembro eliminado":"تم حذف العضو",
     "Todavía no hay acciones registradas para este filtro.":"لا توجد إجراءات مسجلة لهذا المرشح حتى الآن.",
     "No se pudo completar la consulta:":"تعذر إكمال الاستعلام:"
   });
