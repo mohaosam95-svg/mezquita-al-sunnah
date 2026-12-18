@@ -211,9 +211,26 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(!forum.includes("async function loadAnnouncements"));
   assert.ok(!forum.includes("async function loadEvents"));
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
-  assert.ok(html.includes("comunidad-foro.js?v=20261218-forum-fix1"));
-  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-forum-fix1"));
-  assert.ok(sw.includes("al-sunnah-shell-v12"));
+  assert.ok(html.includes("comunidad-foro.js?v=20261218-forum-fix2"));
+  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-forum-fix2"));
+  assert.ok(sw.includes("al-sunnah-shell-v13"));
+});
+
+
+test("los diálogos de confirmación usan el idioma seleccionado", () => {
+  const roles = read("roles-insignias.js");
+  const mushaf = read("quran-mushaf-interacciones.js");
+  const forum = read("comunidad-foro.js");
+  const adminPush = read("admin-envio-inmediato.js");
+  const content = read("comunidad-contenido.js");
+  assert.ok(roles.includes('confirm(t("¿Eliminar el rol "'));
+  assert.ok(roles.includes('confirm(t("¿Eliminar definitivamente la cuenta de "'));
+  assert.ok(mushaf.includes("prompt(t('¿Cuántas ayat has leído?'))"));
+  assert.ok(mushaf.includes("confirm(t("));
+  assert.ok(forum.includes('confirm(t("¿Eliminar este mensaje?"))'));
+  assert.ok(adminPush.includes("confirm(t(confirmation))"));
+  assert.ok(content.includes('confirm(t("¿Eliminar este aviso?"))'));
+  assert.ok(content.includes('confirm(t("¿Eliminar este evento?"))'));
 });
 
 
@@ -329,7 +346,7 @@ test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales
   }
   assert.match(sw, /const isStaticAsset =/);
   assert.match(sw, /caches\.match\(request\)/);
-  assert.ok(sw.includes("al-sunnah-shell-v11"));
+  assert.ok(sw.includes("al-sunnah-shell-v13"));
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
