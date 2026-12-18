@@ -72,7 +72,8 @@
         #als-audit-control .als-audit-entry:last-child{border-bottom:0}
         #als-audit-control .als-audit-entry p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}
         #als-audit-control .als-audit-status{font-size:13px;color:var(--muted);padding:8px 0}
-        @media(min-width:520px){#als-audit-control .als-audit-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        @media(min-width:520px){#als-audit-control .als-audit-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(min-width:760px){#als-audit-control .als-audit-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
       `;
       document.head.append(style);
       settings.append(panel);
