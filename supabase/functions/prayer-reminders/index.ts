@@ -217,7 +217,7 @@ async function deliverReminder(
     .eq("user_id", setting.user_id).maybeSingle();
   if (preferenceError) throw preferenceError;
   if (preference?.prayer_reminders === false) {
-    await admin.from("prayer_reminder_deliveries").delete().eq("id", deliveryId);
+    await admin.from("prayer_reminder_deliveries").update({ status: "skipped", error: "El miembro ha desactivado los recordatorios de oración." }).eq("id", deliveryId);
     return { sent: 0, noDevice: 0, failed: 0 };
   }
   const { data: profile, error: profileError } = await admin.from("profiles")
