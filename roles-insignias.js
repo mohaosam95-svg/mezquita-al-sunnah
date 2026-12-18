@@ -4,6 +4,7 @@
   window.__ALS_ADMIN_V2__ = true;
 
   const $ = id => document.getElementById(id);
+  const t = value => window.alsTranslateText ? window.alsTranslateText(value) : value;
   const el = (tag, text, cls) => {
     const n = document.createElement(tag);
     if (text !== undefined && text !== null) n.textContent = text;
@@ -198,7 +199,7 @@
         const row = members.find(x => x.id === id);
         if (!row) return setStatus("Selecciona un miembro.");
         const name = [row.first_name, row.last_name].filter(Boolean).join(" ") || row.display_name || "este miembro";
-        if (!confirm("¿Eliminar definitivamente la cuenta de " + name + "? Esta acción no se puede deshacer.")) return;
+        if (!confirm(t("¿Eliminar definitivamente la cuenta de " + name + "? Esta acción no se puede deshacer."))) return;
         const { data, error } = await ctx.sb.functions.invoke("admin-delete-member", { body: { userId: id } });
         if (error) return setStatus("No se pudo eliminar: " + error.message);
         if (data?.error) return setStatus(data.error);
@@ -315,7 +316,7 @@
           const del = el("button", "Eliminar rol", "btn danger");
           del.type = "button";
           del.onclick = async () => {
-            if (!confirm("¿Eliminar el rol " + roleRow.name + "? Los miembros que lo tengan volverán a Miembro.")) return;
+            if (!confirm(t("¿Eliminar el rol " + roleRow.name + "? Los miembros que lo tengan volverán a Miembro."))) return;
             const assigned = members.filter(m => m.role === roleRow.slug);
             for (const m of assigned) {
               const { error } = await ctx.sb.rpc("admin_set_member_role", { p_user_id: m.id, p_role: "member" });
@@ -369,7 +370,7 @@
           const del = el("button", "Eliminar insignia", "btn danger");
           del.type = "button";
           del.onclick = async () => {
-            if (!confirm("¿Eliminar la insignia y retirarla de todos los miembros?")) return;
+            if (!confirm(t("¿Eliminar la insignia y retirarla de todos los miembros?"))) return;
             const { error: assignmentError } = await ctx.sb.from("member_badges").delete().eq("badge_id", badgeRow.id);
             if (assignmentError) return setStatus(assignmentError.message);
             const { error } = await ctx.sb.from("community_badges").delete().eq("id", badgeRow.id);
