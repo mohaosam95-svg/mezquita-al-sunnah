@@ -840,6 +840,8 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(panel, /admin_logs/);
   assert.match(panel, /als-audit-filter/);
   assert.match(panel, /Registros de asistencia/);
+  assert.match(panel, /Fallos registrados/);
+  assert.match(panel, /contains\("details", \{ status: "failed" \}\)/);
   assert.match(panel, /db_insert: "Registro creado"/);
   assert.match(panel, /client_runtime_failure: "Error no controlado en el navegador"/);
   assert.match(panel, /getUser\(\)/);
