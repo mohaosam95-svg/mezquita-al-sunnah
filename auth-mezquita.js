@@ -558,6 +558,7 @@
       admin: "Administrador",
       member: "Miembro",
       reciter: "Recitador",
+      recitador: "Recitador",
       imam: "Imam",
       teacher: "Profesor",
       volunteer: "Voluntario"
@@ -598,6 +599,7 @@
     }
 
     if (own) {
+      if (profile.gender === "unspecified") {
       const genderLabel=document.createElement("label");
       genderLabel.textContent="Sexo (dato privado; solo organiza el directorio)";
       genderLabel.style.cssText="display:block;margin-top:12px;font-size:12px;color:#64756a";
@@ -620,6 +622,13 @@
         finally{saveGender.disabled=false}
       };
       info.append(genderLabel,genderSelect,saveGender,genderStatus);
+      }
+      if (profile.gender === "male" || profile.gender === "female") {
+        const genderSymbol = document.createElement("span");
+        genderSymbol.textContent = profile.gender === "male" ? " ♂" : " ♀";
+        genderSymbol.style.cssText = "color:" + (profile.gender === "male" ? "#2876c7" : "#d45b91") + ";font-weight:800";
+        strong.append(genderSymbol);
+      }
       if(profile.gender==="female"){
         const note=document.createElement("small");note.className="member-status";note.textContent="La fotografía de perfil está desactivada para este perfil.";info.append(note);
       }else{
