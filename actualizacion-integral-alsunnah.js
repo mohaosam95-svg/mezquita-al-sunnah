@@ -358,6 +358,61 @@
     }
   };
 
+  Object.assign(dictionaries.en, {
+    "🛡️ Centro de control y auditoría":"🛡️ Control center and audit",
+    "Estado de los servicios y registro de cambios confirmados en la base de datos.":"Service status and record of changes confirmed in the database.",
+    "Preparando el panel…":"Preparing the panel…",
+    "Actividad reciente":"Recent activity",
+    "Actualizar":"Refresh",
+    "Filtrar actividad":"Filter activity",
+    "Todas las acciones":"All actions",
+    "Correctas":"Successful",
+    "Fallidas notificadas":"Reported failures",
+    "Los cambios guardados correctamente se registran automáticamente. Los fallos que ocurren antes de llegar a la base de datos no se pueden certificar desde este registro.":"Successfully saved changes are recorded automatically. Failures that occur before reaching the database cannot be verified in this log.",
+    "Conectado · Datos actualizados correctamente.":"Connected · Data updated successfully.",
+    "Actualizando indicadores y actividad…":"Updating metrics and activity…",
+    "Miembros":"Members",
+    "Acciones registradas":"Recorded actions",
+    "Visitas GPS/QR":"GPS/QR visits",
+    "Dispositivos push activos":"Active push devices",
+    "Correcta":"Successful",
+    "Fallida":"Failed",
+    "Miembro":"Member",
+    "registro":"record",
+    "Fecha no disponible":"Date unavailable",
+    "Campos:":"Fields:",
+    "Acción":"Action",
+    "Todavía no hay acciones registradas para este filtro.":"No actions have been recorded for this filter yet.",
+    "No se pudo completar la consulta:":"Could not complete the query:"
+  });
+  Object.assign(dictionaries.ar, {
+    "🛡️ Centro de control y auditoría":"🛡️ مركز التحكم وسجل التدقيق",
+    "Estado de los servicios y registro de cambios confirmados en la base de datos.":"حالة الخدمات وسجل التغييرات المؤكدة في قاعدة البيانات.",
+    "Preparando el panel…":"جارٍ تجهيز اللوحة…",
+    "Actividad reciente":"النشاط الأخير",
+    "Actualizar":"تحديث",
+    "Filtrar actividad":"تصفية النشاط",
+    "Todas las acciones":"كل الإجراءات",
+    "Correctas":"ناجحة",
+    "Fallidas notificadas":"إخفاقات مُبلّغ عنها",
+    "Los cambios guardados correctamente se registran automáticamente. Los fallos que ocurren antes de llegar a la base de datos no se pueden certificar desde este registro.":"تُسجّل التغييرات المحفوظة بنجاح تلقائيًا. ولا يمكن التحقق من الإخفاقات التي تحدث قبل وصولها إلى قاعدة البيانات من خلال هذا السجل.",
+    "Conectado · Datos actualizados correctamente.":"متصل · تم تحديث البيانات بنجاح.",
+    "Actualizando indicadores y actividad…":"جارٍ تحديث المؤشرات والنشاط…",
+    "Miembros":"الأعضاء",
+    "Acciones registradas":"الإجراءات المسجلة",
+    "Visitas GPS/QR":"زيارات GPS/QR",
+    "Dispositivos push activos":"أجهزة الإشعارات النشطة",
+    "Correcta":"ناجحة",
+    "Fallida":"فاشلة",
+    "Miembro":"عضو",
+    "registro":"سجل",
+    "Fecha no disponible":"التاريخ غير متاح",
+    "Campos:":"الحقول:",
+    "Acción":"إجراء",
+    "Todavía no hay acciones registradas para este filtro.":"لا توجد إجراءات مسجلة لهذا المرشح حتى الآن.",
+    "No se pudo completar la consulta:":"تعذر إكمال الاستعلام:"
+  });
+
   // Traducciones de controles y mensajes creados dinámicamente por los módulos.
   Object.assign(dictionaries.en, {
     "Adhkar de la mañana":"Morning adhkar",
