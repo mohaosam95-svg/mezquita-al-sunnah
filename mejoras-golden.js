@@ -67,21 +67,19 @@
   let syncQueue = Promise.resolve();
 
   function syncTasbih(delta) {
-    syncQueue = syncQueue.then(async () => {
-      const client = db();
-      if (!client) return;
-      try {
-        const { data: session } = await client.auth.getSession();
-        if (!session?.session) return;
-        const { error } = await client.rpc("record_tasbih_repetitions", { p_delta: delta });
-        if (error) throw error;
-      } catch (e) {
-        console.error("Tasbih: no se pudo sincronizar:", e);
-        const status = $("gTasbihStatus");
-        if (status) status.textContent = "Guardado en este dispositivo; sincronización pendiente.";
-      }
-    });
-    return syncQueue;
+    const enqueue = window.queueAlsTasbihEvent;
+    if (typeof enqueue !== "function") {
+      const status = $("gTasbihStatus");
+      if (status) status.textContent = "Guardado en este dispositivo; sincronización pendiente.";
+      console.warn("La cola de sincronización del Tasbih aún no está disponible.");
+      return Promise.resolve(false);
+    }
+    const accepted = enqueue(delta, $("gDhikr")?.value || dhikr);
+    if (!accepted) {
+      const status = $("gTasbihStatus");
+      if (status) status.textContent = "No se pudo registrar esta repetición.";
+    }
+    return Promise.resolve(accepted);
   }
 
   function tasbihScreen() {
