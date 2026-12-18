@@ -473,3 +473,37 @@ test("Los permisos de administrador revalidan el rol actual y no un JWT antiguo"
   assert.doesNotMatch(push, /includes\(caller\.app_metadata\?\.role\)/);
   assert.doesNotMatch(sql, /app_metadata.*'admin','superadmin'/);
 });
+
+
+test("el superadministrador puede editar su rol comunitario sin perder el acceso raíz", () => {
+  const roles = read("roles-insignias.js");
+  const migration = read("supabase/migrations/20261218125434_allow_superadmin_edit_own_community_role.sql");
+  assert.match(roles, /admin_set_superadmin_own_community_role/);
+  assert.match(roles, /members = memberResult\.data \|\| \[\]/);
+  assert.match(roles, /members\.filter\(x => x\.id !== ctx\.user\.id\)/);
+  assert.match(migration, /auth\.jwt\(\).*superadmin/s);
+  assert.match(migration, /update public\.profiles/);
+  assert.doesNotMatch(migration, /update auth\.users/i);
+  assert.match(migration, /revoke all on function[\s\S]*from public, anon/i);
+  assert.match(migration, /grant execute[\s\S]*to authenticated/i);
+});
+
+test("la tarjeta de cada recitador muestra su fotografía de perfil y no depende del directorio de miembros", () => {
+  const source = read("recitadores.js");
+  assert.match(source, /select\("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio,role"\)/);
+  assert.match(source, /avatar\.src=p\.avatar_url/);
+  assert.match(source, /alsr-avatar-fallback/);
+  assert.doesNotMatch(source, /querySelector\("\.member-directory"\)/);
+});
+
+test("Ajustes contiene un único formulario para crear y enviar mensajes", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const admin = read("admin-herramientas.js");
+  assert.doesNotMatch(html, /admin-envio-inmediato\.js/);
+  assert.doesNotMatch(sw, /admin-envio-inmediato\.js/);
+  assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
+  assert.match(admin, /id="als-send-notice-now"/);
+  assert.match(admin, /als-save-notice\"\)\.click\(\)/);
+  assert.match(sw, /al-sunnah-shell-v16/);
+});

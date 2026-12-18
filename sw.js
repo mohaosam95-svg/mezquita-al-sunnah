@@ -1,4 +1,4 @@
-const CACHE = "al-sunnah-shell-v15";
+const CACHE = "al-sunnah-shell-v16";
 const FILES = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const FILES = [
   "./mejoras-golden.js?v=20261218-audit2",
   "./auth-mezquita.js?v=20261218-google3",
   "./comunidad-foro.js?v=20261218-forum-fix2",
-  "./recitadores.js?v=20261218-role-slug2",
+  "./recitadores.js?v=20261218-reciter-photos1",
   "./visitas-gps.js?v=20261218-session-guard1",
   "./podios-sincronizados.js?v=20261218-prayer-queue1",
   "./integracion-total.js?v=20261218-audit1",
@@ -17,10 +17,9 @@ const FILES = [
   "./quran-vector-engine.bundle.js",
   "./quran-mushaf.js?v=20261217-2",
   "./quran-mushaf-interacciones.js?v=20261218-mushaf-translate1",
-  "./admin-herramientas.js?v=20261218-role-guard2",
-  "./admin-envio-inmediato.js?v=20261218-push-translate1",
-  "./roles-insignias.js?v=20261218-role-translate1",
-  "./ajustes-categorias-v2.js?v=20261218-settings-fix4",
+  "./admin-herramientas.js?v=20261218-single-notice1",
+  "./roles-insignias.js?v=20261218-admin-self-role1",
+  "./ajustes-categorias-v2.js?v=20261218-settings-fix5",
   "./push-client.js?v=20261218-audit1",
   "./prayer-notification-settings.js?v=20261218-audit1",
   "./adhkar-preferences.js?v=20261218-audit1",

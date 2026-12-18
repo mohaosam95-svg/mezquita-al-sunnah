@@ -107,7 +107,11 @@
           <label><input type="checkbox" value="6"> Sábado</label>
           <label><input type="checkbox" value="7"> Domingo</label>
         </div>
-        <button type="button" id="als-save-notice">Guardar programación</button>
+        <div class="actions">
+          <button type="button" id="als-save-notice">Guardar programación</button>
+          <button type="button" id="als-send-notice-now">Enviar ahora</button>
+        </div>
+        <p class="muted">Para enviar ahora, el servidor procesará el aviso en su siguiente ciclo automático.</p>
         <p id="als-notice-status" role="status"></p>
       </div>
       <hr>
@@ -262,6 +266,16 @@
       $("als-notice-title").value = "";
       $("als-notice-body").value = "";
       await loadHistory();
+    };
+
+    $("als-send-notice-now").onclick = () => {
+      const now = new Date();
+      const localNow = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+        .toISOString().slice(0, 16);
+      $("als-notice-date").value = localNow;
+      $("als-notice-repeat").value = "once";
+      $("als-notice-end").value = "";
+      $("als-save-notice").click();
     };
 
     async function loadHistory() {
