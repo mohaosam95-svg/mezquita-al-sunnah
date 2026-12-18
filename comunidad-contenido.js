@@ -126,18 +126,18 @@
       const role = author.role === "admin" || author.role === "superadmin" ? "Administrador" : author.role === "recitador" || author.role === "reciter" ? "Recitador" : "Miembro";
       identity.append(el("div", t(role), "als-content-meta")); byline.append(identity); card.append(byline);
     }
-    card.append(el("h3", item.title));
+    const titleNode = el("h3", item.title); titleNode.dataset.alsTranslate = "true"; card.append(titleNode);
     if (kind === "announcement") {
-      card.append(el("p", "Tema: " + (item.topic || "General"), "als-content-meta"));
+      const topicNode = el("p", "Tema: " + (item.topic || "General"), "als-content-meta"); topicNode.dataset.alsTranslate = "true"; card.append(topicNode);
       card.append(el("p", formatDate(item.published_at || item.created_at), "als-content-meta"));
       if (item.language) card.append(el("p", "Idioma: " + item.language.toUpperCase(), "als-content-meta"));
-      card.append(el("p", item.body, "als-content-body"));
+      const bodyNode = el("p", item.body, "als-content-body"); bodyNode.dataset.alsTranslate = "true"; card.append(bodyNode);
       if (item.image_path) appendCommunityImage(card, item.image_path, item.image_alt || "Imagen del aviso");
     } else {
       card.append(el("p", "🗓️ " + formatDate(item.starts_at), "als-content-meta"));
       if (item.ends_at) card.append(el("p", "Hasta: " + formatDate(item.ends_at), "als-content-meta"));
       if (item.location) card.append(el("p", "📍 " + item.location, "als-content-meta"));
-      if (item.description) card.append(el("p", item.description, "als-content-body"));
+      if (item.description) { const descriptionNode = el("p", item.description, "als-content-body"); descriptionNode.dataset.alsTranslate = "true"; card.append(descriptionNode); }
       if (item.image_path) appendCommunityImage(card, item.image_path, item.image_alt || "Imagen del evento");
     }
     if (admin) {
@@ -210,6 +210,7 @@
     if (!data?.length) list.append(el("p", "Todavía no hay avisos publicados.", "muted"));
     (data || []).forEach(item => list.append(contentCard(item, "announcement", admin)));
     host.append(list);
+    if (window.alsTranslateDynamicNodes) void window.alsTranslateDynamicNodes(host);
   }
 
   function buildAnnouncementForm(host, editing) {
@@ -303,6 +304,7 @@
     if (!visible.length) list.append(el("p", "Todavía no hay eventos próximos.", "muted"));
     visible.forEach(item => list.append(contentCard(item, "event", admin)));
     host.append(list);
+    if (window.alsTranslateDynamicNodes) void window.alsTranslateDynamicNodes(host);
   }
 
   function toLocalInput(value) {
