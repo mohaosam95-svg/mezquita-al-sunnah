@@ -95,6 +95,8 @@ function style() {
 }
 
 function renderAdhkar() {
+  // mejoras-golden.js es el renderizador principal de Adhkar en esta versión.
+  if (window.__ALSUNNAH_INTEGRATION__) return;
   const section = $("adhkar");
   if (!section) return;
   const group = adhkar.find(x => x.id === currentTab);
