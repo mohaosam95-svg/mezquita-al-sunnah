@@ -23,7 +23,9 @@
 
   const style = document.createElement("style");
   style.textContent =
-    ".als-content-card{background:#fff;border:1px solid #e1e8e2;border-radius:15px;padding:14px;margin:12px 0}" +
+    ".als-content-card{background:#fff;border:1px solid #e1e8e2;border-radius:15px;padding:16px;margin:14px 0;box-shadow:0 2px 12px #123b1e0a}" +
+    ".als-content-card .als-content-body{font-size:15px;line-height:1.65;margin:10px 0 12px}" +
+    ".als-content-media{display:block;width:100%;max-height:230px;object-fit:contain;object-position:left center;background:#f6f8f6;border-radius:10px;margin:10px 0;cursor:zoom-in}" +
     ".als-content-card h3{margin:0 0 8px;color:#164b30}" +
     ".als-content-meta{font-size:12px;color:#718075;margin:7px 0}" +
     ".als-content-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}" +
@@ -130,11 +132,13 @@
       card.append(el("p", formatDate(item.published_at || item.created_at), "als-content-meta"));
       if (item.language) card.append(el("p", "Idioma: " + item.language.toUpperCase(), "als-content-meta"));
       card.append(el("p", item.body, "als-content-body"));
+      if (item.image_path) appendCommunityImage(card, item.image_path, item.image_alt || "Imagen del aviso");
     } else {
       card.append(el("p", "🗓️ " + formatDate(item.starts_at), "als-content-meta"));
       if (item.ends_at) card.append(el("p", "Hasta: " + formatDate(item.ends_at), "als-content-meta"));
       if (item.location) card.append(el("p", "📍 " + item.location, "als-content-meta"));
       if (item.description) card.append(el("p", item.description, "als-content-body"));
+      if (item.image_path) appendCommunityImage(card, item.image_path, item.image_alt || "Imagen del evento");
     }
     if (admin) {
       const actions = el("div", undefined, "als-content-actions");
@@ -150,6 +154,44 @@
     return card;
   }
 
+  function appendCommunityImage(card, path, alt) {
+    const client = db();
+    if (!client || !path) return;
+    const { data } = client.storage.from("community-media").getPublicUrl(path);
+    if (!data?.publicUrl) return;
+    const image = el("img", undefined, "als-content-media");
+    image.src = data.publicUrl; image.alt = alt; image.loading = "lazy";
+    image.addEventListener("click", () => window.open(data.publicUrl, "_blank", "noopener"));
+    card.append(image);
+  }
+
+  async function compressCommunityImage(file) {
+    if (!file || !file.type.startsWith("image/")) return file;
+    if (file.type === "image/gif" || !window.createImageBitmap) return file;
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close?.(); return file; }
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    if (!blob) return file;
+    return new File([blob], (file.name.replace(/\\.[^.]+$/, "") || "imagen") + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+  }
+
+  async function uploadCommunityImage(client, userId, file) {
+    const optimized = await compressCommunityImage(file);
+    if (optimized.size > 50 * 1024 * 1024) throw new Error("La imagen optimizada supera el límite de 50 MB del almacenamiento actual.");
+    const extension = optimized.type === "image/png" ? "png" : optimized.type === "image/webp" ? "webp" : optimized.type === "image/gif" ? "gif" : "jpg";
+    const path = userId + "/" + crypto.randomUUID() + "." + extension;
+    const { error } = await client.storage.from("community-media").upload(path, optimized, { upsert: false, contentType: optimized.type, cacheControl: "3600" });
+    if (error) throw error;
+    return { path, mime: optimized.type, size: optimized.size };
+  }
+
   async function loadAnnouncements(editing = null) {
     const host = $("als-announcements-content"), client = db();
     if (!host) return;
@@ -158,7 +200,7 @@
     const admin = await isAdmin();
     if (admin) buildAnnouncementForm(host, editing);
     const query = client.from("announcements")
-      .select("id,title,body,language,topic,published,published_at,created_at,created_by,author:profiles!announcements_created_by_fkey(display_name,role,avatar_url)")
+      .select("id,title,body,language,topic,published,published_at,created_at,created_by,image_path,image_alt,image_mime,image_size,author:profiles!announcements_created_by_fkey(display_name,role,avatar_url)")
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
     if (!admin) query.eq("published", true);
@@ -177,6 +219,10 @@
     title.maxLength = 180;
     const body = field(form, "Mensaje", "textarea", editing?.body || "", "Escribe el aviso para la comunidad");
     body.maxLength = 8000;
+    const imageInput = field(form, "Imagen (opcional)", "file"); imageInput.accept = "image/jpeg,image/png,image/webp,image/gif";
+    const removeImage = field(form, "Quitar imagen actual", "checkbox"); removeImage.checked = false;
+    if (!editing?.image_path) removeImage.disabled = true;
+    else form.append(el("p", "La imagen actual se mantiene si no seleccionas otra.", "als-content-meta"));
     const topic = field(form, "Tema de la publicación", "select");
     [["General","General"],["Actividades","Actividades"],["Educación y Corán","Educación y Corán"],["Avisos","Avisos"],["Eventos","Eventos"],["Ramadán","Ramadán"],["Otros","Otros"]].forEach(([value,label]) => { const option=el("option",label);option.value=value;topic.append(option); });
     topic.value=editing?.topic || "General";
@@ -204,9 +250,18 @@
       try {
         const { data: auth, error: authError } = await client.auth.getUser();
         if (authError || !auth?.user) throw new Error("Inicia sesión para continuar.");
+        let imagePath = editing?.image_path || null;
+        let imageMime = editing?.image_mime || null;
+        let imageSize = editing?.image_size || null;
+        let uploadedPath = null;
+        if (imageInput.files?.[0]) {
+          const uploaded = await uploadCommunityImage(client, auth.user.id, imageInput.files[0]);
+          imagePath = uploaded.path; imageMime = uploaded.mime; imageSize = uploaded.size; uploadedPath = uploaded.path;
+        } else if (removeImage.checked) { imagePath = null; imageMime = null; imageSize = null; }
         const payload = {
           title: title.value.trim(), body: body.value.trim(), language: language.value,
-          topic: topic.value,
+          topic: topic.value, image_path: imagePath, image_mime: imageMime, image_size: imageSize,
+          image_alt: imagePath ? title.value.trim() : null,
           published: publish.checked,
           published_at: publish.checked ? (editing?.published_at || new Date().toISOString()) : null,
           created_by: auth.user.id
@@ -214,7 +269,8 @@
         const result = editing
           ? await client.from("announcements").update(payload).eq("id", editing.id)
           : await client.from("announcements").insert(payload);
-        if (result.error) throw result.error;
+        if (result.error) { if (uploadedPath) await client.storage.from("community-media").remove([uploadedPath]); throw result.error; }
+        if (editing?.image_path && editing.image_path !== imagePath) await client.storage.from("community-media").remove([editing.image_path]);
         await loadAnnouncements();
       } catch (error) {
         status.textContent = "No se pudo guardar el aviso: " + (error.message || "Error desconocido.");
@@ -227,6 +283,7 @@
     if (!confirm(t("¿Eliminar este aviso?"))) return;
     const { error } = await db().from("announcements").delete().eq("id", item.id);
     if (error) { alert(t("No se pudo eliminar: " + error.message)); return; }
+    if (item.image_path) await db().storage.from("community-media").remove([item.image_path]);
     await loadAnnouncements();
   }
 
@@ -238,7 +295,7 @@
     const admin = await isAdmin();
     if (admin) buildEventForm(host, editing);
     const { data, error } = await client.from("events")
-      .select("id,title,description,starts_at,ends_at,location,created_at,created_by,author:profiles!events_created_by_fkey(display_name,role,avatar_url)")
+      .select("id,title,description,starts_at,ends_at,location,image_path,image_alt,image_mime,image_size,created_at,created_by,author:profiles!events_created_by_fkey(display_name,role,avatar_url)")
       .order("starts_at", { ascending: true });
     if (error) { host.append(el("p", "No se pudieron cargar los eventos: " + error.message, "muted")); return; }
     const list = el("div");
@@ -262,6 +319,9 @@
     title.maxLength = 180;
     const description = field(form, "Descripción", "textarea", editing?.description || "", "Información del evento");
     description.maxLength = 8000;
+    const imageInput = field(form, "Imagen (opcional)", "file"); imageInput.accept = "image/jpeg,image/png,image/webp,image/gif";
+    const removeImage = field(form, "Quitar imagen actual", "checkbox"); removeImage.checked = false;
+    if (!editing?.image_path) removeImage.disabled = true;
     const starts = field(form, "Fecha y hora de inicio", "datetime-local", toLocalInput(editing?.starts_at));
     const ends = field(form, "Fecha y hora de finalización (opcional)", "datetime-local", toLocalInput(editing?.ends_at));
     const location = field(form, "Lugar", "text", editing?.location || "", "Lugar del evento");
@@ -289,15 +349,26 @@
           if (error || !data?.user) throw new Error("Inicia sesión para continuar.");
           userId = data.user.id;
         }
+        let imagePath = editing?.image_path || null;
+        let imageMime = editing?.image_mime || null;
+        let imageSize = editing?.image_size || null;
+        let uploadedPath = null;
+        if (imageInput.files?.[0]) {
+          const uploaded = await uploadCommunityImage(client, userId || (await client.auth.getUser()).data.user.id, imageInput.files[0]);
+          imagePath = uploaded.path; imageMime = uploaded.mime; imageSize = uploaded.size; uploadedPath = uploaded.path;
+        } else if (removeImage.checked) { imagePath = null; imageMime = null; imageSize = null; }
         const payload = {
           title: title.value.trim(), description: description.value.trim() || null,
           starts_at: startDate.toISOString(), ends_at: endDate ? endDate.toISOString() : null,
-          location: location.value.trim() || null
+          location: location.value.trim() || null,
+          image_path: imagePath, image_mime: imageMime, image_size: imageSize,
+          image_alt: imagePath ? title.value.trim() : null
         };
         const result = editing
           ? await client.from("events").update(payload).eq("id", editing.id)
           : await client.from("events").insert({ ...payload, created_by: userId });
-        if (result.error) throw result.error;
+        if (result.error) { if (uploadedPath) await client.storage.from("community-media").remove([uploadedPath]); throw result.error; }
+        if (editing?.image_path && editing.image_path !== imagePath) await client.storage.from("community-media").remove([editing.image_path]);
         await loadEvents();
       } catch (error) {
         status.textContent = "No se pudo guardar el evento: " + (error.message || "Error desconocido.");
@@ -310,6 +381,7 @@
     if (!confirm(t("¿Eliminar este evento?"))) return;
     const { error } = await db().from("events").delete().eq("id", item.id);
     if (error) { alert("No se pudo eliminar: " + error.message); return; }
+    if (item.image_path) await db().storage.from("community-media").remove([item.image_path]);
     await loadEvents();
   }
 
