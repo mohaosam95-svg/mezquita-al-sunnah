@@ -53,6 +53,12 @@ test("el Tasbih envía la fecha original del evento offline", () => {
   assert.match(migration, /on conflict \(event_id\) do nothing/i);
 });
 
+test("guardar lectura del Corán refresca los podios", () => {
+  const reader = read("quran-mushaf-interacciones.js");
+  assert.match(reader, /als:quran-reading-saved/);
+  assert.match(reader, /als:podiums-refresh/);
+});
+
 test("las sesiones de lectura conservan su fecha cuando se sincronizan tarde", () => {
   const reader = read("quran-mushaf-interacciones.js");
   const migration = read("supabase/migrations/20261218112000_record_quran_reading_session_for_date.sql");
