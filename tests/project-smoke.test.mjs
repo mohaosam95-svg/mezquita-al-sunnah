@@ -160,6 +160,35 @@ test("los idiomas incluyen traducciones para las funciones principales de la int
   assert.match(language, /"📿 Tasbih digital":"📿 التسبيح الرقمي"/);
 });
 
+
+test("los textos dinámicos de los módulos tienen traducción inglesa y árabe", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  for (const phrase of [
+    "Adhkar de la mañana",
+    "¿Quieres contar las aleyas que has leído?",
+    "Brújula Qibla con indicador de la Kaaba",
+    "Todavía no hay recitadores.",
+    "Abrir clasificación completa",
+    "Página anterior",
+    "Inicia sesión antes de activar las notificaciones.",
+    "Esta sección está reservada a administradores."
+  ]) {
+    assert.ok(language.includes('"' + phrase + '"'), "Falta la clave de traducción: " + phrase);
+  }
+  assert.match(language, /"Adhkar de la mañana":"Morning adhkar"/);
+  assert.match(language, /"Adhkar de la mañana":"أذكار الصباح"/);
+  assert.match(language, /"Página anterior":"Previous page"/);
+  assert.match(language, /"Página anterior":"الصفحة السابقة"/);
+});
+
+test("el traductor actualiza placeholder, aria-label y title de controles dinámicos", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(language, /querySelectorAll\\("\\[placeholder\\], \\[aria-label\\], \\[title\\]"\\)/);
+  assert.match(language, /attributeOriginals = new WeakMap\\(\\)/);
+  assert.match(language, /element\\.setAttribute\\(attribute, translated\\)/);
+});
+
+
 test("la preferencia de idioma se mantiene separada por cuenta", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.match(language, /LANG_USER_KEY/);
