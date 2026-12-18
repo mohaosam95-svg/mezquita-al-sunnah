@@ -622,7 +622,7 @@
   "goal": 33,
   "source": "Sahih Muslim 597a",
   "url": "https://sunnah.com/muslim:597a",
-  "benefit": "Se recita 34 veces después de cada oración obligatoria."
+  "benefit": "Se recita 33 veces en esta forma de dhikr después de cada oración obligatoria."
 },
 {
   "id": "tahlil-despues-salah",
