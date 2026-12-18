@@ -377,9 +377,15 @@
       };
     }
 
-    $("als-account-email").textContent = session?.user?.email
-      ? "Sesión iniciada como: " + session.user.email
-      : "";
+    const emailLabel = $("als-account-email");
+    emailLabel.replaceChildren();
+    if (session?.user?.email) {
+      const label = document.createElement("span");
+      label.textContent = "Sesión iniciada como:";
+      const value = document.createElement("strong");
+      value.textContent = session.user.email;
+      emailLabel.append(label, document.createTextNode(" "), value);
+    }
     $("als-account-change-password").hidden = !session;
     $("als-account-reset-password").hidden = !session;
     if (!session) {
