@@ -161,7 +161,17 @@
           const track=el("div",undefined,"als-poll-result-track"),bar=document.createElement("i");
           bar.style.width=Math.min(100,Number(result.vote_count||0)/max*100)+"%";track.append(bar);row.append(track);resultBox.append(row);
         });
-        resultBox.append(el("p",total+" votos","als-poll-meta"));card.append(resultBox);
+        resultBox.append(el("p",total+" votos","als-poll-meta"));
+        if(context.admin&&!poll.anonymous){
+          const {data:voters,error:votersError}=await context.client.rpc("get_community_poll_voters",{p_poll_id:poll.id});
+          if(!votersError&&voters?.length){
+            const voterBox=el("div",undefined,"als-poll-meta");
+            voterBox.append(el("strong","Detalle de participantes"));
+            voters.forEach(voter=>voterBox.append(el("p",voter.option_text+": "+voter.voter_name)));
+            resultBox.append(voterBox);
+          }
+        }
+        card.append(resultBox);
       }
     }else card.append(el("p","Los resultados se mostrarán después de votar.","als-poll-meta"));
     if(context.admin)card.append(el("p","Configuración: "+(poll.allow_multiple?"varias respuestas":"una respuesta")+" · "+(poll.allow_change_vote?"voto modificable":"voto único")+" · "+(poll.anonymous?"anónima":"votos privados"),"als-poll-meta"));
