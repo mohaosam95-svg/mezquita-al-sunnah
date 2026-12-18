@@ -86,6 +86,7 @@ public final class PrayerAlarmScheduler {
     }
 
     public static void disable(Context context) {
+        PrayerScheduleWork.cancel(context);
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit().putBoolean(KEY_ENABLED, false).apply();
         AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
