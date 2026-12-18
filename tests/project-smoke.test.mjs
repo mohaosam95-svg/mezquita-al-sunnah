@@ -286,3 +286,10 @@ test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
   assert.match(source, /Inicia sesión para consultar el podio de asistencia/);
   assert.match(source, /button\.disabled = true/);
 });
+
+
+test("La biblioteca reconoce el rol comunitario recitador", () => {
+  const source = read("recitadores.js");
+  assert.match(source, /\.in\("role",\["reciter","recitador"\]\)/);
+  assert.match(source, /"recitador":"Recitador"/);
+});
