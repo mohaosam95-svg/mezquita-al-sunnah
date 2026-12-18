@@ -36,8 +36,8 @@
 
     const preAlert = $("preAlert")?.checked !== false;
     const onTimeAlert = $("onTimeAlert")?.checked !== false;
-    const voice = ["official", "voice1", "voice2", "silent"].includes($("voice")?.value)
-      ? $("voice").value : "official";
+    const voice = ["mishary_dubai", "ahmad_alnafees", "hafiz_mustafa", "mishary_alafasy", "mansour_zahrani", "silent"].includes($("voice")?.value)
+      ? $("voice").value : "mishary_dubai";
 
     return {
       city: String($("city")?.value || "Valdepeñas").trim().slice(0, 120) || "Valdepeñas",
@@ -89,9 +89,12 @@
     if ($("asr")) $("asr").value = String(row.school ?? 0);
     if ($("preAlert")) $("preAlert").checked = row.pre_alert !== false;
     if ($("onTimeAlert")) $("onTimeAlert").checked = row.on_time_alert !== false;
-    if ($("voice")) $("voice").value =
-      ["official", "voice1", "voice2", "silent"].includes(row.voice)
-        ? row.voice : "official";
+    if ($("voice")) {
+      const legacyVoice = { official: "mishary_dubai", voice1: "ahmad_alnafees", voice2: "hafiz_mustafa" };
+      const savedVoice = legacyVoice[row.voice] || row.voice;
+      $("voice").value = ["mishary_dubai", "ahmad_alnafees", "hafiz_mustafa", "mishary_alafasy", "mansour_zahrani", "silent"].includes(savedVoice)
+        ? savedVoice : "mishary_dubai";
+    }
 
     updateDependentVisibility();
     const values = currentValues();
@@ -167,7 +170,7 @@
           school: 0,
           pre_alert: true,
           on_time_alert: true,
-          voice: "official",
+          voice: "mishary_dubai",
           timezone: "Europe/Madrid"
         });
         await saveSettings();
