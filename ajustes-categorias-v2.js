@@ -279,8 +279,8 @@
               .eq("id", data.user.id)
               .maybeSingle();
             if (!profileError) {
-              const roles = [profile?.role, data.user.app_metadata?.role];
-              allowed = roles.some(role => ["admin", "superadmin"].includes(role));
+              allowed = ["admin", "superadmin"].includes(profile?.role) ||
+                data.user.app_metadata?.role === "superadmin";
             }
           }
         }
