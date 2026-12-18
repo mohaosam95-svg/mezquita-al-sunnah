@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v64";
+const CACHE = "masjid-al-sunnah-shell-v65";
 const FILES = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ const FILES = [
   "./quran-vector-engine.bundle.js",
   "./quran-mushaf.js?v=20261217-2",
   "./quran-mushaf-interacciones.js?v=20261218-mushaf-translate1",
-  "./admin-herramientas.js?v=20261218-delete-account1",
+  "./admin-herramientas.js?v=20261218-prayer-audience1",
   "./admin-audit-control.js?v=20261218-audit-control1",
   "./roles-insignias.js?v=20261218-admin-self-role1",
   "./quran-settings-ui.js?v=20261218-quran1",
