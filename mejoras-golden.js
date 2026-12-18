@@ -278,6 +278,8 @@
   let quranObserver = null;
 
   async function quranScreen() {
+    // Si el Mushaf vectorial está disponible, no montar el lector antiguo debajo.
+    if (window.ALS_MUSHAF) return;
     const section = $("quran");
     if (!section) return;
     quranRead = new Map();
