@@ -254,6 +254,10 @@
     logout.disabled = true;
     logout.textContent = "Cerrando sesión...";
 
+    if (typeof window.disableAlsPushForCurrentUser === "function") {
+      await window.disableAlsPushForCurrentUser();
+    }
+
     const { error } = await sb.auth.signOut({ scope: "local" });
 
     if (error) {
