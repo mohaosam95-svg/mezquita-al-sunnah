@@ -1118,6 +1118,18 @@ test("el Service Worker reemplaza notificaciones repetidas sin volver a avisar",
   assert.match(sw, /tag: data\.tag/);
 });
 
+test("el catálogo de Adhan incluye voces nuevas y atribuciones de las fuentes", () => {
+  const audio = read("adhan-audio.js");
+  const html = read("index.html");
+  assert.match(audio, /Ahmed al-Imadi/);
+  assert.match(audio, /Majed al-Hamathani/);
+  assert.match(audio, /Mokhtar Hadj Slimane/);
+  assert.match(audio, /Nasser al-Qatami/);
+  assert.match(audio, /Aaqib Azeez/);
+  assert.match(html, /Public Domain Mark 1\\.0/);
+  assert.match(html, /CC BY-SA 4\\.0/);
+});
+
 test("el reproductor del adhan no fuerza CORS en los audios normales y dispone de respaldo", () => {
   const audio = read("adhan-audio.js");
   assert.match(audio, /trimAudio\.crossOrigin = "anonymous"/);
