@@ -10,13 +10,20 @@
   style.textContent=`
     .als-box{background:white;border:1px solid #e1e9e2;border-radius:16px;padding:14px;margin:14px 0}
     .als-box h3{color:#0a4d2c;margin:0 0 12px}
-    .als-chat{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto;padding:8px;background:#f2f6f2;border-radius:14px}
-    .als-post{max-width:88%;padding:10px 12px;border-radius:14px;background:white;box-shadow:0 1px 3px #0000000c;align-self:flex-start;overflow-wrap:anywhere}
-    .als-post.mine{align-self:flex-end;background:#e4f2e7}
-    .als-meta{font-size:11px;color:#718075;margin-bottom:6px;display:flex;gap:8px;justify-content:space-between}
-    .als-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
-    .als-post audio{width:min(280px,70vw);max-width:100%;margin-top:7px}
-    .als-post img{display:block;max-width:min(260px,70vw);max-height:300px;object-fit:contain;border-radius:10px;margin-top:6px}
+    .als-chat{display:flex;flex-direction:column;gap:12px;max-height:72vh;overflow:auto;padding:12px 9px;background:#e9f1e9;border-radius:16px;scroll-behavior:smooth}
+    .als-post{position:relative;width:fit-content;max-width:94%;padding:13px 15px;border-radius:17px 17px 17px 5px;background:#fff;box-shadow:0 2px 5px #00000012;align-self:flex-start;overflow-wrap:anywhere}
+    .als-post:before{content:"";position:absolute;left:-6px;bottom:0;border:7px solid transparent;border-bottom-color:#fff;border-right-color:#fff}
+    .als-post.mine{align-self:flex-end;background:#d9fdd3;border-radius:17px 17px 5px 17px}
+    .als-post.mine:before{left:auto;right:-6px;border-right-color:transparent;border-left-color:#d9fdd3}
+    .als-meta{font-size:12px;color:#718075;margin-bottom:8px;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+    .als-meta strong{display:block;font-size:14px;color:#174c32;font-weight:800}
+    .als-meta small{display:block;font-size:11px;color:#718075;margin-top:1px}
+    .als-meta time{font-size:10px;white-space:nowrap;margin-left:auto}
+    .als-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:16px;color:#17231b}
+    .als-post audio{width:min(320px,78vw);max-width:100%;margin-top:7px}
+    .als-post img{display:block;max-width:min(320px,78vw);max-height:360px;object-fit:contain;border-radius:12px;margin-top:7px}
+    .als-post .als-chat-avatar{width:42px;height:42px;min-width:42px;border-radius:50%;object-fit:cover;background:#e6eee7;border:2px solid #fff}
+    .als-post .als-chat-avatar-fallback{width:42px;height:42px;min-width:42px;border-radius:50%;display:grid;place-items:center;background:#dcebe0;color:#14532d;font-size:18px;border:2px solid #fff}
     .als-sticker{font-size:48px;line-height:1.3}
     .als-delete{border:0;background:#f8e9e7;color:#9b342e;border-radius:8px;padding:4px 7px;font-size:11px}
     .als-compose{display:grid;gap:8px;margin-top:10px}
@@ -149,7 +156,7 @@
       article.dataset.itemId=post.id;
       const author=profilesById.get(post.author_id)||{};
       const identity=el("div");identity.style.cssText="display:flex;align-items:center;gap:8px;min-width:0";
-      if(author.avatar_url){const avatar=el("img");avatar.src=author.avatar_url;avatar.alt="";avatar.style.cssText="width:28px;height:28px;border-radius:50%;object-fit:cover;margin:0";identity.append(avatar);}else identity.append(el("span","","👤"));
+      if(author.avatar_url){const avatar=el("img","als-chat-avatar");avatar.src=author.avatar_url;avatar.alt="";avatar.loading="lazy";identity.append(avatar);}else identity.append(el("span","als-chat-avatar-fallback","👤"));
       const authorText=el("span");authorText.append(el("strong","",([author.first_name,author.last_name].filter(Boolean).join(" ")||author.display_name||"Miembro")));
       const role=author.role==="admin"||author.role==="superadmin"?"Administrador":author.role==="reciter"||author.role==="recitador"?"Recitador":"Miembro";authorText.append(el("small","",t(role)));identity.append(authorText);
       const meta=el("div","als-meta");meta.append(identity,el("time","",new Date(post.created_at).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})));
