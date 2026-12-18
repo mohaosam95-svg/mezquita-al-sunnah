@@ -1060,6 +1060,18 @@ test("el recordatorio pregunta veinte minutos después y al pulsarlo registra el
   assert.match(migration, /'after_20'/);
 });
 
+test("la pregunta automática de oración admite destinatarios globales o seleccionados solo por administradores", () => {
+  const admin = read("admin-herramientas.js");
+  const worker = read("supabase/functions/prayer-reminders/index.ts");
+  const migration = read("supabase/migrations/20261218225433_prayer_reminder_audience_selection.sql");
+  assert.match(admin, /als-prayer-audience/);
+  assert.match(admin, /prayer_reminder_audience/);
+  assert.match(worker, /selectedRecipients\.has\(setting\.user_id\)/);
+  assert.match(worker, /audienceConfig\?\.audience === "selected"/);
+  assert.match(migration, /private\.is_admin\(\)/);
+  assert.match(migration, /enable row level security/i);
+});
+
 test("los eventos y sus recordatorios respetan los destinatarios seleccionados", () => {
   const content = read("comunidad-contenido.js");
   const eventMigration = read("supabase/migrations/20261218220000_event_recipient_selection.sql");
