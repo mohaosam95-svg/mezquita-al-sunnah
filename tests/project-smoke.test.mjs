@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v37/);
+  assert.match(sw, /masjid-al-sunnah-shell-v38/);
 });
 
 
@@ -569,8 +569,8 @@ test("la identidad Masjid Al-Sunnah usa el emblema de arcos y el selector de idi
   const icon = read("icon.svg");
   assert.match(html, /<h1>Masjid Al-Sunnah<\/h1>/);
   assert.match(html, /id="language" class="header-language als-language"/);
-  assert.match(html, /src="icon\.svg" alt="Emblema de Masjid Al-Sunnah"/);
-  assert.match(auth, /src="icon\.svg" alt="Emblema de Masjid Al-Sunnah"/);
+  assert.match(html, /src="logo-alsunnah\.svg" alt="Emblema de Masjid Al-Sunnah"/);
+  assert.match(auth, /src="logo-alsunnah\.svg" alt="Emblema de Masjid Al-Sunnah"/);
   assert.match(manifest, /"name": "Masjid Al-Sunnah"/);
   assert.match(icon, /viewBox="0 0 512 512"/);
   assert.doesNotMatch(icon, /الجمعية|السنة/);
@@ -804,4 +804,19 @@ test("las preguntas, descripciones y opciones de las votaciones se traducen al i
   assert.match(polls, /resultOption\.dataset\.alsTranslate\s*=\s*"true"/);
   assert.match(polls, /alsTranslateDynamicNodes\(card\)/);
   assert.match(polls, /voter_name/);
+});
+
+
+test("la identidad visual usa el emblema oficial sin texto y conserva los colores originales", () => {
+  const html = read("index.html");
+  const logo = read("logo-alsunnah.svg");
+  const icon = read("icon.svg");
+  const sw = read("sw.js");
+  assert.ok(html.includes("logo-alsunnah.svg"));
+  assert.ok(logo.includes("#d9ad36"));
+  assert.ok(logo.includes("#17834a"));
+  assert.ok(logo.includes("#647f91"));
+  assert.ok(!logo.includes("<text"));
+  assert.ok(icon.includes('viewBox="0 0 512 512"'));
+  assert.ok(sw.includes("logo-alsunnah.svg"));
 });
