@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   const db = () => window.mezquitaSupabase;
   const endpoint = "https://faqfipofrexhbyhycjfq.supabase.co/functions/v1/admin-account-management";
+  const deleteEndpoint = "https://faqfipofrexhbyhycjfq.supabase.co/functions/v1/admin-delete-member";
 
   const make = (tag, text, cls) => {
     const el = document.createElement(tag);
@@ -173,6 +174,44 @@
             }
           };
           row.append(email, info, reset);
+
+          const targetRole = String(user.role || "member").toLowerCase();
+          const canDelete = user.id !== ctx.user.id &&
+            targetRole !== "superadmin" &&
+            (targetRole !== "admin" || ctx.superadmin);
+          if (canDelete) {
+            const remove = make("button", "Eliminar cuenta");
+            remove.style.background = "#9b342e";
+            remove.onclick = async () => {
+              const label = user.email || "esta cuenta";
+              if (!confirm("¿Eliminar definitivamente la cuenta de " + label + "? Esta acción no se puede deshacer.")) return;
+              remove.disabled = true;
+              try {
+                const response = await fetch(deleteEndpoint, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + await getToken(),
+                    "apikey": "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf"
+                  },
+                  body: JSON.stringify({ userId: user.id })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw Error(result.error || result.message || "No se pudo eliminar la cuenta.");
+                msg.textContent = result.message || "Cuenta eliminada correctamente.";
+                await loadAccounts();
+              } catch (e) {
+                msg.textContent = e.message;
+                remove.disabled = false;
+              }
+            };
+            row.append(remove);
+          } else if (targetRole === "superadmin") {
+            row.append(make("p", "Cuenta protegida del administrador principal."));
+          } else if (targetRole === "admin" && !ctx.superadmin) {
+            row.append(make("p", "Solo el administrador principal puede eliminar otra cuenta administradora."));
+          }
+
           box.append(row);
         });
       } catch (e) {
