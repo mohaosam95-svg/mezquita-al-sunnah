@@ -837,6 +837,8 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
   assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
   assert.match(panel, /profiles/);
+  assert.match(panel, /onAuthStateChange/);
+  assert.doesNotMatch(panel, /new MutationObserver/);
   assert.match(panel, /admin_logs/);
   assert.match(panel, /als-audit-filter/);
   assert.match(panel, /Registros de asistencia/);
