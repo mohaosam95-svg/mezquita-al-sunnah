@@ -1050,7 +1050,7 @@
       ? "Send this notification to " + match[1] + " member(s)?"
       : "هل تريد إرسال هذا الإشعار إلى " + match[1] + " أعضاء؟";
 
-    let match = source.match(/^La precisión GPS es de (\d+) metros\. Necesitamos 50 metros o menos\. Inténtalo en un lugar abierto\.$/);
+    match = source.match(/^La precisión GPS es de (\d+) metros\. Necesitamos 50 metros o menos\. Inténtalo en un lugar abierto\.$/);
     if (match) return lang === "en"
       ? "GPS accuracy is " + match[1] + " metres. We need 50 metres or better. Try an open area."
       : "دقة GPS هي " + match[1] + " متراً. نحتاج إلى دقة ٥٠ متراً أو أفضل. حاول في مكان مفتوح.";
