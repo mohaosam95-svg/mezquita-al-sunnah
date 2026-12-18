@@ -29,6 +29,13 @@ test("la aplicación conserva exactamente las siete categorías de ajustes", () 
   assert.deepEqual(ids, ["location","alerts","language","account","admin","quran","adhkar"]);
 });
 
+test("la preferencia de idioma se mantiene separada por cuenta", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(language, /LANG_USER_KEY/);
+  assert.match(language, /storedUserId === data\.user\.id/);
+  assert.match(language, /profileLanguage \|\| "es"/);
+});
+
 test("el Mushaf vectorial mantiene las 604 páginas y el motor cargado", () => {
   const html = read("index.html");
   const mushaf = read("quran-mushaf.js");
