@@ -139,7 +139,22 @@
       return;
     }
 
-    podiumList.textContent = "Cargando clasificación...";
+    podiumList.textContent = "Comprobando sesión…";
+
+    // Este método también puede invocarse desde el selector de periodo.
+    // Verificar aquí evita que una llamada directa adelante a refreshAll().
+    const { data: authData, error: authError } = await db.auth.getSession();
+    if (authError) {
+      console.warn("No se pudo verificar la sesión antes del podio:", authError);
+      emptyMessage(podiumList, "No se pudo comprobar la sesión. Vuelve a intentarlo.");
+      return;
+    }
+    if (!authData?.session?.user) {
+      emptyMessage(podiumList, "Inicia sesión para consultar el podio de asistencia.");
+      return;
+    }
+
+    podiumList.textContent = "Cargando clasificación…";
 
     const { data, error } = await db.rpc("get_attendance_podium", {
       p_period: periodSelect.value
