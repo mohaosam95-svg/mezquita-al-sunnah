@@ -23,4 +23,8 @@ public final class PrayerScheduleWork {
         WorkManager.getInstance(context.getApplicationContext())
             .enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.REPLACE, request);
     }
+
+    public static void cancel(Context context) {
+        WorkManager.getInstance(context.getApplicationContext()).cancelUniqueWork(UNIQUE_WORK_NAME);
+    }
 }
