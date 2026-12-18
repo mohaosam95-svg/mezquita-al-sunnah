@@ -1,8 +1,8 @@
-const CACHE = "masjid-al-sunnah-shell-v60";
+const CACHE = "masjid-al-sunnah-shell-v61";
 const FILES = [
   "./",
   "./index.html",
-  "./pwa-install.js?v=20261218-install1",
+  "./pwa-install.js?v=20261218-install2",
   "./manifest.json",
   "./icon.svg",
   "./logo-alsunnah.svg",
