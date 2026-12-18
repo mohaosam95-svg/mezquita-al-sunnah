@@ -278,3 +278,11 @@ test("GitHub Pages no publica respaldos ni módulos antiguos no cargados", () =>
     "--exclude 'seguridad-mezquita.js'"
   ]) assert.ok(workflow.includes(pattern), "Falta exclusión pública: " + pattern);
 });
+
+
+test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
+  const source = read("visitas-gps.js");
+  assert.match(source, /async function refreshAll\(\)[\s\S]*?db\.auth\.getSession\(\)/);
+  assert.match(source, /Inicia sesión para consultar el podio de asistencia/);
+  assert.match(source, /button\.disabled = true/);
+});
