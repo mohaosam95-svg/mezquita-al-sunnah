@@ -603,7 +603,9 @@ test("los ajustes permiten configurar avisos individualmente y el worker los res
   assert.match(ui, /prayer_options/);
   assert.match(ui, /Fajr.*Shuruq.*Dhuhr.*Asr.*Maghrib.*Isha/);
   assert.match(worker, /prayer_options/);
-  assert.match(worker, /timingKey = prayer === "Shuruq" \? "Sunrise"/);\n  assert.match(worker, /prayerCopy\(prayer, alertType, language\)/);\n  assert.match(worker, /prayer_reminders/);
+  assert.match(worker, /timingKey = prayer === "Shuruq" \? "Sunrise"/);
+  assert.match(worker, /prayerCopy\(prayer, alertType, language\)/);
+  assert.match(worker, /prayer_reminders/);
   assert.match(html, /prayer-options-ui\.js/);
 });
 
