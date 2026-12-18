@@ -41,11 +41,11 @@ public class AdhanPlaybackService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, buildNotification(prayer, voice));
         }
-        startPlayback(PrayerAlarmScheduler.voiceUrl(voice));
+        startPlayback(voice);
         return START_NOT_STICKY;
     }
 
-    private void startPlayback(String audioUrl) {
+    private void startPlayback(String voice) {
         releasePlayer();
         player = new MediaPlayer();
         player.setAudioAttributes(new AudioAttributes.Builder()
@@ -60,7 +60,7 @@ public class AdhanPlaybackService extends Service {
             return true;
         });
         try {
-            player.setDataSource(audioUrl);
+            java.io.File cachedAudio = AdhanAudioCache.getCachedFile(this, voice);\n            if (cachedAudio != null) {\n                player.setDataSource(cachedAudio.getAbsolutePath());\n            } else {\n                player.setDataSource(PrayerAlarmScheduler.voiceUrl(voice));\n                AdhanAudioCache.preload(this, voice);\n            }
             player.prepareAsync();
         } catch (Exception error) {
             stopPlayback();
