@@ -26,6 +26,7 @@
       text-align:center;color:#183d2b;
     }
     #masjid-auth-gate h2 {margin:8px 0}
+    #masjid-auth-gate .auth-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 12px;border-radius:24px;background:#fff;box-shadow:0 5px 18px #123b1e18;padding:5px;}
     #masjid-auth-gate input {
       box-sizing:border-box;width:100%;padding:14px;margin:7px 0;
       border:1px solid #ddd;border-radius:12px;font-size:16px;
@@ -51,6 +52,12 @@
       font-size:14px;min-height:40px;margin-top:12px;
       overflow-wrap:anywhere;
     }
+    #masjid-auth-gate .auth-intro{font-size:14px;line-height:1.55;color:#64756a;margin:8px 0 18px}
+    #masjid-auth-gate .auth-divider{font-size:12px;color:#829087;margin:14px 0 2px}
+    #als-guest-banner[hidden]{display:none!important}
+    #als-guest-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px;padding:10px 12px;border:1px solid #e6d39a;border-radius:12px;background:#fff8e6;color:#604c1d;font-size:13px}
+    #als-guest-banner button{border:0;border-radius:9px;padding:8px 10px;background:#14532d;color:#fff;font-weight:700;white-space:nowrap}
+    body.als-guest-mode .account-only{display:none!important}
 
     .member-profile {
       display:flex;align-items:center;gap:15px;
@@ -112,9 +119,10 @@
   gate.id = "masjid-auth-gate";
   gate.innerHTML = `
     <div class="auth-card">
-      <div style="font-size:45px">🕌</div>
-      <h2>Mezquita Al-Sunnah</h2>
-      <p>Bienvenido a nuestra comunidad</p>
+      <img class="auth-logo" src="icon.svg" alt="Emblema de Masjid Al-Sunnah" width="112" height="112">
+      <h2>Masjid Al-Sunnah</h2>
+      <p class="auth-welcome">Bienvenido a nuestra comunidad</p>
+      <p class="auth-intro">Un espacio para la oración, el Corán, los adhkar y la vida de nuestra comunidad en Valdepeñas.</p>
 
       <form id="masjid-login">
         <input id="auth-email" type="email"
@@ -152,6 +160,8 @@
       <button id="auth-reset" class="auth-secondary">
         He olvidado mi contraseña
       </button>
+      <div class="auth-divider">O también puedes</div>
+      <button type="button" id="auth-guest" class="auth-secondary">Entrar como invitado · Solo lectura</button>
       <p id="auth-status" class="auth-status" role="status"></p>
     </div>
   `;
@@ -159,6 +169,91 @@
 
   const $ = id => document.getElementById(id);
   const status = message => $("auth-status").textContent = message;
+  let guestMode = sessionStorage.getItem("als_guest_mode") === "1";
+  window.ALS_GUEST_MODE = guestMode;
+  const guestBanner = document.createElement("div");
+  guestBanner.id = "als-guest-banner";
+  guestBanner.hidden = true;
+  guestBanner.innerHTML = '<span>👁️ Modo invitado · Solo lectura</span><button type="button" id="als-guest-exit">Iniciar sesión</button>';
+  document.querySelector(".app")?.prepend(guestBanner);
+  $("als-guest-exit").onclick = () => {
+    sessionStorage.removeItem("als_guest_mode");
+    guestMode = false;
+    window.ALS_GUEST_MODE = false;
+    guestBanner.hidden = true;
+    gate.style.display = "flex";
+  };
+  $("auth-guest").onclick = () => {
+    sessionStorage.setItem("als_guest_mode", "1");
+    guestMode = true;
+    window.ALS_GUEST_MODE = true;
+    refreshSession(null);
+  };
+  document.addEventListener("click", event => {
+    if (!window.ALS_GUEST_MODE) return;
+    const target = event.target;
+    const navigation = target.closest("[data-go]");
+    if (navigation) {
+      if (["home","quran","adhkar"].includes(navigation.dataset.go)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.ALS_GUEST_NOTICE?.();
+      return;
+    }
+    if (target.closest("#als-guest-exit,#language")) return;
+    if (target.closest("button,a,input,select,textarea,[role=button]")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.ALS_GUEST_NOTICE?.();
+    }
+  }, true);
+  document.addEventListener("submit", event => {
+    if (!window.ALS_GUEST_MODE) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.ALS_GUEST_NOTICE?.();
+  }, true);
+  document.addEventListener("touchend", event => {
+    if (window.ALS_GUEST_MODE && event.target.closest("#adhkar,#als-mushaf-root,.mushaf-reader")) {
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  function applyGuestReadOnly() {
+    document.querySelectorAll("[data-als-guest-disabled]").forEach(control => {
+      if (window.ALS_GUEST_MODE) return;
+      if ("disabled" in control) control.disabled = control.dataset.alsGuestWasDisabled === "1";
+      if (control.dataset.alsGuestHadAriaDisabled !== undefined) control.setAttribute("aria-disabled", control.dataset.alsGuestHadAriaDisabled);
+      else control.removeAttribute("aria-disabled");
+      delete control.dataset.alsGuestDisabled;
+      delete control.dataset.alsGuestWasDisabled;
+      delete control.dataset.alsGuestHadAriaDisabled;
+    });
+    if (!window.ALS_GUEST_MODE) return;
+    document.querySelectorAll("input,textarea,select,button,a,[role=button]").forEach(control => {
+      if (control.matches("[data-go],#als-guest-exit,#language")) return;
+      if (control.closest("#masjid-auth-gate")) return;
+      if (control.dataset.alsGuestDisabled === "1") return;
+      control.dataset.alsGuestWasDisabled = "disabled" in control && control.disabled ? "1" : "0";
+      if (control.hasAttribute("aria-disabled")) control.dataset.alsGuestHadAriaDisabled = control.getAttribute("aria-disabled");
+      if ("disabled" in control) control.disabled = true;
+      else control.setAttribute("aria-disabled", "true");
+      control.dataset.alsGuestDisabled = "1";
+    });
+  }
+  const guestObserver = new MutationObserver(applyGuestReadOnly);
+  guestObserver.observe(document.body, { childList: true, subtree: true });
+  window.ALS_GUEST_NOTICE = () => {
+    const message = window.alsTranslateText
+      ? window.alsTranslateText("El modo invitado es solo de lectura. Inicia sesión para utilizar esta función.")
+      : "El modo invitado es solo de lectura. Inicia sesión para utilizar esta función.";
+    const bannerText = guestBanner.querySelector("span");
+    if (bannerText) bannerText.textContent = message;
+    window.setTimeout(() => {
+      if (bannerText) bannerText.textContent = window.alsTranslateText
+        ? window.alsTranslateText("👁️ Modo invitado · Solo lectura")
+        : "👁️ Modo invitado · Solo lectura";
+    }, 3500);
+  };
 
   // Supabase devuelve los errores OAuth en el fragmento de la URL.
   // Los mostramos para que el usuario vea la causa real y no un fallo genérico.
@@ -329,6 +424,9 @@
       await window.disableAlsPushForCurrentUser();
     }
 
+    sessionStorage.removeItem("als_guest_mode");
+    guestMode = false;
+    window.ALS_GUEST_MODE = false;
     const { error } = await sb.auth.signOut({ scope: "local" });
 
     if (error) {
@@ -557,6 +655,7 @@
       admin: "Administrador",
       member: "Miembro",
       reciter: "Recitador",
+      recitador: "Recitador",
       imam: "Imam",
       teacher: "Profesor",
       volunteer: "Voluntario"
@@ -597,6 +696,7 @@
     }
 
     if (own) {
+      if (profile.gender === "unspecified") {
       const genderLabel=document.createElement("label");
       genderLabel.textContent="Sexo (dato privado; solo organiza el directorio)";
       genderLabel.style.cssText="display:block;margin-top:12px;font-size:12px;color:#64756a";
@@ -619,6 +719,13 @@
         finally{saveGender.disabled=false}
       };
       info.append(genderLabel,genderSelect,saveGender,genderStatus);
+      }
+      if (profile.gender === "male" || profile.gender === "female") {
+        const genderSymbol = document.createElement("span");
+        genderSymbol.textContent = profile.gender === "male" ? " ♂" : " ♀";
+        genderSymbol.style.cssText = "color:" + (profile.gender === "male" ? "#2876c7" : "#d45b91") + ";font-weight:800";
+        strong.append(genderSymbol);
+      }
       if(profile.gender==="female"){
         const note=document.createElement("small");note.className="member-status";note.textContent="La fotografía de perfil está desactivada para este perfil.";info.append(note);
       }else{
@@ -739,9 +846,31 @@
   }
 
   async function refreshSession(session) {
-    gate.style.display = session ? "none" : "flex";
+    if (session) {
+      guestMode = false;
+      sessionStorage.removeItem("als_guest_mode");
+    }
+    window.ALS_GUEST_MODE = !session && guestMode;
+    gate.style.display = session || guestMode ? "none" : "flex";
+    guestBanner.hidden = !guestMode || !!session;
+    document.body.classList.toggle("als-guest-mode", guestMode && !session);
+    applyGuestReadOnly();
     logout.hidden = !session;
     renderAccountSettings(session);
+
+    if (guestMode && !session) {
+      const community = document.getElementById("community");
+      if (community) {
+        const back = community.querySelector(".back");
+        community.innerHTML = "";
+        if (back) community.append(back);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = "<h3>Comunidad y miembros</h3><p>El directorio, el foro, los avisos y los eventos están reservados a miembros registrados.</p><p class='muted'>Inicia sesión para acceder a las funciones de la comunidad.</p>";
+        community.append(card);
+      }
+      return;
+    }
 
     if (session) {
       try { await ensureMemberPreferences(session.user); }

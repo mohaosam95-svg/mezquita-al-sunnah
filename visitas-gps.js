@@ -160,7 +160,7 @@
 
     data.forEach(item => {
       const row = document.createElement("div");
-      row.className = "rank-row";
+      row.className = "rank-row" + (Number(item.rank_position) === 1 ? " first" : Number(item.rank_position) === 2 ? " second" : Number(item.rank_position) === 3 ? " third" : "");
 
       const number = document.createElement("div");
       number.className = "rank-number";

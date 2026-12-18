@@ -624,6 +624,8 @@
     document.querySelector('[data-go="home"]')?.click();
   }
 
+  window.alsOpenMushafSettings = mostrarAjustes;
+
   function crearControles() {
     const barra = $('als-golden-controls');
     if (!barra) return;

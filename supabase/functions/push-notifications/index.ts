@@ -152,7 +152,7 @@ async function processDueNotifications(adminClient: ReturnType<typeof createClie
         const payload = JSON.stringify({
           title: notification.title,
           body: notification.body,
-          url: "/",
+          url: notification.target_url || "./",
           tag: "alsunnah-" + notification.id + "-" + scheduledFor,
         });
 

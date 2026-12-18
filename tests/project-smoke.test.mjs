@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-member-gender-oauth1/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-guest4/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -213,7 +213,7 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
   assert.ok(html.includes("comunidad-foro.js?v=20261218-group-chat1"));
   assert.ok(sw.includes("./comunidad-foro.js?v=20261218-group-chat1"));
-  assert.match(sw, /const CACHE = "al-sunnah-shell-v[0-9]+";/);
+  assert.match(sw, /const CACHE = "masjid-al-sunnah-shell-v[0-9]+";/);
 });
 
 
@@ -341,7 +341,7 @@ test("el clic de una notificación permanece dentro del alcance de la PWA", () =
   const sw = read("sw.js");
   assert.match(sw, /new URL\(self\.registration\.scope\)/);
   assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
-  assert.match(sw, /key\.startsWith\("al-sunnah-shell-"\)/);
+  assert.match(sw, /key\.startsWith\("masjid-al-sunnah-shell-"\)/);
   assert.match(sw, /url\.pathname\.startsWith\(scope\.pathname\)/);
 });
 
@@ -371,7 +371,7 @@ test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales
   }
   assert.match(sw, /const isStaticAsset =/);
   assert.match(sw, /caches\.match\(request\)/);
-  assert.match(sw, /const CACHE = "al-sunnah-shell-v[0-9]+";/);
+  assert.match(sw, /const CACHE = "masjid-al-sunnah-shell-v[0-9]+";/);
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
@@ -446,7 +446,7 @@ test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
 
 test("La biblioteca reconoce el rol comunitario recitador", () => {
   const source = read("recitadores.js");
-  assert.match(source, /\.in\("role",\["reciter","recitador"\]\)/);
+  assert.match(source, /\.in\("role",\["recitador","reciter"\]\)/);
   assert.match(source, /recitador:"Recitador"/);
 });
 
@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /al-sunnah-shell-v17/);
+  assert.match(sw, /masjid-al-sunnah-shell-v26/);
 });
 
 
@@ -559,4 +559,113 @@ test("Google usa la URL pública exacta y conserva una redirección local de des
   assert.match(auth, /PUBLIC_APP_URL = "https:\/\/mohaosam95-svg\.github\.io\/mezquita-al-sunnah\//);
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /linkIdentity/);
+});
+
+
+test("la identidad Masjid Al-Sunnah usa el emblema de arcos y el selector de idioma en cabecera", () => {
+  const html = read("index.html");
+  const auth = read("auth-mezquita.js");
+  const manifest = read("manifest.json");
+  const icon = read("icon.svg");
+  assert.match(html, /<h1>Masjid Al-Sunnah<\/h1>/);
+  assert.match(html, /id="language" class="header-language als-language"/);
+  assert.match(html, /src="icon\.svg" alt="Emblema de Masjid Al-Sunnah"/);
+  assert.match(auth, /src="icon\.svg" alt="Emblema de Masjid Al-Sunnah"/);
+  assert.match(manifest, /"name": "Masjid Al-Sunnah"/);
+  assert.match(icon, /viewBox="0 0 512 512"/);
+  assert.doesNotMatch(icon, /الجمعية|السنة/);
+});
+
+test("el cambio de idioma mantiene sincronizados el Mushaf y las traducciones adicionales", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  const extras = read("traducciones-extra.js");
+  const html = read("index.html");
+  assert.match(language, /localStorage\.setItem\("als_mushaf_language", lang\)/);
+  assert.match(language, /window\.alsSetLanguage = saveLanguage/);
+  assert.match(extras, /window\.ALS_EXTRA_TRANSLATIONS/);
+  assert.match(html, /traducciones-extra\.js/);
+});
+
+test("Adhkar presenta un elemento cada vez, admite deslizamiento y sincroniza los contadores", () => {
+  const flow = read("adhkar-flow.js");
+  const html = read("index.html");
+  assert.match(flow, /touchstart/);
+  assert.match(flow, /touchend/);
+  assert.match(flow, /data-adhkar-count/);
+  assert.match(flow, /from\("adhkar_progress"\)/);
+  assert.match(html, /adhkar-flow\.js/);
+});
+
+test("los ajustes permiten configurar avisos individualmente y el worker los respeta", () => {
+  const ui = read("prayer-options-ui.js");
+  const worker = read("supabase/functions/prayer-reminders/index.ts");
+  const html = read("index.html");
+  assert.match(ui, /prayer_options/);
+  assert.match(ui, /Fajr.*Shuruq.*Dhuhr.*Asr.*Maghrib.*Isha/);
+  assert.match(worker, /prayer_options/);
+  assert.match(worker, /timingKey = prayer === "Shuruq" \? "Sunrise"/);
+  assert.match(html, /prayer-options-ui\.js/);
+});
+
+test("los avisos programados usan su destino, y publicaciones/eventos muestran autor y permiten abrir el elemento", () => {
+  const push = read("supabase/functions/push-notifications/index.ts");
+  const content = read("comunidad-contenido.js");
+  const forum = read("comunidad-foro.js");
+  assert.match(push, /url: notification\.target_url \|\| "\.\/"/);
+  assert.match(content, /author:profiles!announcements_created_by_fkey/);
+  assert.match(content, /author:profiles!events_created_by_fkey/);
+  assert.match(content, /data-item-id/);
+  assert.match(forum, /avatar_url/);
+  assert.match(forum, /article\.dataset\.itemId=post\.id/);
+});
+
+test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () => {
+  const roles = read("roles-insignias.js");
+  const reciters = read("recitadores.js");
+  assert.match(roles, /canonicalRole\(memberRow\.role\) !== canonicalRole\(removeRole\.value\)/);
+  assert.match(reciters, /\.in\("role",\["recitador","reciter"\]\)/);
+});
+
+test("la elección de género se oculta después de guardarse y el rol recitador tiene etiqueta canónica",()=>{const auth=read("auth-mezquita.js");assert.match(auth,/if \(profile\.gender === "unspecified"\)/);assert.match(auth,/profile\.gender === "male" \|\| profile\.gender === "female"/);assert.match(auth,/recitador: "Recitador"/);});
+test("el podio de asistencia aplica oro, plata y bronce a los tres primeros",()=>{const gps=read("visitas-gps.js");const html=read("index.html");assert.match(gps,/rank_position\) === 1 \? " first"/);assert.match(gps,/rank_position\) === 2 \? " second"/);assert.match(gps,/rank_position\) === 3 \? " third"/);assert.match(html,/\.rank-row\.first\{background:linear-gradient\(110deg,#fff5cf,#fff\)/);});
+
+test("el progreso de Adhkar se separa por categoría y día de Madrid",()=>{const flow=read("adhkar-flow.js");const renderer=read("mejoras-golden.js");const migration=read("supabase/migrations/20261218160000_adhkar_daily_progress.sql");assert.match(flow,/progress_date:progressDate/);assert.match(flow,/eq\("progress_date",today\)/);
+  assert.match(flow,/localStorage\.setItem\("adhkar_count_"\+category\+\"_"/);
+  assert.match(flow,/if\(!loadingProgress\)void loadProgress\(\)/);assert.match(flow,/adhkar_count_\"\+category\+\"_/);assert.match(renderer,/adhkar_count_\" \+ tab \+ \"_/);assert.match(migration,/add column if not exists progress_date date/);});
+
+test("la pantalla inicial da la bienvenida y ofrece modo invitado de solo lectura",()=>{
+  const html=read("index.html");
+  const auth=read("auth-mezquita.js");
+  const language=read("actualizacion-integral-alsunnah.js");
+  assert.match(html,/id="home-welcome-card"/);
+  assert.match(html,/As-salamu alaykum/);
+  assert.match(auth,/id="auth-guest"/);
+  assert.match(auth,/#als-guest-banner\[hidden\]\{display:none!important\}/);
+  assert.match(auth,/als_guest_mode/);
+  assert.match(auth,/window\.ALS_GUEST_MODE/);
+  assert.match(auth,/applyGuestReadOnly/);
+  assert.match(auth,/data-go\],#als-guest-exit,#language/);
+  assert.match(language,/"Entrar como invitado · Solo lectura":"Continue as guest · Read only"/);
+  assert.match(language,/"Entrar como invitado · Solo lectura":"الدخول كضيف · مشاهدة فقط"/);
+});
+
+test("el modo invitado no permite acceder a funciones privadas ni modificar datos",()=>{
+  const auth=read("auth-mezquita.js");
+  const html=read("index.html");
+  assert.match(html,/window\.ALS_GUEST_MODE&&\["tasbih","prayers","podiums","qibla","community","settings"\]/);
+  assert.match(auth,/event\.stopImmediatePropagation\(\)/);
+  assert.match(auth,/\["home","quran","adhkar"\]\.includes\(navigation\.dataset\.go\)/);
+  assert.match(auth,/control\.disabled = true/);
+  assert.match(auth,/El directorio, el foro, los avisos y los eventos están reservados a miembros registrados/);
+});
+
+test("el traductor vuelve a traducir texto dinámico y etiquetas de ajustes en los tres idiomas",()=>{
+  const language=read("actualizacion-integral-alsunnah.js");
+  assert.match(language,/characterData:true/);
+  assert.match(language,/attributes:true,attributeFilter:\["placeholder","aria-label","title"\]/);
+  for(const phrase of ["Avisos por oración","Apariencia del Mushaf","Idioma de traducción","Abrir ajustes avanzados del Mushaf"]) {
+    assert.ok(language.includes('"'+phrase+'"'),"Falta traducción para "+phrase);
+  }
+  assert.match(language,/"Avisos por oración":"Prayer-by-prayer alerts"/);
+  assert.match(language,/"Avisos por oración":"تنبيهات لكل صلاة"/);
 });

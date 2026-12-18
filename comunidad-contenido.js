@@ -111,6 +111,19 @@
 
   function contentCard(item, kind, admin) {
     const card = el("article", undefined, "als-content-card");
+    card.dataset.itemId = item.id;
+    const author = item.author || null;
+    if (author) {
+      const byline = el("div", undefined, "als-content-author");
+      byline.style.cssText = "display:flex;align-items:center;gap:9px;margin-bottom:10px";
+      if (author.avatar_url) {
+        const avatar = el("img"); avatar.src = author.avatar_url; avatar.alt = ""; avatar.loading = "lazy";
+        avatar.style.cssText = "width:38px;height:38px;border-radius:50%;object-fit:cover"; byline.append(avatar);
+      } else { const avatar = el("span", "👤"); avatar.style.cssText = "width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e8efe9"; byline.append(avatar); }
+      const identity = el("div"); identity.append(el("strong", author.display_name || "Miembro"));
+      const role = author.role === "admin" || author.role === "superadmin" ? "Administrador" : author.role === "recitador" || author.role === "reciter" ? "Recitador" : "Miembro";
+      identity.append(el("div", t(role), "als-content-meta")); byline.append(identity); card.append(byline);
+    }
     card.append(el("h3", item.title));
     if (kind === "announcement") {
       card.append(el("p", "Tema: " + (item.topic || "General"), "als-content-meta"));
@@ -145,7 +158,7 @@
     const admin = await isAdmin();
     if (admin) buildAnnouncementForm(host, editing);
     const query = client.from("announcements")
-      .select("id,title,body,language,topic,published,published_at,created_at")
+      .select("id,title,body,language,topic,published,published_at,created_at,created_by,author:profiles!announcements_created_by_fkey(display_name,role,avatar_url)")
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
     if (!admin) query.eq("published", true);
@@ -225,7 +238,7 @@
     const admin = await isAdmin();
     if (admin) buildEventForm(host, editing);
     const { data, error } = await client.from("events")
-      .select("id,title,description,starts_at,ends_at,location,created_at")
+      .select("id,title,description,starts_at,ends_at,location,created_at,created_by,author:profiles!events_created_by_fkey(display_name,role,avatar_url)")
       .order("starts_at", { ascending: true });
     if (error) { host.append(el("p", "No se pudieron cargar los eventos: " + error.message, "muted")); return; }
     const list = el("div");
@@ -312,6 +325,14 @@
     });
     if ($("announcements")?.classList.contains("show")) void loadAnnouncements();
     if ($("events")?.classList.contains("show")) void loadEvents();
+    const params = new URLSearchParams(location.search);
+    const targetView = params.get("view");
+    const targetId = params.get("event") || params.get("announcement") || params.get("message");
+    if (["events","announcements","community"].includes(targetView)) {
+      navigate(targetView);
+      if (targetView === "events" && targetId) setTimeout(() => document.querySelector('#als-events-content [data-item-id="' + CSS.escape(targetId) + '"]')?.scrollIntoView({behavior:"smooth",block:"center"}), 900);
+      if (targetView === "announcements" && targetId) setTimeout(() => document.querySelector('#als-announcements-content [data-item-id="' + CSS.escape(targetId) + '"]')?.scrollIntoView({behavior:"smooth",block:"center"}), 900);
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });

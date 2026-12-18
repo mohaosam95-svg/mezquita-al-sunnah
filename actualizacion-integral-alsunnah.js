@@ -12,6 +12,24 @@
   const dictionaries = {
     en: {
       "Servicios de la mezquita":"Mosque services",
+      "Avisos por oración":"Prayer-by-prayer alerts",
+      "Activa por separado el aviso diez minutos antes y el aviso al comenzar cada horario.":"Individually enable the reminder ten minutes before and when each prayer time begins.",
+      "10 min antes":"10 min before",
+      "A la hora":"At prayer time",
+      "Guardando preferencias…":"Saving preferences…",
+      "Preferencias individuales guardadas en tu cuenta.":"Individual preferences saved to your account.",
+      "No se pudieron guardar:":"Could not save:",
+      "Apariencia del Mushaf":"Mushaf appearance",
+      "Claro":"Light",
+      "Oscuro":"Dark",
+      "Idioma de traducción":"Translation language",
+      "Español":"Spanish",
+      "Recitador":"Reciter",
+      "Abrir ajustes avanzados del Mushaf":"Open advanced Mushaf settings",
+      "Abre primero el Mushaf y vuelve a intentarlo.":"Open the Mushaf first and try again.",
+      "Guarda el aspecto, el idioma de traducción y el recitador que prefieres para la lectura.":"Save your preferred reading appearance, translation language and reciter.",
+      "As-salamu alaykum":"As-salamu alaykum",
+      "Te damos la bienvenida a Masjid Al-Sunnah, la mezquita de nuestra comunidad en Valdepeñas. Aquí encontrarás horarios de oración, Corán, adhkar y recursos de nuestra comunidad.":"Welcome to Masjid Al-Sunnah, our community mosque in Valdepeñas. Here you will find prayer times, Quran, adhkar and community resources.",
       "Elige tu dhikr y tu objetivo":"Choose your dhikr and target",
       "Mis rezos":"My prayers",
       "Mis cinco rezos":"My five prayers",
@@ -40,6 +58,14 @@
       "Crear una cuenta nueva":"Create a new account",
       "He olvidado mi contraseña":"I forgot my password",
       "Bienvenido a nuestra comunidad":"Welcome to our community",
+      "Un espacio para la oración, el Corán, los adhkar y la vida de nuestra comunidad en Valdepeñas.":"A place for prayer, the Quran, adhkar and our community life in Valdepeñas.",
+      "O también puedes":"Or you can also",
+      "Entrar como invitado · Solo lectura":"Continue as guest · Read only",
+      "👁️ Modo invitado · Solo lectura":"👁️ Guest mode · Read only",
+      "El modo invitado es solo de lectura. Inicia sesión para utilizar esta función.":"Guest mode is read-only. Sign in to use this feature.",
+      "Inicia sesión":"Sign in",
+      "El directorio, el foro, los avisos y los eventos están reservados a miembros registrados.":"The directory, forum, announcements and events are for registered members only.",
+      "Inicia sesión para acceder a las funciones de la comunidad.":"Sign in to access community features.",
       "Siempre":"All time",
       "Este mes":"This month",
       "Hoy":"Today",
@@ -159,6 +185,24 @@
     },
     ar: {
       "Servicios de la mezquita":"خدمات المسجد",
+      "Avisos por oración":"تنبيهات لكل صلاة",
+      "Activa por separado el aviso diez minutos antes y el aviso al comenzar cada horario.":"فعّل بشكل منفصل التنبيه قبل عشر دقائق وعند دخول وقت كل صلاة.",
+      "10 min antes":"قبل ١٠ دقائق",
+      "A la hora":"عند دخول الوقت",
+      "Guardando preferencias…":"جارٍ حفظ التفضيلات…",
+      "Preferencias individuales guardadas en tu cuenta.":"تم حفظ التفضيلات الفردية في حسابك.",
+      "No se pudieron guardar:":"تعذر الحفظ:",
+      "Apariencia del Mushaf":"مظهر المصحف",
+      "Claro":"فاتح",
+      "Oscuro":"داكن",
+      "Idioma de traducción":"لغة الترجمة",
+      "Español":"الإسبانية",
+      "Recitador":"القارئ",
+      "Abrir ajustes avanzados del Mushaf":"فتح إعدادات المصحف المتقدمة",
+      "Abre primero el Mushaf y vuelve a intentarlo.":"افتح المصحف أولاً ثم حاول مرة أخرى.",
+      "Guarda el aspecto, el idioma de traducción y el recitador que prefieres para la lectura.":"احفظ المظهر ولغة الترجمة والقارئ المفضل للقراءة.",
+      "As-salamu alaykum":"السلام عليكم",
+      "Te damos la bienvenida a Masjid Al-Sunnah, la mezquita de nuestra comunidad en Valdepeñas. Aquí encontrarás horarios de oración, Corán, adhkar y recursos de nuestra comunidad.":"مرحباً بك في مسجد السنة، مسجد مجتمعنا في فالديبيناس. ستجد هنا مواقيت الصلاة والقرآن والأذكار وموارد المجتمع.",
       "Elige tu dhikr y tu objetivo":"اختر الذكر والهدف",
       "Mis rezos":"صلواتي",
       "Mis cinco rezos":"صلواتي الخمس",
@@ -187,6 +231,14 @@
       "Crear una cuenta nueva":"إنشاء حساب جديد",
       "He olvidado mi contraseña":"نسيت كلمة المرور",
       "Bienvenido a nuestra comunidad":"مرحباً بك في مجتمعنا",
+      "Un espacio para la oración, el Corán, los adhkar y la vida de nuestra comunidad en Valdepeñas.":"مساحة للصلاة والقرآن والأذكار وحياة مجتمعنا في فالديبيناس.",
+      "O también puedes":"أو يمكنك أيضاً",
+      "Entrar como invitado · Solo lectura":"الدخول كضيف · مشاهدة فقط",
+      "👁️ Modo invitado · Solo lectura":"👁️ وضع الضيف · مشاهدة فقط",
+      "El modo invitado es solo de lectura. Inicia sesión para utilizar esta función.":"وضع الضيف للمشاهدة فقط. سجّل الدخول لاستخدام هذه الميزة.",
+      "Inicia sesión":"تسجيل الدخول",
+      "El directorio, el foro, los avisos y los eventos están reservados a miembros registrados.":"الدليل والمنتدى والإعلانات والفعاليات مخصصة للأعضاء المسجلين.",
+      "Inicia sesión para acceder a las funciones de la comunidad.":"سجّل الدخول للوصول إلى وظائف المجتمع.",
       "Siempre":"كل الوقت",
       "Este mes":"هذا الشهر",
       "Hoy":"اليوم",
@@ -1109,6 +1161,8 @@
       ? "Result: " + match[1] + " sends accepted, " + match[2] + " failures, " + match[3] + " expired subscriptions and " + match[4] + " devices found."
       : "النتيجة: تم قبول " + match[1] + " عملية إرسال، و" + match[2] + " إخفاقات، و" + match[3] + " اشتراكات منتهية، والعثور على " + match[4] + " أجهزة.";
 
+    const extra = window.ALS_EXTRA_TRANSLATIONS && window.ALS_EXTRA_TRANSLATIONS[lang];
+    if (extra && Object.prototype.hasOwnProperty.call(extra, source)) return extra[source];
     return source;
   }
 
@@ -1164,6 +1218,7 @@
 
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    localStorage.setItem("als_mushaf_language", lang);
 
     const placeholders = {
       es: ["Correo electrónico","Contraseña"],
@@ -1179,6 +1234,8 @@
   async function saveLanguage(lang) {
     if (!["es","en","ar"].includes(lang)) return;
     localStorage.setItem(LANG_KEY, lang);
+    localStorage.setItem("als_mushaf_language", lang);
+    localStorage.setItem("als_idioma", lang);
     document.querySelectorAll(".als-language").forEach(s => s.value = lang);
     translatePage();
 
@@ -1252,6 +1309,9 @@
       settings.append(card);
     }
   }
+
+  window.alsRefreshTranslations = translatePage;
+  window.alsSetLanguage = saveLanguage;
 
   async function loadProfileLanguage() {
     const client = window.mezquitaSupabase;
@@ -1375,7 +1435,7 @@
       formatPrayerTimes();
       translatePage();
     });
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
 
     const client = window.mezquitaSupabase;
     if (client?.auth?.onAuthStateChange) {
