@@ -265,3 +265,16 @@ test("Los ajustes de Adhkar y Corán incluyen acceso a sus funciones", () => {
   assert.match(source, /addModuleLink\(panel, "adhkar", "Abrir Adhkar"\)/);
   assert.match(source, /addModuleLink\(panel, "quran", "Abrir el Corán y sus ajustes"\)/);
 });
+
+
+test("GitHub Pages no publica respaldos ni módulos antiguos no cargados", () => {
+  const workflow = read(".github/workflows/pages.yml");
+  for (const pattern of [
+    "--exclude '*antes*'",
+    "--exclude '*backup*'",
+    "--exclude '*bak*'",
+    "--exclude '*respaldo*'",
+    "--exclude '.gitignore'",
+    "--exclude 'seguridad-mezquita.js'"
+  ]) assert.ok(workflow.includes(pattern), "Falta exclusión pública: " + pattern);
+});
