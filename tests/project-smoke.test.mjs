@@ -768,7 +768,7 @@ test("los enlaces de OAuth y recuperación usan el dominio activo de la aplicaci
 test("la configuración de notificaciones incluye ejemplos visuales en los tres idiomas",()=>{
   const preferences=read("notification-preferences.js");
   assert.match(preferences,/als-notif-preview-list/);
-  assert.match(preferences,/No hay mensajes programados actualmente/);
+  assert.match(preferences,/Ejemplos visuales; no son mensajes programados/);
   assert.match(preferences,/previewPrayerTitle/);
   assert.match(preferences,/previewEventTitle/);
   assert.match(preferences,/previewForumTitle/);
