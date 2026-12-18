@@ -12,6 +12,8 @@ test("la APK mantiene un identificador Android estable y usa Chrome Custom Tabs"
   const activity = read("android/app/src/main/java/org/alsunnah/masjid/MainActivity.java");
   const manifest = read("android/app/src/main/AndroidManifest.xml");
   assert.match(gradle, /applicationId 'org\.alsunnah\.masjid'/);
+  assert.match(gradle, /versionCode =/);
+  assert.match(gradle, /versionName =/);
   assert.match(activity, /CustomTabsIntent/);
   assert.match(activity, /https:\/\/mohaosam95-svg\.github\.io\/mezquita-al-sunnah\//);
   assert.match(manifest, /android\.permission\.INTERNET/);
