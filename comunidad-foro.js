@@ -32,21 +32,11 @@
   function panel() {
     const section = $("community");
     if (!section || !section.querySelector(".member-directory")) return null;
-    let root = section.querySelector("#alsCommunityExtras");
+    let root = document.getElementById("alsCommunityExtras");
     if (root) return root;
 
     root = el("div");
     root.id = "alsCommunityExtras";
-
-    const announcements = el("div", "als-box");
-    announcements.append(el("h3", "", "📢 Avisos de la mezquita"));
-    announcements.append(el("div", "als-empty", "Cargando avisos…"));
-    announcements.lastChild.id = "alsAnnouncements";
-
-    const events = el("div", "als-box");
-    events.append(el("h3", "", "📅 Próximos eventos"));
-    events.append(el("div", "als-empty", "Cargando eventos…"));
-    events.lastChild.id = "alsEvents";
 
     const forum = el("div", "als-box");
     forum.append(el("h3", "", "💬 Foro de la comunidad"));
@@ -71,80 +61,9 @@
     forum.append(form, el("div", "", "Cargando publicaciones…"));
     forum.lastChild.id = "alsForumPosts";
 
-    root.append(announcements, events, forum);
+    root.append(forum);
     section.append(root);
     return root;
-  }
-
-  async function loadAnnouncements(client) {
-    const box = $("alsAnnouncements");
-    if (!box) return;
-
-    const { data, error } = await client
-      .from("announcements")
-      .select("id,title,body,published_at,created_at")
-      .eq("published", true)
-      .order("published_at", { ascending: false })
-      .limit(30);
-
-    box.replaceChildren();
-
-    if (error) {
-      box.append(el("p", "als-empty", "No se pudieron cargar los avisos."));
-      console.error(error);
-      return;
-    }
-
-    if (!data || !data.length) {
-      box.append(el("p", "als-empty", "Todavía no hay avisos publicados."));
-      return;
-    }
-
-    data.forEach(item => {
-      const article = el("article", "als-post");
-      article.append(el("strong", "", item.title || "Aviso"));
-      article.append(el("p", "als-body", item.body || ""));
-      article.append(el("small", "muted",
-        new Date(item.published_at || item.created_at).toLocaleString("es-ES")));
-      box.append(article);
-    });
-  }
-
-  async function loadEvents(client) {
-    const box = $("alsEvents");
-    if (!box) return;
-
-    const { data, error } = await client
-      .from("events")
-      .select("id,title,description,starts_at,location")
-      .gte("starts_at", new Date().toISOString())
-      .order("starts_at", { ascending: true })
-      .limit(30);
-
-    box.replaceChildren();
-
-    if (error) {
-      box.append(el("p", "als-empty", "No se pudieron cargar los eventos."));
-      console.error(error);
-      return;
-    }
-
-    if (!data || !data.length) {
-      box.append(el("p", "als-empty", "No hay próximos eventos."));
-      return;
-    }
-
-    data.forEach(item => {
-      const article = el("article", "als-post");
-      article.append(el("strong", "", item.title || "Evento"));
-      if (item.description) {
-        article.append(el("p", "als-body", item.description));
-      }
-      const date = new Date(item.starts_at).toLocaleString("es-ES");
-      article.append(el("small", "muted",
-        date + (item.location ? " · " + item.location : "")));
-      box.append(article);
-    });
   }
 
   async function loadForum(client, user) {
@@ -221,11 +140,7 @@
       const user = data.session && data.session.user;
       if (!user) return;
 
-      await Promise.all([
-        loadAnnouncements(client),
-        loadEvents(client),
-        loadForum(client, user)
-      ]);
+      await loadForum(client, user);
     } catch (error) {
       console.error("Comunidad:", error);
     } finally {
