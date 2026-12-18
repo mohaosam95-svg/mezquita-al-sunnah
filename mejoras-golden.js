@@ -768,15 +768,12 @@
       const visible = items.filter(item => item.tabs.includes(tab));
 
       list.innerHTML = visible.map(item => {
-        const key = "adhkar_count_" + item.id + "_" + dayStamp();
+        const key = "adhkar_count_" + tab + "_" + item.id + "_" + dayStamp();
         let count = Number(local.get(key, -1));
 
         if (!Number.isFinite(count) || count < 0) {
-          const oldTabs = ["morning", "evening", "general", "after-prayer"];
-          count = oldTabs.reduce((max, oldTab) => {
-            const oldKey = "adhkar_count_" + item.id + "_" + oldTab + "_" + dayStamp();
-            return Math.max(max, Number(local.get(oldKey, 0)) || 0);
-          }, 0);
+          const legacyKey = "adhkar_count_" + item.id + "_" + dayStamp();
+          count = Math.max(0, Number(local.get(legacyKey, 0)) || 0);
           local.set(key, count);
         }
 
@@ -835,7 +832,7 @@
       const item = items.find(entry => entry.id === id);
       if (!item) return;
 
-      const key = "adhkar_count_" + id + "_" + dayStamp();
+      const key = "adhkar_count_" + tab + "_" + id + "_" + dayStamp();
       let count = Math.max(0, Number(local.get(key, 0)) || 0);
 
       if (countButton) {
