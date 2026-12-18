@@ -37,6 +37,8 @@ public class AdhanSetupActivity extends Activity {
     private String selectedVoice = "mishary_dubai";
     private double latitude = Double.NaN;
     private double longitude = Double.NaN;
+    private int selectedMethod = 3;
+    private int selectedSchool = 0;
     private boolean notificationPrompted = false;
     private boolean exactAlarmPrompted = false;
     private LocationManager locationManager;
@@ -78,7 +80,7 @@ public class AdhanSetupActivity extends Activity {
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(58)));
 
         TextView details = new TextView(this);
-        details.setText("La APK puede reproducir la grabación completa aunque cierres la web. Se programan Fajr, Dhuhr, Asr, Maghrib e Isha con el método Liga Mundial Islámica. Necesita conexión a Internet para transmitir el audio.");
+        details.setText("La APK puede reproducir la grabación completa aunque cierres la web. Se programan Fajr, Dhuhr, Asr, Maghrib e Isha con la ubicación, el método y la escuela jurídica elegidos en la web. Necesita conexión a Internet para transmitir el audio.");
         details.setTextSize(15);
         details.setTextColor(0xFF4F6254);
         details.setGravity(Gravity.CENTER);
@@ -135,6 +137,16 @@ public class AdhanSetupActivity extends Activity {
         String voice = data.getQueryParameter("voice");
         if (PrayerAlarmScheduler.isSupportedVoice(voice)) selectedVoice = voice;
         try {
+            String method = data.getQueryParameter("method");
+            String school = data.getQueryParameter("school");
+            if (method != null) {
+                int parsedMethod = Integer.parseInt(method);
+                if (parsedMethod >= 0 && parsedMethod <= 99) selectedMethod = parsedMethod;
+            }
+            if (school != null) {
+                int parsedSchool = Integer.parseInt(school);
+                if (parsedSchool == 0 || parsedSchool == 1) selectedSchool = parsedSchool;
+            }
             String lat = data.getQueryParameter("lat");
             String lon = data.getQueryParameter("lon");
             if (lat != null && lon != null) {
@@ -281,7 +293,7 @@ public class AdhanSetupActivity extends Activity {
         latitude = lat;
         longitude = lon;
         statusText.setText("Calculando los horarios de oración…");
-        PrayerAlarmScheduler.enable(this, lat, lon, selectedVoice,
+        PrayerAlarmScheduler.enable(this, lat, lon, selectedVoice, selectedMethod, selectedSchool,
             message -> runOnUiThread(() -> statusText.setText(message)));
     }
 
