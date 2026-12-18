@@ -3,16 +3,18 @@ const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo-alsunnah.jpg",
   "./icon.svg",
+  "./logo-alsunnah.jpg",
   "./mejoras-golden.js?v=20261218-audit2",
-  "./auth-mezquita.js?v=20261218-login-logo2",
+  "./auth-mezquita.js?v=20261218-masjid-brand1",
+  "./adhkar-flow.js?v=20261218-flow2",
   "./comunidad-foro.js?v=20261218-group-chat1",
   "./recitadores.js?v=20261218-reciter-photos1",
   "./visitas-gps.js?v=20261218-session-guard1",
   "./podios-sincronizados.js?v=20261218-prayer-queue1",
   "./integracion-total.js?v=20261218-audit1",
-  "./actualizacion-integral-alsunnah.js?v=20261218-language9",
+  "./actualizacion-integral-alsunnah.js?v=20261218-language11",
+  "./traducciones-extra.js?v=20261218-language1",
   "./cargando-global.js",
   "./podios-vistas.js?v=20261218-audit1",
   "./quran-vector-engine.bundle.js",
@@ -20,9 +22,11 @@ const FILES = [
   "./quran-mushaf-interacciones.js?v=20261218-mushaf-translate1",
   "./admin-herramientas.js?v=20261218-single-notice1",
   "./roles-insignias.js?v=20261218-admin-self-role1",
-  "./ajustes-categorias-v2.js?v=20261218-settings-fix5",
-  "./push-client.js?v=20261218-audit1",
-  "./prayer-notification-settings.js?v=20261218-audit1",
+  "./quran-settings-ui.js?v=20261218-quran1",
+  "./ajustes-categorias-v2.js?v=20261218-settings-fix6",
+  "./push-client.js?v=20261218-audit2",
+  "./prayer-notification-settings.js?v=20261218-audit2",
+  "./prayer-options-ui.js?v=20261218-options1",
   "./adhkar-preferences.js?v=20261218-audit1",
   "./comunidad-contenido.js?v=20261218-publication-topics1"
 ];
@@ -40,7 +44,7 @@ self.addEventListener("activate", event => {
     caches.keys()
       .then(keys => Promise.all(
         keys.filter(key =>
-          key.startsWith("al-sunnah-shell-") && key !== CACHE
+          (key.startsWith("masjid-al-sunnah-shell-") || key.startsWith("al-sunnah-shell-")) && key !== CACHE
         ).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
