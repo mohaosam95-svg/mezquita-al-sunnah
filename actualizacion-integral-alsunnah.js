@@ -92,7 +92,9 @@
       "No se pudo identificar tu correo.":"Could not identify your email address.",
       "Te hemos enviado un enlace para cambiar la contraseña.":"We sent you a link to change your password.",
       "No se pudo enviar el enlace:":"Could not send the link:",
-      "No se pudo actualizar la contraseña:":"Could not update the password:"
+      "No se pudo actualizar la contraseña:":"Could not update the password:",
+      "Sesión iniciada como:":"Signed in as:",
+      "Mantén tu sesión abierta en este dispositivo y ciérrala cuando quieras desde aquí.":"Keep your session open on this device and sign out here whenever you want."
     },
     ar: {
       "Servicios de la mezquita":"خدمات المسجد",
@@ -177,7 +179,9 @@
       "No se pudo identificar tu correo.":"تعذر تحديد بريدك الإلكتروني.",
       "Te hemos enviado un enlace para cambiar la contraseña.":"أرسلنا إليك رابطاً لتغيير كلمة المرور.",
       "No se pudo enviar el enlace:":"تعذر إرسال الرابط:",
-      "No se pudo actualizar la contraseña:":"تعذر تحديث كلمة المرور:"
+      "No se pudo actualizar la contraseña:":"تعذر تحديث كلمة المرور:",
+      "Sesión iniciada como:":"تم تسجيل الدخول باسم:",
+      "Mantén tu sesión abierta en este dispositivo y ciérrala cuando quieras desde aquí.":"يمكنك إبقاء جلستك مفتوحة على هذا الجهاز وتسجيل الخروج من هنا متى شئت."
     }
   };
 
