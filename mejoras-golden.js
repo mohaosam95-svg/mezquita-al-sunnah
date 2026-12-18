@@ -752,10 +752,14 @@
     let tab = "morning";
 
   function dayStamp() {
-    const d = new Date();
-    return d.getFullYear() + "-" +
-      String(d.getMonth() + 1).padStart(2, "0") + "-" +
-      String(d.getDate()).padStart(2, "0");
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const get = type => parts.find(part => part.type === type)?.value || "";
+    return `${get("year")}-${get("month")}-${get("day")}`;
   }
 
     const list = $("gAdhkarList");
@@ -782,11 +786,11 @@
 
         return `
           <article class="g-dua" data-adhkar-card="${item.id}">
-            <div class="g-arabic" dir="rtl">${item.arabic}</div>
-            <p><strong>${item.transliteration}</strong></p>
-            <p>${item.meaning}</p>
-            <p class="g-muted">${item.benefit}</p>
-            <p class="g-muted">Referencia: <a href="${item.url}" target="_blank" rel="noopener">${item.source}</a></p>
+            <div class="g-arabic" data-adhkar-part="arabic" dir="rtl">${item.arabic}</div>
+            <p data-adhkar-part="transliteration"><strong>${item.transliteration}</strong></p>
+            <p data-adhkar-part="translation">${item.meaning}</p>
+            <p class="g-muted" data-adhkar-part="benefit">${item.benefit}</p>
+            <p class="g-muted" data-adhkar-part="reference">Referencia: <a href="${item.url}" target="_blank" rel="noopener">${item.source}</a></p>
             <div class="g-row">
               <span>Tu progreso</span>
               <strong>${count} / ${item.goal}</strong>
