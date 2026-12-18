@@ -167,8 +167,8 @@ begin
   if not v_poll.allow_multiple and cardinality(p_option_ids)<>1 then
     raise exception 'Esta votación solo permite una respuesta.';
   end if;
-  select count(*),count(distinct x) into v_option_count,v_distinct_count
-    from unnest(p_option_ids) as x;
+  select count(*),count(distinct selected.option_id) into v_option_count,v_distinct_count
+    from unnest(p_option_ids) as selected(option_id);
   if v_option_count<>v_distinct_count then raise exception 'Has repetido una opción.'; end if;
   select count(*) into v_option_count from public.community_poll_options
     where poll_id=p_poll_id and id=any(p_option_ids);
@@ -225,3 +225,34 @@ revoke all on function public.get_community_poll_results(uuid) from public,anon;
 grant execute on function public.get_community_poll_results(uuid) to authenticated;
 
 grant select on public.community_polls,public.community_poll_options,public.community_poll_votes to authenticated;
+
+create or replace function public.get_community_poll_voters(p_poll_id uuid)
+returns table(option_id uuid,option_text text,voter_name text)
+language plpgsql
+stable
+security definer
+set search_path=''
+as $function$
+declare v_poll public.community_polls%rowtype;
+begin
+  if auth.uid() is null or not private.is_admin() then
+    raise exception 'Solo la administración puede consultar los nombres.';
+  end if;
+  select * into v_poll from public.community_polls where id=p_poll_id and published;
+  if not found then raise exception 'Votación no encontrada.'; end if;
+  if v_poll.anonymous then raise exception 'Esta votación es anónima.'; end if;
+  return query
+    select o.id,o.option_text,
+      coalesce(nullif(btrim(concat_ws(' ',p.first_name,p.last_name)),''),p.display_name,'Miembro')
+    from public.community_poll_votes v
+    cross join lateral unnest(v.selected_option_ids) as selected(option_id)
+    join public.community_poll_options o on o.id=selected.option_id and o.poll_id=p_poll_id
+    left join public.profiles p on p.id=v.user_id
+    where v.poll_id=p_poll_id
+    order by o.sort_order,v.created_at;
+end;
+$function$;
+revoke all on function public.get_community_poll_voters(uuid) from public,anon;
+grant execute on function public.get_community_poll_voters(uuid) to authenticated;
+
+grant select,insert,update,delete on public.community_polls,public.community_poll_options to authenticated;
