@@ -56,7 +56,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: location\.origin \+ location\.pathname/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-google1/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-google3/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -222,4 +222,14 @@ test("el Service Worker incluye recepción de Web Push", () => {
   const sw = read("sw.js");
   assert.match(sw, /addEventListener\(["']push["']/);
   assert.match(sw, /showNotification/);
+});
+
+
+test("Administración no aparece en ajustes para miembros", () => {
+  const source = read("ajustes-categorias-v2.js");
+  assert.match(source, /button\.dataset\.category = category\.id/);
+  assert.match(source, /if \(category\.id === "admin"\) button\.hidden = true/);
+  assert.match(source, /refreshAdminVisibility/);
+  assert.match(source, /adminButton\.hidden = !allowed/);
+  assert.match(source, /category\.id === "admin" &&[\s\S]*?\.hidden\) return/);
 });
