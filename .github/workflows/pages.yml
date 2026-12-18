@@ -42,7 +42,17 @@ jobs:
             --exclude 'package.json' \
             --exclude 'package-lock.json' \
             --exclude 'pnpm-lock.yaml' \
-            --exclude 'yarn.lock'
+            --exclude 'yarn.lock' \
+            --exclude '.respaldo*/' \
+            --exclude '*antes*' \
+            --exclude '*backup*' \
+            --exclude '*bak*' \
+            --exclude '*respaldo*' \
+            --exclude '*.py' \
+            --exclude '*.log' \
+            --exclude '= Path*' \
+            --exclude 'tash apply*' \
+            --exclude 'eño de brújula*'
           touch dist/.nojekyll
           test -s dist/index.html
           test -s dist/manifest.json
