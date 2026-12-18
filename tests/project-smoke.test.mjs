@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v31/);
+  assert.match(sw, /masjid-al-sunnah-shell-v32/);
 });
 
 
@@ -737,4 +737,16 @@ test("el contenido dinámico del foro y tablón se traduce al idioma de la aplic
   assert.match(forum,/dataset\.alsTranslate="true"/);
   assert.match(content,/dataset\.alsTranslate = "true"/);
   assert.match(content,/author\.display_name/);
+});
+
+test("los ajustes dependientes solo aparecen cuando su opción principal está activa",()=>{
+  const notification=read("notification-preferences.js");
+  const prayer=read("prayer-options-ui.js");
+  const prayerSettings=read("prayer-notification-settings.js");
+  const adhkar=read("adhkar-preferences.js");
+  assert.match(notification,/alsNotifCustomLanguage.*hidden/);
+  assert.match(prayer,/box\.hidden=!before&&!onTime/);
+  assert.match(prayerSettings,/node\.hidden=!active/);
+  assert.match(adhkar,/sizeWrap\.hidden = prefs\.show_arabic === false/);
+  assert.match(notification,/upsert\(\{user_id:data\.user\.id/);
 });
