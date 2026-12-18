@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v23/);
+  assert.match(sw, /masjid-al-sunnah-shell-v24/);
 });
 
 
@@ -629,7 +629,8 @@ test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () =
 test("la elección de género se oculta después de guardarse y el rol recitador tiene etiqueta canónica",()=>{const auth=read("auth-mezquita.js");assert.match(auth,/if \(profile\.gender === "unspecified"\)/);assert.match(auth,/profile\.gender === "male" \|\| profile\.gender === "female"/);assert.match(auth,/recitador: "Recitador"/);});
 test("el podio de asistencia aplica oro, plata y bronce a los tres primeros",()=>{const gps=read("visitas-gps.js");const html=read("index.html");assert.match(gps,/rank_position\) === 1 \? " first"/);assert.match(gps,/rank_position\) === 2 \? " second"/);assert.match(gps,/rank_position\) === 3 \? " third"/);assert.match(html,/\.rank-row\.first\{background:linear-gradient\(110deg,#fff5cf,#fff\)/);});
 
-test("el progreso de Adhkar se separa por categoría y día de Madrid",()=>{const flow=read("adhkar-flow.js");const renderer=read("mejoras-golden.js");const migration=read("supabase/migrations/20261218160000_adhkar_daily_progress.sql");assert.match(flow,/progress_date:progressDate/);assert.match(flow,/eq\("progress_date",today\)/);assert.match(flow,/als_adhkar_count_\"\+category\+\"_/);assert.match(renderer,/adhkar_count_\" \+ tab \+ \"_/);assert.match(migration,/add column if not exists progress_date date/);});
+test("el progreso de Adhkar se separa por categoría y día de Madrid",()=>{const flow=read("adhkar-flow.js");const renderer=read("mejoras-golden.js");const migration=read("supabase/migrations/20261218160000_adhkar_daily_progress.sql");assert.match(flow,/progress_date:progressDate/);assert.match(flow,/eq\("progress_date",today\)/);
+  assert.match(flow,/if\(!loadingProgress\)void loadProgress\(\)/);assert.match(flow,/adhkar_count_\"\+category\+\"_/);assert.match(renderer,/adhkar_count_\" \+ tab \+ \"_/);assert.match(migration,/add column if not exists progress_date date/);});
 
 test("la pantalla inicial da la bienvenida y ofrece modo invitado de solo lectura",()=>{
   const html=read("index.html");
