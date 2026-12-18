@@ -20,7 +20,7 @@ begin
     raise exception 'Debes iniciar sesión.';
   end if;
 
-  if p_event_id is null or p_delta not in (-1, 1) then
+  if p_event_id is null or p_delta is null or p_delta not in (-1, 1) then
     raise exception 'Registro de tasbih no válido.';
   end if;
 
