@@ -201,6 +201,22 @@ test("el traductor admite mensajes con cantidades variables y los tres idiomas",
 });
 
 
+test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sección", () => {
+  const forum = read("comunidad-foro.js");
+  const language = read("actualizacion-integral-alsunnah.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.ok(forum.includes('document.getElementById("alsCommunityExtras")'));
+  assert.ok(forum.includes("await loadForum(client, user)"));
+  assert.ok(!forum.includes("async function loadAnnouncements"));
+  assert.ok(!forum.includes("async function loadEvents"));
+  assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
+  assert.ok(html.includes("comunidad-foro.js?v=20261218-forum-fix1"));
+  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-forum-fix1"));
+  assert.ok(sw.includes("al-sunnah-shell-v12"));
+});
+
+
 test("la preferencia de idioma se mantiene separada por cuenta", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.match(language, /LANG_USER_KEY/);
