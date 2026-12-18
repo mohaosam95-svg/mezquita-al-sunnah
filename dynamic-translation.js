@@ -71,6 +71,9 @@
   }
   window.alsTranslateDynamicTexts=translateTexts;
   window.alsTranslateDynamicNodes=translateNodes;
+  document.getElementById("language")?.addEventListener("change",()=>{
+    document.querySelectorAll("#als-announcements-content,#als-events-content,#alsForumPosts").forEach(root=>void translateNodes(root));
+  });
   window.addEventListener("als:language-changed",()=>{
     document.querySelectorAll("[data-als-translate]").forEach(node=>{
       if(node.dataset.alsSource)node.textContent=node.dataset.alsSource;
