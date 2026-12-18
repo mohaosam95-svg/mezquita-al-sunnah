@@ -9,8 +9,7 @@
   };
   const audio = new Audio();
   audio.preload = "auto";
-  audio.crossOrigin = "anonymous";
-  let activeVoice = "";
+  let trimAudio = null;
   let audioContext = null;
   let analyser = null;
   let outputGain = null;
@@ -25,12 +24,17 @@
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return false;
     try {
+      if (!trimAudio) {
+        trimAudio = new Audio();
+        trimAudio.preload = "auto";
+        trimAudio.crossOrigin = "anonymous";
+      }
       if (!audioContext) {
         audioContext = new AudioContextClass();
         analyser = audioContext.createAnalyser();
         analyser.fftSize = 2048;
         outputGain = audioContext.createGain();
-        sourceNode = audioContext.createMediaElementSource(audio);
+        sourceNode = audioContext.createMediaElementSource(trimAudio);
         sourceNode.connect(analyser);
         analyser.connect(outputGain);
         outputGain.connect(audioContext.destination);
@@ -58,10 +62,10 @@
         if (found) {
           // Retrocede ligeramente para conservar el primer sonido y no cortar
           // el comienzo de ninguna sílaba.
-          audio.currentTime = Math.max(0, audio.currentTime - 0.07);
+          trimAudio.currentTime = Math.max(0, trimAudio.currentTime - 0.07);
           status("Silencio inicial omitido. Reproduciendo: " + VOICES[activeVoice].name + ".");
         } else {
-          audio.currentTime = 0;
+          trimAudio.currentTime = 0;
           status("No se pudo detectar el inicio automáticamente; reproduciendo la grabación completa.");
         }
         outputGain.gain.setTargetAtTime(1, audioContext.currentTime, 0.015);
@@ -98,6 +102,7 @@
     scanToken++;
     audio.pause();
     audio.currentTime = 0;
+    if (trimAudio) { trimAudio.pause(); trimAudio.currentTime = 0; }
     if (outputGain && audioContext) {
       outputGain.gain.cancelScheduledValues(audioContext.currentTime);
       outputGain.gain.setValueAtTime(1, audioContext.currentTime);
@@ -112,34 +117,55 @@
       status("El audio está desactivado o no hay una voz válida seleccionada.");
       return false;
     }
+
+    const needsTrim = TRIM_LEADING_SILENCE.has(select.value);
     try {
       scanToken++;
       const token = scanToken;
-      if (activeVoice !== select.value) {
-        audio.pause();
-        audio.src = voice.url;
-        audio.load();
-        activeVoice = select.value;
-      }
-      audio.currentTime = 0;
-      status("Cargando la grabación de " + voice.name + "…");
-      const needsTrim = TRIM_LEADING_SILENCE.has(select.value);
+
       if (needsTrim && prepareAudioGraph()) {
+        if (trimAudio.src !== voice.url) {
+          trimAudio.pause();
+          trimAudio.src = voice.url;
+          trimAudio.load();
+        }
+        trimAudio.currentTime = 0;
         await audioContext.resume();
         outputGain.gain.setValueAtTime(0, audioContext.currentTime);
-        await audio.play();
+        await trimAudio.play();
         status("Analizando el comienzo de " + voice.name + "…");
         await scanAndSkipLeadingSilence(token);
       } else {
-        if (outputGain && audioContext) {
-          outputGain.gain.setValueAtTime(1, audioContext.currentTime);
+        if (audio.src !== voice.url) {
+          audio.pause();
+          audio.src = voice.url;
+          audio.load();
         }
+        audio.currentTime = 0;
         await audio.play();
         status("Reproduciendo: " + voice.name + ".");
       }
       return true;
     } catch (error) {
-      console.error("No se pudo reproducir el Adhan:", error);
+      console.warn("No se pudo analizar el inicio del Adhan:", error);
+      if (needsTrim) {
+        try {
+          // Si el servidor no permite CORS para el análisis Web Audio,
+          // reproducimos el mismo archivo en un elemento normal sin CORS.
+          stopAdhan();
+          if (audio.src !== voice.url) {
+            audio.src = voice.url;
+            audio.load();
+          }
+          await audio.play();
+          status("Reproduciendo: " + voice.name + " (sin análisis del silencio inicial).");
+          return true;
+        } catch (fallbackError) {
+          console.error("Tampoco se pudo reproducir el audio de respaldo:", fallbackError);
+        }
+      } else {
+        console.error("No se pudo reproducir el Adhan:", error);
+      }
       status("No se pudo reproducir el audio. Comprueba la conexión e inténtalo de nuevo.", true);
       return false;
     }
@@ -148,7 +174,6 @@
   document.getElementById("stopAdhan")?.addEventListener("click", stopAdhan);
   document.getElementById("voice")?.addEventListener("change", () => {
     stopAdhan();
-    activeVoice = "";
     status(document.getElementById("voice")?.value === "silent"
       ? "El audio está desactivado."
       : "Voz seleccionada. Pulsa Escuchar para probarla.");
