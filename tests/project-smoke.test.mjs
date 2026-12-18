@@ -72,6 +72,13 @@ test("la preferencia de idioma se mantiene separada por cuenta", () => {
   assert.match(language, /profileLanguage \|\| "es"/);
 });
 
+test("no se montan lectores duplicados de Adhkar o Corán", () => {
+  const integration = read("integracion-total.js");
+  const golden = read("mejoras-golden.js");
+  assert.match(integration, /if \(window\.__ALSUNNAH_INTEGRATION__\) return/);
+  assert.match(golden, /if \(window\.ALS_MUSHAF\) return/);
+});
+
 test("el Mushaf vectorial mantiene las 604 páginas y el motor cargado", () => {
   const html = read("index.html");
   const mushaf = read("quran-mushaf.js");
