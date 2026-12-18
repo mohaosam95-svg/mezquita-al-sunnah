@@ -79,6 +79,8 @@ test("Adhkar tiene preferencias personales sincronizadas y fecha de Madrid", () 
   assert.match(html, /adhkar-preferences\.js/);
   assert.match(prefs, /adhkar_preferences/);
   assert.match(prefs, /show_transliteration/);
+  assert.match(prefs, /als_adhkar_preferences_user_id/);
+  assert.match(read("prayer-notification-settings.js"), /als_prayer_settings_user_id/);
   assert.match(golden, /timeZone: "Europe\/Madrid"/);
   assert.match(golden, /data-adhkar-part="reference"/);
 });
