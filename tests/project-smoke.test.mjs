@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v30/);
+  assert.match(sw, /masjid-al-sunnah-shell-v31/);
 });
 
 
@@ -721,4 +721,20 @@ test("el foro y el tablón incluyen votaciones configurables con votos protegido
   assert.match(polls,/anonymous/);
   assert.match(migration,/get_community_poll_voters/);
   assert.match(migration,/private\.is_admin\(\)/);
+});
+
+test("el contenido dinámico del foro y tablón se traduce al idioma de la aplicación sin traducir nombres",()=>{
+  const translator=read("dynamic-translation.js");
+  const edge=read("supabase/functions/translate-content/index.ts");
+  const forum=read("comunidad-foro.js");
+  const content=read("comunidad-contenido.js");
+  const html=read("index.html");
+  assert.match(html,/dynamic-translation\.js/);
+  assert.match(translator,/alsTranslateDynamicTexts/);
+  assert.match(translator,/translate-content/);
+  assert.match(edge,/GOOGLE_TRANSLATE_API_KEY/);
+  assert.match(edge,/auth\.getUser/);
+  assert.match(forum,/dataset\.alsTranslate="true"/);
+  assert.match(content,/dataset\.alsTranslate = "true"/);
+  assert.match(content,/author\.display_name/);
 });
