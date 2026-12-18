@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-guest4/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-guest5/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -211,8 +211,8 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(!forum.includes("async function loadAnnouncements"));
   assert.ok(!forum.includes("async function loadEvents"));
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
-  assert.ok(html.includes("comunidad-foro.js?v=20261218-group-chat1"));
-  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-group-chat1"));
+  assert.ok(html.includes("comunidad-foro.js?v=20261218-image-compress1"));
+  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-image-compress1"));
   assert.match(sw, /const CACHE = "masjid-al-sunnah-shell-v[0-9]+";/);
 });
 
@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v31/);
+  assert.match(sw, /masjid-al-sunnah-shell-v36/);
 });
 
 
@@ -737,4 +737,40 @@ test("el contenido dinámico del foro y tablón se traduce al idioma de la aplic
   assert.match(forum,/dataset\.alsTranslate="true"/);
   assert.match(content,/dataset\.alsTranslate = "true"/);
   assert.match(content,/author\.display_name/);
+});
+
+test("los ajustes dependientes solo aparecen cuando su opción principal está activa",()=>{
+  const notification=read("notification-preferences.js");
+  const prayer=read("prayer-options-ui.js");
+  const prayerSettings=read("prayer-notification-settings.js");
+  const adhkar=read("adhkar-preferences.js");
+  assert.match(notification,/alsNotifCustomLanguage.*hidden/);
+  assert.match(prayer,/box\.hidden=!before&&!onTime/);
+  assert.match(prayerSettings,/node\.hidden=!active/);
+  assert.match(adhkar,/sizeWrap\.hidden = prefs\.show_arabic === false/);
+  assert.match(notification,/upsert\(\{user_id:data\.user\.id/);
+});
+
+test("las imágenes del foro se optimizan antes de aplicar el máximo del almacenamiento",()=>{
+  const forum=read("comunidad-foro.js");
+  assert.match(forum,/optimizeForumImage/);
+  assert.match(forum,/createImageBitmap/);
+  assert.match(forum,/canvas\.toBlob/);
+  assert.match(forum,/MAX_FILE/);
+});
+
+test("los enlaces de OAuth y recuperación usan el dominio activo de la aplicación",()=>{
+  const auth=read("auth-mezquita.js");
+  assert.match(auth,/new URL\("\.\/", location\.href\)/);
+  assert.match(auth,/emailRedirectTo: location\.origin \+ location\.pathname/);
+});
+
+test("la configuración de notificaciones incluye ejemplos visuales en los tres idiomas",()=>{
+  const preferences=read("notification-preferences.js");
+  assert.match(preferences,/als-notif-preview-list/);
+  assert.match(preferences,/Ejemplos visuales; no son mensajes programados/);
+  assert.match(preferences,/previewPrayerTitle/);
+  assert.match(preferences,/previewEventTitle/);
+  assert.match(preferences,/previewForumTitle/);
+  assert.match(preferences,/معاينة الإشعارات/);
 });

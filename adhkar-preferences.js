@@ -41,6 +41,8 @@
 
   function apply(prefs) {
     const root = document.documentElement;
+    const sizeWrap = $("alsAdhkarArabicSizeWrap");
+    if (sizeWrap) sizeWrap.hidden = prefs.show_arabic === false;
     root.dataset.alsAdhkarArabic = String(prefs.show_arabic !== false);
     root.dataset.alsAdhkarTransliteration = String(prefs.show_transliteration !== false);
     root.dataset.alsAdhkarTranslation = String(prefs.show_translation !== false);
@@ -145,6 +147,7 @@
       <label><input id="alsAdhkarTranslation" type="checkbox" checked> Mostrar traducción</label>
       <label><input id="alsAdhkarBenefit" type="checkbox" checked> Mostrar explicación</label>
       <label><input id="alsAdhkarReferences" type="checkbox" checked> Mostrar referencias</label>
+      <div id="alsAdhkarArabicSizeWrap">
       <label for="alsAdhkarArabicSize">Tamaño del texto árabe</label>
       <select id="alsAdhkarArabicSize">
         <option value="28">Pequeño</option>
@@ -153,6 +156,7 @@
         <option value="38">Muy grande</option>
         <option value="42">Extra grande</option>
       </select>
+      </div>
       <p class="muted" id="alsAdhkarPreferenceStatus" aria-live="polite"></p>
     `;
     settings.append(card);

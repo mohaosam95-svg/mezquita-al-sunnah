@@ -9,6 +9,14 @@
   let options = JSON.parse(JSON.stringify(defaults));
   let userId = null;
   let saving = false;
+  function updateVisibility() {
+    const box=$("als-prayer-options");if(!box)return;
+    const before=$("preAlert")?.checked!==false;
+    const onTime=$("onTimeAlert")?.checked!==false;
+    box.hidden=!before&&!onTime;
+    box.querySelectorAll('input[data-kind="pre_alert"]').forEach(input=>{const label=input.closest("label");if(label)label.hidden=!before;});
+    box.querySelectorAll('input[data-kind="on_time"]').forEach(input=>{const label=input.closest("label");if(label)label.hidden=!onTime;});
+  }
   function build() {
     const host = $("enableNotifications")?.parentElement;
     if (!host || $("als-prayer-options")) return;
@@ -32,9 +40,12 @@
     });
     const status=document.createElement("p");status.id="als-prayer-options-status";status.className="muted";status.setAttribute("aria-live","polite");box.append(status);
     host.insertBefore(box,$("enableNotifications"));
+    updateVisibility();
   }
   async function load(){
-    const client=sb();if(!client)return;
+    $("preAlert")?.addEventListener("change",updateVisibility);
+  $("onTimeAlert")?.addEventListener("change",updateVisibility);
+  const client=sb();if(!client)return;
     const {data,error}=await client.auth.getUser();if(error||!data?.user)return;
     userId=data.user.id;
     const {data:row,error:queryError}=await client.from("prayer_notification_settings").select("prayer_options").eq("user_id",userId).maybeSingle();
@@ -43,6 +54,7 @@
     prayers.forEach(name=>{options[name]={...defaults[name],...(options[name]||{})};});
     build();
     document.querySelectorAll("#als-prayer-options input").forEach(input=>{input.checked=!!options[input.dataset.prayer]?.[input.dataset.kind];});
+    updateVisibility();
   }
   async function save(){
     if(saving||!userId)return;

@@ -2,7 +2,10 @@
   const URL = "https://faqfipofrexhbyhycjfq.supabase.co";
   const KEY = "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
   const PUBLIC_APP_URL = "https://mohaosam95-svg.github.io/mezquita-al-sunnah/";
-  const oauthRedirect = () => PUBLIC_APP_URL;
+  const oauthRedirect = () => {
+    try { return new URL("./", location.href).toString(); }
+    catch { return PUBLIC_APP_URL; }
+  };
   const sb = window.supabase.createClient(URL, KEY, {
     auth: {
       persistSession: true,
