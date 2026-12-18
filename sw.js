@@ -1,5 +1,30 @@
-const CACHE = "al-sunnah-shell-v4";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE = "al-sunnah-shell-v5";
+const FILES = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon.svg",
+  "./mejoras-golden.js?v=20261218-audit2",
+  "./auth-mezquita.js?v=20261218-google3",
+  "./comunidad-foro.js",
+  "./recitadores.js?v=20261218-role-slug2",
+  "./visitas-gps.js?v=20261218-session-guard1",
+  "./podios-sincronizados.js?v=20261218-prayer-queue1",
+  "./integracion-total.js?v=20261218-audit1",
+  "./actualizacion-integral-alsunnah.js?v=20261218-copy-fix1",
+  "./cargando-global.js",
+  "./podios-vistas.js?v=20261218-audit1",
+  "./quran-vector-engine.bundle.js",
+  "./quran-mushaf.js?v=20261217-2",
+  "./quran-mushaf-interacciones.js?v=20261218-audit1",
+  "./admin-herramientas.js?v=20261218-role-guard2",
+  "./admin-envio-inmediato.js?v=20261218-role-guard2",
+  "./roles-insignias.js?v=20261218-admin-visibility2",
+  "./ajustes-categorias-v2.js?v=20261218-settings-fix4",
+  "./push-client.js?v=20261218-audit1",
+  "./prayer-notification-settings.js?v=20261218-audit1",
+  "./adhkar-preferences.js?v=20261218-audit1"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -49,6 +74,23 @@ self.addEventListener("fetch", event => {
         .catch(() => caches.match(request).then(cached =>
           cached || caches.match("./index.html")
         ))
+    );
+    return;
+  }
+
+  const isStaticAsset = /\.(?:js|css|svg|json|png|webp|woff2?)$/i.test(url.pathname);
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(request).then(cached => {
+        if (cached) return cached;
+        return fetch(request).then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
+          return response;
+        });
+      })
     );
   }
 });
