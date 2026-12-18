@@ -84,10 +84,6 @@ test("la política de perfiles protege al superadministrador y a otros administr
 
 test("las Edge Functions desplegadas están versionadas y protegen los secretos", () => {
   const push = read("supabase/functions/push-notifications/index.ts");
-  const accounts = read("supabase/functions/admin-account-management/index.ts");
-  const deletion = read("supabase/functions/admin-delete-member/index.ts");
-  const accounts = read("supabase/functions/admin-account-management/index.ts");
-  const deletion = read("supabase/functions/admin-delete-member/index.ts");
   const account = read("supabase/functions/admin-account-management/index.ts");
   const remove = read("supabase/functions/admin-delete-member/index.ts");
   const prayer = read("supabase/functions/prayer-reminders/index.ts");
@@ -307,6 +303,8 @@ test("Los permisos de administrador revalidan el rol actual y no un JWT antiguo"
   const reciters = read("recitadores.js");
   const sql = read("supabase/migrations/20261218120154_revalidate_admin_role_from_current_profile.sql");
   const push = read("supabase/functions/push-notifications/index.ts");
+  const accounts = read("supabase/functions/admin-account-management/index.ts");
+  const deletion = read("supabase/functions/admin-delete-member/index.ts");
   assert.match(settings, /includes\(profile\?\.role\)[\s\S]*?app_metadata\?\.role === "superadmin"/);
   assert.match(admin, /role === "superadmin"[\s\S]*?includes\(profileRole\)/);
   assert.match(roles, /includes\(profile\?\.role\)[\s\S]*?app_metadata\?\.role === "superadmin"/);
