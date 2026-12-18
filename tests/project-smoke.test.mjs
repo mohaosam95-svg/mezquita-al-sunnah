@@ -423,7 +423,7 @@ test("Las visitas GPS concurrentes respetan el límite de dos horas", () => {
 test("la asistencia automática por adhan solo consulta ubicación durante la ventana activa y registra una vez", () => {
   const gps = read("visitas-gps.js");
   const index = read("index.html");
-  const migration = read("supabase/migrations/20261219010000_adhan_automatic_attendance.sql");
+  const migration = read("supabase/migrations/20261218230356_adhan_automatic_attendance.sql");
   assert.match(gps, /als_auto_adhan_attendance_v1/);
   assert.match(gps, /document\.visibilityState !== "visible"/);
   assert.match(gps, /now <= new Date\(at\.getTime\(\) \+ 30 \* 60_000\)/);
