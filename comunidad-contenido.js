@@ -207,14 +207,21 @@
     const { data, error } = await query;
     if (error) { host.append(el("p", "No se pudieron cargar los avisos: " + error.message, "muted")); return; }
     const list = el("div");
+    const attachmentRecords = [];
     if (!data?.length) list.append(el("p", "Todavía no hay avisos publicados.", "muted"));
-    (data || []).forEach(item => list.append(contentCard(item, "announcement", admin)));
+    (data || []).forEach(item => {
+      const card = contentCard(item, "announcement", admin);
+      list.append(card);
+      attachmentRecords.push({id:item.id,element:card});
+    });
     host.append(list);
+    if (window.ALSCommunityPolls) void window.ALSCommunityPolls.renderAttachments("announcements", attachmentRecords);
     if (window.alsTranslateDynamicNodes) void window.alsTranslateDynamicNodes(host);
   }
 
   function buildAnnouncementForm(host, editing) {
     const client = db(), form = el("form", undefined, "als-content-form");
+    form.dataset.pollTarget = editing ? "" : "announcements";
     form.append(el("h3", editing ? "Editar aviso" : "Crear aviso"));
     const title = field(form, "Título", "text", editing?.title || "", "Título del aviso");
     title.maxLength = 180;
@@ -269,9 +276,18 @@
         };
         const result = editing
           ? await client.from("announcements").update(payload).eq("id", editing.id)
-          : await client.from("announcements").insert(payload);
+          : await client.from("announcements").insert(payload).select("id").single();
         if (result.error) { if (uploadedPath) await client.storage.from("community-media").remove([uploadedPath]); throw result.error; }
         if (editing?.image_path && editing.image_path !== imagePath) await client.storage.from("community-media").remove([editing.image_path]);
+        const itemId = editing?.id || result.data?.id;
+        if (itemId && window.ALSCommunityPolls) {
+          try { await window.ALSCommunityPolls.saveAttached("announcements", itemId, form, {published:publish.checked}); }
+          catch (pollError) {
+            status.textContent = "Aviso guardado. No se pudo adjuntar la votación: " + (pollError.message || "Error desconocido.");
+            await loadAnnouncements();
+            return;
+          }
+        }
         await loadAnnouncements();
       } catch (error) {
         status.textContent = "No se pudo guardar el aviso: " + (error.message || "Error desconocido.");
@@ -282,6 +298,7 @@
 
   async function removeAnnouncement(item) {
     if (!confirm(t("¿Eliminar este aviso?"))) return;
+    if (window.ALSCommunityPolls) await window.ALSCommunityPolls.removeAttached("announcements", item.id);
     const { error } = await db().from("announcements").delete().eq("id", item.id);
     if (error) { alert(t("No se pudo eliminar: " + error.message)); return; }
     if (item.image_path) await db().storage.from("community-media").remove([item.image_path]);
@@ -301,9 +318,15 @@
     if (error) { host.append(el("p", "No se pudieron cargar los eventos: " + error.message, "muted")); return; }
     const list = el("div");
     const visible = admin ? (data || []) : (data || []).filter(item => new Date(item.starts_at).getTime() >= Date.now());
+    const attachmentRecords = [];
     if (!visible.length) list.append(el("p", "Todavía no hay eventos próximos.", "muted"));
-    visible.forEach(item => list.append(contentCard(item, "event", admin)));
+    visible.forEach(item => {
+      const card = contentCard(item, "event", admin);
+      list.append(card);
+      attachmentRecords.push({id:item.id,element:card});
+    });
     host.append(list);
+    if (window.ALSCommunityPolls) void window.ALSCommunityPolls.renderAttachments("events", attachmentRecords);
     if (window.alsTranslateDynamicNodes) void window.alsTranslateDynamicNodes(host);
   }
 
@@ -316,6 +339,7 @@
 
   function buildEventForm(host, editing) {
     const client = db(), form = el("form", undefined, "als-content-form");
+    form.dataset.pollTarget = editing ? "" : "events";
     form.append(el("h3", editing ? "Editar evento" : "Crear evento"));
     const title = field(form, "Título", "text", editing?.title || "", "Nombre del evento");
     title.maxLength = 180;
@@ -368,9 +392,18 @@
         };
         const result = editing
           ? await client.from("events").update(payload).eq("id", editing.id)
-          : await client.from("events").insert({ ...payload, created_by: userId });
+          : await client.from("events").insert({ ...payload, created_by: userId }).select("id").single();
         if (result.error) { if (uploadedPath) await client.storage.from("community-media").remove([uploadedPath]); throw result.error; }
         if (editing?.image_path && editing.image_path !== imagePath) await client.storage.from("community-media").remove([editing.image_path]);
+        const itemId = editing?.id || result.data?.id;
+        if (itemId && window.ALSCommunityPolls) {
+          try { await window.ALSCommunityPolls.saveAttached("events", itemId, form); }
+          catch (pollError) {
+            status.textContent = "Evento guardado. No se pudo adjuntar la votación: " + (pollError.message || "Error desconocido.");
+            await loadEvents();
+            return;
+          }
+        }
         await loadEvents();
       } catch (error) {
         status.textContent = "No se pudo guardar el evento: " + (error.message || "Error desconocido.");
@@ -381,6 +414,7 @@
 
   async function removeEvent(item) {
     if (!confirm(t("¿Eliminar este evento?"))) return;
+    if (window.ALSCommunityPolls) await window.ALSCommunityPolls.removeAttached("events", item.id);
     const { error } = await db().from("events").delete().eq("id", item.id);
     if (error) { alert("No se pudo eliminar: " + error.message); return; }
     if (item.image_path) await db().storage.from("community-media").remove([item.image_path]);
