@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v36/);
+  assert.match(sw, /masjid-al-sunnah-shell-v37/);
 });
 
 
@@ -783,4 +783,14 @@ test("las políticas de votaciones no duplican SELECT y el índice cubre user_id
   assert.doesNotMatch(migration,/create policy "Admins manage poll options"/);
   assert.match(migration,/community_poll_votes_user_idx/);
   assert.match(migration,/drop index if exists public\.community_poll_votes_poll_idx/);
+});
+
+test("los interruptores de ajustes usan estilo iPhone sin alterar los selectores de idioma",()=>{
+  const switches=read("settings-switches.js");
+  const html=read("index.html");
+  assert.match(html,/settings-switches\.js/);
+  assert.match(switches,/als-ios-switch/);
+  assert.match(switches,/input\.closest\("\.als-notif-switch"\)/);
+  assert.match(switches,/MutationObserver/);
+  assert.match(switches,/:checked/);
 });
