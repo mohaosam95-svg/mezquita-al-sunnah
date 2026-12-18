@@ -7,7 +7,7 @@ const FILES = [
   "./logo-alsunnah.svg",
   "./logo-alsunnah.jpg",
   "./mejoras-golden.js?v=20261218-audit2",
-  "./auth-mezquita.js?v=20261218-authfix1",
+  "./auth-mezquita.js?v=20261218-guest7",
   "./member-search.js?v=20261218-search1",
   "./adhkar-flow.js?v=20261218-flow4",
   "./comunidad-foro.js?v=20261218-image-compress1",
