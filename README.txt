@@ -13,6 +13,8 @@ Aplicación web progresiva (PWA) para la comunidad de la mezquita: horarios de o
 - Tasbih con cola local para trabajar sin conexión y sincronización de eventos con su fecha original.
 - Podios alimentados por RPC de Supabase, no por datos de demostración.
 - Comunidad, foro, perfiles, roles e insignias.
+- Secciones de avisos y eventos conectadas a Supabase; los administradores actuales pueden crear, editar, publicar y eliminar contenido, mientras los miembros solo ven los avisos publicados y los próximos eventos.
+- Interfaz traducible al español, inglés y árabe, incluidos mensajes dinámicos, formularios y estados de GPS/notificaciones.
 - Asistencia GPS con validaciones de distancia, precisión y tiempo entre registros.
 - Administración de miembros, roles, insignias y notificaciones.
 - Sesión persistente hasta que el usuario cierre sesión desde «Mi cuenta».
