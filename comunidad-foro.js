@@ -109,7 +109,18 @@
       console.error("Chat:",error);status(error.message||"No se pudo enviar el mensaje.");
     }finally{if(sendButton)sendButton.disabled=false}
   }
-  async function sendFile(file){await sendMessage({body:file.type.startsWith("audio/")?"🎙️ Mensaje de voz":"",type:file.type.startsWith("audio/")?"audio":"image",file})}
+  async function optimizeForumImage(file){
+    if(!file?.type?.startsWith("image/")||file.type==="image/gif"||!window.createImageBitmap)return file;
+    try{
+      const bitmap=await createImageBitmap(file),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const context=canvas.getContext("2d");if(!context){bitmap.close?.();return file;}
+      context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.82));
+      return blob?new File([blob],(file.name.replace(/\\.[^.]+$/,"")||"imagen")+".jpg",{type:"image/jpeg",lastModified:Date.now()}):file;
+    }catch(error){console.warn("No se pudo optimizar la imagen del foro:",error);return file;}
+  }
+  async function sendFile(file){if(file.type.startsWith("image/"))file=await optimizeForumImage(file);await sendMessage({body:file.type.startsWith("audio/")?"🎙️ Mensaje de voz":"",type:file.type.startsWith("audio/")?"audio":"image",file})}
   async function toggleRecording(button){
     if(recorder&&recorder.state==="recording"){button.disabled=true;recorder.stop();return}
     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status("Este navegador no permite grabar audio. Puedes adjuntar un archivo.");return}
