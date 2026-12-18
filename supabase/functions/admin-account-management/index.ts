@@ -113,8 +113,25 @@ Deno.serve(async (req: Request) => {
       return reply(403, { error: "Solo el administrador principal puede gestionar cuentas de otros administradores." });
     }
 
-    const redirectTo = typeof body.redirect_to === "string" &&
-      body.redirect_to.startsWith("https://") ? body.redirect_to : undefined;
+    const fallbackRedirect = "https://mohaosam95-svg.github.io/mezquita-al-sunnah/";
+    const allowedHosts = new Set([
+      "mohaosam95-svg.github.io",
+      "masjidalsunnah.es",
+      "www.masjidalsunnah.es"
+    ]);
+    let redirectTo = fallbackRedirect;
+    if (typeof body.redirect_to === "string") {
+      try {
+        const candidate = new URL(body.redirect_to);
+        const validPath = candidate.hostname !== "mohaosam95-svg.github.io" ||
+          candidate.pathname.startsWith("/mezquita-al-sunnah/");
+        if (candidate.protocol === "https:" && allowedHosts.has(candidate.hostname) && validPath) {
+          redirectTo = candidate.toString();
+        }
+      } catch {
+        // Keep the verified production fallback.
+      }
+    }
     const { error } = await callerClient.auth.resetPasswordForEmail(target.user.email, {
       ...(redirectTo ? { redirectTo } : {}),
     });
