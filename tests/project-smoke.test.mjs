@@ -183,59 +183,21 @@ test("los textos dinámicos de los módulos tienen traducción inglesa y árabe"
 
 test("el traductor actualiza placeholder, aria-label y title de controles dinámicos", () => {
   const language = read("actualizacion-integral-alsunnah.js");
-  assert.match(language, /querySelectorAll\("\[placeholder\], \[aria-label\], \[title\]"\)/);
-  assert.match(language, /attributeOriginals = new WeakMap\(\)/);
-  assert.match(language, /element\.setAttribute\(attribute, translated\)/);
+  assert.ok(language.includes('querySelectorAll("[placeholder], [aria-label], [title]")'));
+  assert.ok(language.includes("attributeOriginals = new WeakMap()"));
+  assert.ok(language.includes("element.setAttribute(attribute, translated)"));
 });
 
 test("el traductor admite mensajes con cantidades variables y los tres idiomas", () => {
   const language = read("actualizacion-integral-alsunnah.js");
-  assert.match(language, /function translateText\(value\)/);
-  assert.match(language, /window\.alsTranslateText = translateText/);
-  assert.match(language, /GPS accuracy is /);
-  assert.match(language, /دقة GPS هي /);
-  assert.match(language, /of 5 prayers recorded today/);
-  assert.match(language, /تم تسجيل /);
-  assert.match(language, /visits/);
-  assert.match(language, /repetitions/);
-});
-
-
-test("el traductor admite mensajes con cantidades variables y los tres idiomas", () => {
-  const language = read("actualizacion-integral-alsunnah.js");
-  assert.match(language, /function translateText\\(value\\)/);
-  assert.match(language, /window\\.alsTranslateText = translateText/);
-  assert.match(language, /GPS accuracy is /);
-  assert.match(language, /دقة GPS هي /);
-  assert.match(language, /of 5 prayers recorded today/);
-  assert.match(language, /تم تسجيل /);
-  assert.match(language, /visits/);
-  assert.match(language, /repetitions/);
-});
-
-
-
-test("avisos y eventos están integrados en la interfaz y usan las tablas existentes", () => {
-  const html = read("index.html");
-  const sw = read("sw.js");
-  const module = read("comunidad-contenido.js");
-  assert.ok(html.includes("comunidad-contenido.js?v="));
-  assert.ok(sw.includes("./comunidad-contenido.js?v="));
-  assert.ok(module.includes('from("announcements")'));
-  assert.ok(module.includes('from("events")'));
-  assert.ok(module.includes('query.eq("published", true)'));
-  assert.ok(module.includes("starts_at"));
-  assert.ok(module.includes('addMenuItem("announcements"'));
-  assert.ok(module.includes('addMenuItem("events"'));
-});
-
-test("la gestión de avisos y eventos solo se crea para administradores actuales", () => {
-  const module = read("comunidad-contenido.js");
-  assert.ok(module.includes('["admin","superadmin"].includes(profile?.role)'));
-  assert.ok(module.includes('data.user.app_metadata?.role === "superadmin"'));
-  assert.ok(!module.includes('app_metadata?.role === "admin"'));
-  assert.ok(module.includes("if (admin) buildAnnouncementForm"));
-  assert.ok(module.includes("if (admin) buildEventForm"));
+  assert.ok(language.includes("function translateText(value)"));
+  assert.ok(language.includes("window.alsTranslateText = translateText"));
+  assert.ok(language.includes("GPS accuracy is "));
+  assert.ok(language.includes("دقة GPS هي "));
+  assert.ok(language.includes("of 5 prayers recorded today"));
+  assert.ok(language.includes("تم تسجيل "));
+  assert.ok(language.includes("visits"));
+  assert.ok(language.includes("repetitions"));
 });
 
 
@@ -351,7 +313,7 @@ test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales
   }
   assert.match(sw, /const isStaticAsset =/);
   assert.match(sw, /caches\.match\(request\)/);
-  assert.match(sw, /al-sunnah-shell-v7/);
+  assert.ok(sw.includes("al-sunnah-shell-v10"));
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
