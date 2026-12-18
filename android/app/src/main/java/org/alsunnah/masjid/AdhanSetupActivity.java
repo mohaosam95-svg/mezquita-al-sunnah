@@ -80,7 +80,7 @@ public class AdhanSetupActivity extends Activity {
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(58)));
 
         TextView details = new TextView(this);
-        details.setText("La APK puede reproducir la grabación completa aunque cierres la web. Se programan Fajr, Dhuhr, Asr, Maghrib e Isha con la ubicación, el método y la escuela jurídica elegidos en la web. Necesita conexión a Internet para transmitir el audio.");
+        details.setText("La APK puede reproducir la grabación completa aunque cierres la web. Se programan Fajr, Dhuhr, Asr, Maghrib e Isha con la ubicación, el método y la escuela jurídica elegidos en la web. Necesita conexión a Internet para transmitir el audio. Si también mantienes activo el aviso push «al entrar el horario» de la web, recibirás ambos avisos; desactívalo en Ajustes de la web si quieres evitar el duplicado.");
         details.setTextSize(15);
         details.setTextColor(0xFF4F6254);
         details.setGravity(Gravity.CENTER);
