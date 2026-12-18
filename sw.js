@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v41";
+const CACHE = "masjid-al-sunnah-shell-v42";
 const FILES = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const FILES = [
   "./logo-alsunnah.svg",
   "./logo-alsunnah.jpg",
   "./mejoras-golden.js?v=20261218-audit2",
-  "./auth-mezquita.js?v=20261218-guest5",
+  "./auth-mezquita.js?v=20261218-guest6",
   "./member-search.js?v=20261218-search1",
   "./adhkar-flow.js?v=20261218-flow4",
   "./comunidad-foro.js?v=20261218-image-compress1",
@@ -18,7 +18,7 @@ const FILES = [
   "./actualizacion-integral-alsunnah.js?v=20261218-language12",
   "./traducciones-extra.js?v=20261218-language1",
   "./dynamic-translation.js?v=20261218-dynamic1",
-  "./cargando-global.js",
+  "./cargando-global.js?v=20261218-loader1",
   "./podios-vistas.js?v=20261218-audit1",
   "./quran-vector-engine.bundle.js",
   "./quran-mushaf.js?v=20261217-2",
