@@ -313,11 +313,16 @@
     const admin = await isAdmin();
     if (admin) buildEventForm(host, editing);
     const { data, error } = await client.from("events")
-      .select("id,title,description,starts_at,ends_at,location,image_path,image_alt,image_mime,image_size,created_at,created_by,author:profiles!events_created_by_fkey(display_name,role,avatar_url)")
+      .select("id,title,description,starts_at,ends_at,location,image_path,image_alt,image_mime,image_size,created_at,created_by,audience,target_user_ids,author:profiles!events_created_by_fkey(display_name,role,avatar_url)")
       .order("starts_at", { ascending: true });
     if (error) { host.append(el("p", "No se pudieron cargar los eventos: " + error.message, "muted")); return; }
     const list = el("div");
-    const visible = admin ? (data || []) : (data || []).filter(item => new Date(item.starts_at).getTime() >= Date.now());
+    const { data: currentAuth } = await client.auth.getUser();
+    const currentUserId = currentAuth?.user?.id || null;
+    const visible = admin ? (data || []) : (data || []).filter(item =>
+      new Date(item.starts_at).getTime() >= Date.now() &&
+      (item.audience !== "selected" || (currentUserId && (item.target_user_ids || []).includes(currentUserId)))
+    );
     const attachmentRecords = [];
     if (!visible.length) list.append(el("p", "Todavía no hay eventos próximos.", "muted"));
     visible.forEach(item => {
@@ -352,6 +357,38 @@
     const ends = field(form, "Fecha y hora de finalización (opcional)", "datetime-local", toLocalInput(editing?.ends_at));
     const location = field(form, "Lugar", "text", editing?.location || "", "Lugar del evento");
     location.maxLength = 300;
+
+    const audience = field(form, "Destinatarios", "select");
+    [["all","Todos los miembros"],["selected","Solo miembros seleccionados"]].forEach(([value,label]) => {
+      const option = el("option", label); option.value = value; audience.append(option);
+    });
+    audience.value = editing?.audience === "selected" ? "selected" : "all";
+    const recipients = el("div");
+    recipients.className = "als-event-recipients";
+    recipients.hidden = audience.value !== "selected";
+    recipients.style.cssText = "max-height:220px;overflow:auto;padding:8px 10px;border:1px solid #d5e0d7;border-radius:9px;background:#fff;margin:6px 0 12px";
+    form.append(el("label", "Selecciona quién recibirá el aviso del evento"));
+    form.append(recipients);
+    let recipientsReady = Promise.resolve();
+    recipientsReady = (async () => {
+      const { data: members, error } = await client.from("profiles")
+        .select("id,first_name,last_name,display_name").order("first_name");
+      if (error) throw error;
+      const selectedIds = new Set(Array.isArray(editing?.target_user_ids) ? editing.target_user_ids : []);
+      (members || []).forEach(member => {
+        const name = [member.first_name, member.last_name].filter(Boolean).join(" ") ||
+          member.display_name || "Miembro";
+        const label = el("label", undefined);
+        label.style.cssText = "display:flex;align-items:center;gap:8px;padding:5px 0;font-weight:400";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox"; checkbox.value = member.id;
+        checkbox.checked = selectedIds.has(member.id);
+        label.append(checkbox, document.createTextNode(name));
+        recipients.append(label);
+      });
+    })();
+    audience.addEventListener("change", () => { recipients.hidden = audience.value !== "selected"; });
+
     const actions = el("div", undefined, "als-content-actions");
     const save = el("button", editing ? "Guardar cambios" : "Crear evento");
     save.type = "submit"; actions.append(save);
@@ -367,8 +404,16 @@
       if (Number.isNaN(startDate.getTime()) || (endDate && (Number.isNaN(endDate.getTime()) || endDate <= startDate))) {
         status.textContent = "La fecha de finalización debe ser posterior al inicio."; return;
       }
+      if (audience.value === "selected") {
+        await recipientsReady;
+        if (!recipients.querySelector('input[type="checkbox"]:checked')) {
+          status.textContent = "Selecciona al menos un destinatario o elige todos los miembros.";
+          return;
+        }
+      }
       save.disabled = true; status.textContent = "Guardando evento...";
       try {
+        await recipientsReady;
         let userId = null;
         if (!editing) {
           const { data, error } = await client.auth.getUser();
@@ -388,7 +433,11 @@
           starts_at: startDate.toISOString(), ends_at: endDate ? endDate.toISOString() : null,
           location: location.value.trim() || null,
           image_path: imagePath, image_mime: imageMime, image_size: imageSize,
-          image_alt: imagePath ? title.value.trim() : null
+          image_alt: imagePath ? title.value.trim() : null,
+          audience: audience.value,
+          target_user_ids: audience.value === "selected"
+            ? [...recipients.querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value)
+            : []
         };
         const result = editing
           ? await client.from("events").update(payload).eq("id", editing.id)
