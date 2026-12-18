@@ -1,4 +1,4 @@
-const CACHE = "al-sunnah-shell-v18";
+const CACHE = "masjid-al-sunnah-shell-v19";
 const FILES = [
   "./",
   "./index.html",
@@ -110,7 +110,7 @@ self.addEventListener("push", event => {
     };
   }
 
-  const title = data.title || "Mezquita Al-Sunnah";
+  const title = data.title || "Masjid Al-Sunnah";
   const options = {
     body: data.body || "Tienes una nueva notificación.",
     icon: "./icon.svg",
