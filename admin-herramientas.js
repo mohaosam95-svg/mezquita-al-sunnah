@@ -26,7 +26,7 @@
 
     if (profileError) throw profileError;
     const profileRole = profile.role;
-    const admin = ["admin", "superadmin"].includes(role) ||
+    const admin = role === "superadmin" ||
       ["admin", "superadmin"].includes(profileRole);
     const superadmin = role === "superadmin" || profileRole === "superadmin";
 
