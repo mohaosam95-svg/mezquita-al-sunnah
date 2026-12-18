@@ -446,7 +446,7 @@ test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
 
 test("La biblioteca reconoce el rol comunitario recitador", () => {
   const source = read("recitadores.js");
-  assert.match(source, /\.in\("role",\["reciter","recitador"\]\)/);
+  assert.match(source, /\.in\("role",\["recitador","reciter"\]\)/);
   assert.match(source, /recitador:"Recitador"/);
 });
 
@@ -616,7 +616,7 @@ test("los avisos programados usan su destino, y publicaciones/eventos muestran a
   assert.match(content, /author:profiles!events_created_by_fkey/);
   assert.match(content, /data-item-id/);
   assert.match(forum, /avatar_url/);
-  assert.match(forum, /data-item-id=post\.id/);
+  assert.match(forum, /article\.dataset\.itemId=post\.id/);
 });
 
 test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () => {
