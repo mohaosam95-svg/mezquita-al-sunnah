@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v59";
+const CACHE = "masjid-al-sunnah-shell-v60";
 const FILES = [
   "./",
   "./index.html",
@@ -14,7 +14,7 @@ const FILES = [
   "./comunidad-foro.js?v=20261218-whatsapp-chat1",
   "./recitadores.js?v=20261218-reciter-photos1",
   "./visitas-gps.js?v=20261218-visit-section1",
-  "./podios-sincronizados.js?v=20261218-prayer-queue1",
+  "./podios-sincronizados.js?v=20261218-notification-confirm1",
   "./integracion-total.js?v=20261218-audit1",
   "./actualizacion-integral-alsunnah.js?v=20261218-language13",
   "./traducciones-extra.js?v=20261218-language1",
@@ -32,7 +32,7 @@ const FILES = [
   "./push-client.js?v=20261218-device-language1",
   "./prayer-notification-settings.js?v=20261218-adhanvoices1",
   "./adhan-audio.js?v=20261218-adhantrim1",
-  "./prayer-options-ui.js?v=20261218-conditional2",
+  "./prayer-options-ui.js?v=20261218-after20-question1",
   "./adhkar-preferences.js?v=20261218-layout2",
   "./comunidad-contenido.js?v=20261218-event-recipients1",
   "./community-polls.js?v=20261218-poll-attachments1",
