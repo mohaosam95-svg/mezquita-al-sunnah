@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -20,6 +21,33 @@ test("todos los scripts locales cargados desde index.html existen y tienen sinta
     assert.ok(existsSync(absolute), `Falta el recurso local: ${localPath}`);
     execFileSync(process.execPath, ["--check", absolute], { stdio: "pipe" });
   }
+});
+
+test("los scripts JavaScript incrustados en index.html tienen sintaxis válida", () => {
+  const html = read("index.html");
+  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+    .filter(match => !/\\bsrc=/i.test(match[1]))
+    .filter(match => !/application\\/(?:json|ld\\+json)/i.test(match[1]))
+    .map(match => match[2])
+    .filter(code => code.trim());
+  const directory = mkdtempSync(join(tmpdir(), "als-inline-"));
+  try {
+    inlineScripts.forEach((code, index) => {
+      const path = join(directory, `inline-${index}.js`);
+      writeFileSync(path, code, "utf8");
+      execFileSync(process.execPath, ["--check", path], { stdio: "pipe" });
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
+  const push = read("push-client.js");
+  const auth = read("auth-mezquita.js");
+  assert.match(push, /syncExistingSubscription/);
+  assert.match(push, /disableAlsPushForCurrentUser/);
+  assert.match(auth, /disableAlsPushForCurrentUser/);
 });
 
 test("la aplicación conserva exactamente las siete categorías de ajustes", () => {
