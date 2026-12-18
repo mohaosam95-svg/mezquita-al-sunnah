@@ -392,6 +392,10 @@ public class MainActivity extends Activity {
             Intent install = new Intent(Intent.ACTION_VIEW);
             install.setDataAndType(contentUri, "application/vnd.android.package-archive");
             install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            activeDownloadId = -1L;
+            progress.setVisibility(View.GONE);
+            openButton.setEnabled(true);
+            updateButton.setEnabled(true);
             startActivity(install);
             statusText.setText("Confirma la instalación en Android para terminar la actualización.");
         } catch (Exception error) {
