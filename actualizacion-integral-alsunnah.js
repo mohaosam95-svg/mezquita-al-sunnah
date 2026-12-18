@@ -5,6 +5,7 @@
 
   const $ = id => document.getElementById(id);
   const LANG_KEY = "alsunnah_language";
+  const LANG_USER_KEY = "alsunnah_language_user_id";
   const originals = new WeakMap();
 
   const dictionaries = {
@@ -159,9 +160,17 @@
     translatePage();
 
     const client = window.mezquitaSupabase;
-    if (!client) return;
-    const {data} = await client.auth.getUser();
+    if (!client) {
+      localStorage.removeItem(LANG_USER_KEY);
+      return;
+    }
+    const {data, error:authError} = await client.auth.getUser();
+    if (authError) {
+      console.warn("No se pudo identificar la cuenta para guardar el idioma:",authError.message);
+      return;
+    }
     if (data?.user) {
+      localStorage.setItem(LANG_USER_KEY, data.user.id);
       const {error} = await client.from("profiles")
         .update({preferred_language:lang}).eq("id",data.user.id);
       if (error) console.warn("No se pudo guardar el idioma:",error.message);
@@ -227,16 +236,29 @@
     const {data} = await client.auth.getUser();
     if (!data?.user) return;
 
-    const {data:profile} = await client.from("profiles")
+    const {data:profile, error:profileError} = await client.from("profiles")
       .select("preferred_language").eq("id",data.user.id).maybeSingle();
+    if (profileError) console.warn("No se pudo cargar el idioma del perfil:",profileError.message);
 
-    const chosen = localStorage.getItem(LANG_KEY);
-    if (!chosen && ["es","en","ar"].includes(profile?.preferred_language)) {
-      localStorage.setItem(LANG_KEY,profile.preferred_language);
-    } else if (chosen) {
-      await client.from("profiles")
+    const storedLanguage = localStorage.getItem(LANG_KEY);
+    const storedUserId = localStorage.getItem(LANG_USER_KEY);
+    const localLanguage = ["es","en","ar"].includes(storedLanguage) ? storedLanguage : null;
+    const profileLanguage = ["es","en","ar"].includes(profile?.preferred_language)
+      ? profile.preferred_language : null;
+
+    // Una preferencia local solo prevalece si pertenece a la misma cuenta.
+    const chosen = storedUserId === data.user.id
+      ? (localLanguage || profileLanguage || "es")
+      : (profileLanguage || "es");
+
+    localStorage.setItem(LANG_KEY, chosen);
+    localStorage.setItem(LANG_USER_KEY, data.user.id);
+    if (profileLanguage !== chosen) {
+      const {error} = await client.from("profiles")
         .update({preferred_language:chosen}).eq("id",data.user.id);
+      if (error) console.warn("No se pudo sincronizar el idioma:",error.message);
     }
+
     ensureLanguages();
     translatePage();
   }
