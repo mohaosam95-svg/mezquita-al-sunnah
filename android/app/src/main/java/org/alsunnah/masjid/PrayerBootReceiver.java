@@ -7,6 +7,8 @@ import android.content.Intent;
 public class PrayerBootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        PrayerAlarmScheduler.refresh(context);
+        if (!PrayerAlarmScheduler.isEnabled(context)) return;
+        PendingResult pending = goAsync();
+        PrayerAlarmScheduler.refresh(context, message -> pending.finish());
     }
 }
