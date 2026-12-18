@@ -125,6 +125,12 @@ test("el Tasbih envía la fecha original del evento offline", () => {
   assert.match(migration, /on conflict \(event_id\) do nothing/i);
 });
 
+test("el contador clásico de Tasbih también sincroniza sus pulsaciones", () => {
+  const sync = read("podios-sincronizados.js");
+  assert.match(sync, /closest\("#countBtn, #undoBtn"\)/);
+  assert.match(sync, /queueTasbih\(classicTasbih\.id === "countBtn" \? 1 : -1\)/);
+});
+
 test("guardar lectura del Corán refresca los podios", () => {
   const reader = read("quran-mushaf-interacciones.js");
   assert.match(reader, /als:quran-reading-saved/);
