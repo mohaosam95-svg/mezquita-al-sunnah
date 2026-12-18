@@ -27,10 +27,15 @@
     .g-title{text-align:center;color:#174c32;font-size:23px;font-weight:800}
     .g-arabic{font-family:serif;font-size:29px;text-align:center;direction:rtl;line-height:2}
     .g-muted{text-align:center;color:#718075;font-size:13px}
-    .g-ring{width:min(78vw,310px);aspect-ratio:1;border-radius:50%;margin:24px auto;background:conic-gradient(#d5b65c 0%,#e8e8e0 0);padding:13px;display:grid;place-items:center;box-shadow:0 8px 25px #163c241c}
-    .g-ring-inner{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #eee}
-    .g-count{font-size:58px;font-weight:800;color:#174c32}
-    .g-tap{border:0;border-radius:50%;width:100%;height:100%;background:transparent;color:inherit}
+    .g-bead-string{width:min(100%,390px);margin:24px auto 8px;padding:22px 14px;border:0;border-radius:0;background:transparent;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:10px 7px;position:relative;cursor:pointer}
+    .g-bead-string::before{content:"";position:absolute;inset:12px 8px;border:3px solid #b98c35;border-radius:48% 52% 46% 54% / 52% 48% 52% 48%;pointer-events:none;z-index:0}
+    .g-bead{position:relative;z-index:1;display:block;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff1c5 0,#e5c16c 30%,#9c6d22 78%,#684512 100%);border:1px solid #7f5a20;box-shadow:inset 0 2px 3px #fff9,0 2px 4px #182b1d55}
+    .g-bead-marker{background:radial-gradient(circle at 32% 25%,#f4f7f2 0,#a8c6b0 35%,#326b49 82%);border-color:#174c32}
+    .g-bead-string:active .g-bead{filter:brightness(1.12)}
+    .g-count{font-size:42px;font-weight:850;color:#174c32;line-height:1.1}
+    .g-counter-under{text-align:center;margin:5px auto 18px;color:#174c32}
+    .g-counter-under small{display:block;color:#66736a;font-size:12px;margin-top:3px}
+    .g-tap{display:block;width:100%;color:inherit}
     .g-main-btn{background:#0a4d2c;color:white;border:0;border-radius:14px;padding:14px 18px;font-weight:700;width:100%;margin-top:8px}
     .g-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     .g-controls button,.g-chip{border:1px solid #dfe7df;background:#f6f8f5;border-radius:12px;padding:10px}
@@ -94,12 +99,6 @@
         <p class="g-muted" id="gDhikrMeaning">Glorificado sea Allah</p>
         <div class="g-row"><span>Total acumulado</span><strong id="gTotal">${total}</strong></div>
         <div class="g-row"><span>Esta vuelta</span><strong id="gRound">${count}</strong></div>
-        <div class="g-ring" id="gRing"><div class="g-ring-inner">
-          <button class="g-tap" id="gTap" aria-label="Contar dhikr">
-            <div class="g-count" id="gCount">${count}</div>
-            <div>TOCA PARA CONTAR</div>
-          </button>
-        </div></div>
         <label>Objetivo</label>
         <select class="g-field" id="gGoal">
           <option value="33">33 repeticiones</option>
@@ -122,6 +121,13 @@
           <option value="لَا إِلَٰهَ إِلَّا اللَّهُ|No hay divinidad excepto Allah">لَا إِلَٰهَ إِلَّا اللَّهُ — La ilaha illa Allah</option>
           <option value="لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ|No hay fuerza ni poder sino en Allah">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option>
         </select>
+        <button class="g-tap g-bead-string" id="gTap" type="button" aria-label="Tocar las cuentas del Tasbih para contar">
+          ${Array.from({ length: 33 }, (_, index) => `<span class="g-bead${index % 11 === 10 ? " g-bead-marker" : ""}" aria-hidden="true"></span>`).join("")}
+        </button>
+        <div class="g-counter-under" aria-live="polite">
+          <div class="g-count" id="gCount">${count}</div>
+          <small>REPETICIONES · TOCA LAS CUENTAS PARA CONTAR</small>
+        </div>
         <p class="g-status" id="gTasbihStatus" aria-live="polite">Los recuentos se guardan en este dispositivo y se sincronizan al iniciar sesión.</p>
       </div>`;
 
@@ -129,8 +135,6 @@
       $("gCount").textContent = count;
       $("gRound").textContent = count;
       $("gTotal").textContent = total;
-      const pct = Math.min(100, count / Math.max(1,goal) * 100);
-      $("gRing").style.background = `conic-gradient(#d5b65c ${pct}%,#e8e8e0 ${pct}%)`;
       local.set("tasbih_count", count);
       local.set("tasbih_total", total);
     };
