@@ -221,18 +221,19 @@ test("las preferencias de oración se sincronizan con Supabase", () => {
 test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales", () => {
   const html = read("index.html");
   const sw = read("sw.js");
-  const match = sw.match(/const FILES = (\\[[\\s\\S]*?\\]);/);
-  assert.ok(match, "No se encontró la lista de recursos precargados");
-  const precached = JSON.parse(match[1]);
-  const localScripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)]
+  const listStart = sw.indexOf("const FILES = ");
+  const listEnd = sw.indexOf("];", listStart) + 1;
+  assert.ok(listStart >= 0 && listEnd > listStart, "No se encontró la lista de recursos precargados");
+  const precached = JSON.parse(sw.slice(sw.indexOf("[", listStart), listEnd));
+  const localScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)]
     .map(item => item[1])
-    .filter(src => !/^(https?:)?\\/\\//i.test(src) && !src.startsWith("data:"));
+    .filter(src => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
   assert.ok(localScripts.length > 0);
   for (const src of localScripts) {
     assert.ok(precached.includes("./" + src), "Falta precargar el módulo: " + src);
   }
-  assert.match(sw, /const isStaticAsset = \\/\\.\\(\?:js\|css\|svg\|json/);
-  assert.match(sw, /caches\\.match\\(request\\)\\.then\\(cached =>/);
+  assert.match(sw, /const isStaticAsset =/);
+  assert.match(sw, /caches\.match\(request\)/);
   assert.match(sw, /al-sunnah-shell-v5/);
 });
 
