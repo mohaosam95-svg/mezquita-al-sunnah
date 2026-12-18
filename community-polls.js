@@ -135,9 +135,13 @@
       });actions.append(vote);
     }
     if(context.admin){
-      const toggle=el("button",poll.active?"Cerrar votación":"Reabrir votación","secondary");toggle.type="button";
+      const expired=!!poll.ends_at&&ends<=now;
+      const canClose=poll.active&&!expired;
+      const toggle=el("button",canClose?"Cerrar votación":"Reabrir votación","secondary");toggle.type="button";
       toggle.addEventListener("click",async()=>{
-        const {error}=await context.client.from("community_polls").update({active:!poll.active,updated_at:new Date().toISOString()}).eq("id",poll.id);
+        const patch={active:!canClose,updated_at:new Date().toISOString()};
+        if(!canClose&&expired)patch.ends_at=null;
+        const {error}=await context.client.from("community_polls").update(patch).eq("id",poll.id);
         if(error)alert(error.message);else await loadPolls(target);
       });
       const remove=el("button","Eliminar","secondary");remove.type="button";
