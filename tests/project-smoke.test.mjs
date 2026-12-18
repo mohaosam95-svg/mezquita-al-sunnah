@@ -939,12 +939,16 @@ test("los podios no ejecutan RPC protegidas antes de recuperar una sesión", () 
 
 test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horaria", () => {
   const html = read("index.html");
-  const start = html.indexOf("function timeToDate(");
+  const marker = "function timeToDate(";
+  const start = html.indexOf(marker);
+  assert.notEqual(start, -1, "No se encontró timeToDate en index.html");
   const end = html.indexOf("async function loadPrayerTimes", start);
-  assert.ok(start >= 0 && end > start, "No se encontró la función real de conversión de horarios");
+  assert.notEqual(end, -1, "No se encontró el final de timeToDate");
   const declaration = html.slice(start, end);
-  const body = declaration.slice(declaration.indexOf("{") + 1, declaration.lastIndexOf("}"));
-  const timeToDate = new Function("time", "date", body);
+  const open = declaration.indexOf("{");
+  const close = declaration.lastIndexOf("}");
+  assert.ok(open >= 0 && close > open, "La función timeToDate está incompleta");
+  const timeToDate = new Function("time", "date", declaration.slice(open + 1, close));
   const date = new Date(2026, 11, 18, 0, 0, 0);
   assert.equal(timeToDate("13:10 (CET)", date).getHours(), 13);
   assert.equal(timeToDate("13:10 (CET)", date).getMinutes(), 10);
