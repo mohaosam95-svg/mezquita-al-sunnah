@@ -183,11 +183,22 @@ test("los textos dinámicos de los módulos tienen traducción inglesa y árabe"
 
 test("el traductor actualiza placeholder, aria-label y title de controles dinámicos", () => {
   const language = read("actualizacion-integral-alsunnah.js");
-  assert.match(language, /querySelectorAll\\("\\[placeholder\\], \\[aria-label\\], \\[title\\]"\\)/);
-  assert.match(language, /attributeOriginals = new WeakMap\\(\\)/);
-  assert.match(language, /element\\.setAttribute\\(attribute, translated\\)/);
+  assert.match(language, /querySelectorAll\("\[placeholder\], \[aria-label\], \[title\]"\)/);
+  assert.match(language, /attributeOriginals = new WeakMap\(\)/);
+  assert.match(language, /element\.setAttribute\(attribute, translated\)/);
 });
 
+test("el traductor admite mensajes con cantidades variables y los tres idiomas", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(language, /function translateText\(value\)/);
+  assert.match(language, /window\.alsTranslateText = translateText/);
+  assert.match(language, /GPS accuracy is /);
+  assert.match(language, /دقة GPS هي /);
+  assert.match(language, /of 5 prayers recorded today/);
+  assert.match(language, /تم تسجيل /);
+  assert.match(language, /visits/);
+  assert.match(language, /repetitions/);
+});
 
 
 test("el traductor admite mensajes con cantidades variables y los tres idiomas", () => {
