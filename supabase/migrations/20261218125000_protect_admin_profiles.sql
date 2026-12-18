@@ -119,3 +119,10 @@ with check (
   and not private.is_superadmin_profile(id)
   and (private.is_superadmin() or not private.is_admin_profile(id))
 );
+
+
+-- Let members edit safe profile fields, while role changes remain guarded by
+-- the trigger and role-management RPC.
+revoke update on public.profiles from authenticated;
+grant update (first_name,last_name,display_name,display_name_ar,avatar_url,bio,preferred_language,updated_at)
+on public.profiles to authenticated;
