@@ -14,8 +14,8 @@
   ].join("");
   document.head.append(style);
   function apply() {
-    document.querySelectorAll("#settings input[type='checkbox']:not(.als-notif-switch input)")
-      .forEach(input=>input.classList.add("als-ios-switch"));
+    document.querySelectorAll("#settings input[type='checkbox']")
+      .forEach(input=>{if(!input.closest(".als-notif-switch"))input.classList.add("als-ios-switch");});
   }
   function start() {
     apply();
