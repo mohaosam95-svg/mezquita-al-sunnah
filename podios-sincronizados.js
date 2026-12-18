@@ -67,10 +67,11 @@
       while (queue.length) {
         const event = queue[0];
 
-        const { error } = await sb.rpc("record_tasbih_event", {
+        const { error } = await sb.rpc("record_tasbih_event_for_date", {
           p_event_id: event.id,
           p_delta: event.delta,
-          p_dhikr: event.dhikr
+          p_dhikr: event.dhikr,
+          p_activity_date: event.date || madridDate()
         });
 
         if (error) {
@@ -87,23 +88,19 @@
     }
   }
 
-  function queueTasbih(delta) {
+  function queueTasbih(delta, dhikrOverride) {
+    if (delta !== 1 && delta !== -1) return false;
     const queue = getQueue(TASBIH_QUEUE);
-    const dhikr =
-      $("gDhikr")?.value ||
-      $("dhikr")?.value ||
-      "Dhikr";
-
-    queue.push({
-      id: newId(),
-      delta,
-      dhikr,
-      date: madridDate()
-    });
-
+    const dhikr = String(
+      dhikrOverride || $("gDhikr")?.value || $("dhikr")?.value || "Dhikr"
+    ).slice(0, 160);
+    queue.push({ id: newId(), delta, dhikr, date: madridDate() });
     setQueue(TASBIH_QUEUE, queue);
-    flushTasbih();
+    void flushTasbih();
+    return true;
   }
+
+  window.queueAlsTasbihEvent = (delta, dhikr) => queueTasbih(delta, dhikr);
 
   // Los rezos se guardan por usuario, fecha y oración.
   // Cambiar una marca actualiza el registro, no crea otro.
@@ -180,18 +177,12 @@
     queuePrayer(name, input.checked);
   }, true);
 
-  // Captura el contador Golden y el contador clásico.
+  // Golden sincroniza desde su controlador; aquí solo el contador clásico.
   document.addEventListener("click", event => {
     const target = event.target.closest("button");
     if (!target) return;
-
-    if (target.id === "gTap" || target.id === "countBtn") {
-      queueTasbih(1);
-    }
-
-    if (target.id === "gUndo" || target.id === "undoBtn") {
-      queueTasbih(-1);
-    }
+    if (target.id === "countBtn") queueTasbih(1);
+    if (target.id === "undoBtn") queueTasbih(-1);
   }, true);
 
   function createPeriodSelector() {
@@ -305,7 +296,9 @@
     });
   }
 
-  const refreshPodiums = async () => {};
+  const refreshPodiums = () => {
+    window.dispatchEvent(new CustomEvent("als:podiums-refresh"));
+  };
 
 async function refreshPodiumsLegacy() {
     if (!document.getElementById("podiums")) return;
