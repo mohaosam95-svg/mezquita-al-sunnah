@@ -1159,6 +1159,30 @@
     "📋 Historial de notificaciones":"📋 سجل الإشعارات"
   });
 
+
+  Object.assign(dictionaries.en, {
+    "🕌 Destinatarios de la pregunta automática":"🕌 Automatic prayer question recipients",
+    "Elige quién recibirá la pregunta que se envía 20 minutos después de cada oración. Se respetan las preferencias individuales de cada miembro.":"Choose who receives the question sent 20 minutes after each prayer. Each member's individual preferences are respected.",
+    "¿Quién recibe la pregunta?":"Who receives the question?",
+    "Todos los miembros":"All members",
+    "Solo miembros seleccionados":"Selected members only",
+    "Guardar destinatarios":"Save recipients",
+    "Selecciona al menos un miembro.":"Select at least one member.",
+    "La selección se ha guardado.":"The recipient selection has been saved.",
+    "Guardando destinatarios…":"Saving recipients…"
+  });
+  Object.assign(dictionaries.ar, {
+    "🕌 Destinatarios de la pregunta automática":"🕌 مستلمو سؤال الصلاة التلقائي",
+    "Elige quién recibirá la pregunta que se envía 20 minutos después de cada oración. Se respetan las preferencias individuales de cada miembro.":"اختر من سيتلقى السؤال المرسل بعد ٢٠ دقيقة من كل صلاة. ستظل التفضيلات الفردية لكل عضو محترمة.",
+    "¿Quién recibe la pregunta?":"من يتلقى السؤال؟",
+    "Todos los miembros":"جميع الأعضاء",
+    "Solo miembros seleccionados":"الأعضاء المحددون فقط",
+    "Guardar destinatarios":"حفظ المستلمين",
+    "Selecciona al menos un miembro.":"يرجى اختيار عضو واحد على الأقل.",
+    "La selección se ha guardado.":"تم حفظ اختيار المستلمين.",
+    "Guardando destinatarios…":"جارٍ حفظ المستلمين…"
+  });
+
   function currentLang() {
     const value = localStorage.getItem(LANG_KEY);
     return ["es","en","ar"].includes(value) ? value : "es";
