@@ -224,7 +224,30 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadPodium(), loadHistory()]);
+    if (!db?.auth) {
+      emptyMessage(podiumList, "No se encuentra la conexión con Supabase.");
+      emptyMessage(historyBox, "No se encuentra la conexión con Supabase.");
+      button.disabled = true;
+      return;
+    }
+
+    try {
+      const { data, error } = await db.auth.getSession();
+      if (error) throw error;
+      if (!data?.session) {
+        emptyMessage(podiumList, "Inicia sesión para consultar el podio de asistencia.");
+        emptyMessage(historyBox, "Inicia sesión para consultar tu historial.");
+        button.disabled = true;
+        return;
+      }
+      button.disabled = false;
+      await Promise.all([loadPodium(), loadHistory()]);
+    } catch (error) {
+      console.warn("No se pudo verificar la sesión de asistencia:", error);
+      emptyMessage(podiumList, "No se pudo verificar la sesión.");
+      emptyMessage(historyBox, "No se pudo verificar la sesión.");
+      button.disabled = true;
+    }
   }
 
   function registerWithGPS() {
