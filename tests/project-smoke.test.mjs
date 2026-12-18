@@ -240,3 +240,11 @@ test("Si falla la verificación de rol, el panel administrativo queda oculto", (
   assert.match(source, /panel\.hidden = true;[\s\S]*?panel\.replaceChildren\(\)/);
   assert.doesNotMatch(source, /panel\.hidden = false;[\s\S]*?No se pudo cargar Administración/);
 });
+
+
+test("Las visitas GPS concurrentes respetan el límite de dos horas", () => {
+  const migration = read("supabase/migrations/20261218132000_prevent_concurrent_gps_visits.sql");
+  assert.match(migration, /pg_advisory_xact_lock/);
+  assert.match(migration, /hashtextextended/);
+  assert.match(migration, /visited_at > now\(\) - interval '2 hours'/);
+});
