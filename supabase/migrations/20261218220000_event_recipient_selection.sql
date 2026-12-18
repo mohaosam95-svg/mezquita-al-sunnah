@@ -14,10 +14,10 @@ alter table public.events
 create or replace function private.enqueue_community_notification(
   p_title text,
   p_body text,
-  p_author_id uuid default null,
-  p_audience text default 'all',
-  p_target_url text default './',
-  p_target_user_ids uuid[] default null
+  p_author_id uuid,
+  p_audience text,
+  p_target_url text,
+  p_target_user_ids uuid[]
 ) returns uuid
 language plpgsql security definer set search_path=''
 as $function$
