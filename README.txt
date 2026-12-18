@@ -71,3 +71,26 @@ La publicación web se realiza mediante GitHub Actions y GitHub Pages desde la r
 ## Estado de validación
 
 Las comprobaciones automáticas revisan sintaxis JavaScript, estructura y flujos críticos. Eso no sustituye las pruebas visuales y funcionales en Android/iPhone, especialmente Mushaf, GPS, permisos de notificación y entrega Push con la aplicación cerrada.
+
+
+## Aplicación Android (APK directa, sin Google Play)
+
+El proyecto incluye una aplicación Android con identificador permanente `org.alsunnah.masjid`. La aplicación abre la web oficial mediante una pestaña personalizada segura de Chrome. Esto mantiene el inicio de sesión web, Google OAuth, el Service Worker, las notificaciones y la ubicación en el navegador compatible; no se utiliza un WebView incrustado, porque Google no permite el inicio de sesión OAuth dentro de WebViews.
+
+La web se actualiza automáticamente desde GitHub Pages. Los cambios propios de Android se distribuyen como APK desde GitHub Releases. La aplicación comprueba si hay una versión posterior al abrirse, permite descargarla y solicita a Android instalarla encima de la versión actual. Android mostrará su confirmación de instalación; no se desinstala la versión anterior.
+
+### Firma permanente (obligatoria para actualizar sin desinstalar)
+
+1. En Termux, instala Java si hace falta: `pkg install openjdk-17`.
+2. Ejecuta `bash scripts/generate-android-signing-key.sh`.
+3. Conserva el archivo `masjid-al-sunnah-release.jks` y sus contraseñas en un lugar seguro. No lo subas al repositorio ni lo compartas por chat.
+4. En GitHub, abre Settings → Secrets and variables → Actions y crea estos cuatro secretos:
+   - `ANDROID_KEYSTORE_BASE64`: contenido del archivo `masjid-al-sunnah-release.jks.base64`.
+   - `ANDROID_KEYSTORE_PASSWORD`: contraseña del almacén.
+   - `ANDROID_KEY_ALIAS`: `alsunnah-release`.
+   - `ANDROID_KEY_PASSWORD`: contraseña de la clave.
+5. Ejecuta el workflow «Construir APK de Masjid Al-Sunnah» en Actions. Las siguientes versiones conservarán el mismo identificador y la misma firma.
+
+La compilación de comprobación de Android puede ejecutarse antes de añadir los secretos, pero la publicación de una APK instalable queda desactivada hasta configurar la firma. Si se pierde la clave privada o se cambia por otra, Android no aceptará la actualización sobre la instalación anterior.
+
+**Nota de presentación:** la web está alojada en una ruta de GitHub Pages compartida. Hasta disponer de un dominio propio verificado con Digital Asset Links, Chrome puede mostrar su barra de dirección dentro de la pestaña personalizada. La aplicación y la web funcionan igualmente; la verificación de dominio solo es necesaria para ocultar esa barra y usar una Trusted Web Activity a pantalla completa.
