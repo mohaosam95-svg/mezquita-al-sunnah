@@ -81,14 +81,19 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
+  const scope = new URL(self.registration.scope);
   const requested = new URL(
     event.notification.data?.url || "./",
-    self.location.origin
+    scope
   );
 
-  const targetUrl = requested.origin === self.location.origin
-    ? requested.href
-    : self.location.origin + "/";
+  // Mantener la navegación dentro del alcance de la PWA, también en
+  // GitHub Pages cuando la web se publica bajo /nombre-del-repositorio/.
+  const targetUrl =
+    requested.origin === scope.origin &&
+    requested.pathname.startsWith(scope.pathname)
+      ? requested.href
+      : scope.href;
 
   event.waitUntil(
     clients.matchAll({
