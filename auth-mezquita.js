@@ -3,8 +3,8 @@
   const KEY = "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
   const PUBLIC_APP_URL = "https://mohaosam95-svg.github.io/mezquita-al-sunnah/";
   const oauthRedirect = () => {
-    const path = location.pathname.endsWith("/") ? location.pathname : location.pathname + "/";
-    return location.origin + path || PUBLIC_APP_URL;
+    try { return new URL("./", location.href).toString(); }
+    catch { return PUBLIC_APP_URL; }
   };
   const sb = window.supabase.createClient(URL, KEY, {
     auth: {
