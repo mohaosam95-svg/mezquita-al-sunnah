@@ -42,6 +42,13 @@ test("los scripts JavaScript incrustados en index.html tienen sintaxis válida",
   }
 });
 
+test("la opción sin audio se respeta en avisos locales y push", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(html, /silent\s*,\s*vibrate:silent\?\[\]/);
+  assert.match(sw, /silent: data\.silent === true/);
+});
+
 test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
   const push = read("push-client.js");
   const auth = read("auth-mezquita.js");
