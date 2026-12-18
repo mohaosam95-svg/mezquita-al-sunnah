@@ -23,7 +23,9 @@
   }
 
   function ensureInstallUi() {
+    try { if (localStorage.getItem("als_pwa_installed_v1") === "1") { removeInstallUi(); return; } } catch {}
     if (isStandalone()) {
+      try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
       removeInstallUi();
       return;
     }
@@ -54,7 +56,8 @@
         const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
         if (choice?.outcome === "accepted") {
-          installStatus.textContent = "Instalación aceptada. La aplicación aparecerá en tu pantalla de inicio.";
+          try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
+          removeInstallUi();
         } else {
           installStatus.textContent = "Puedes instalarla cuando quieras desde este botón.";
           installButton.disabled = false;
@@ -83,6 +86,7 @@
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
+    try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
     removeInstallUi();
   });
 
