@@ -688,3 +688,37 @@ test("las notificaciones guardan el idioma del dispositivo y respetan el idioma 
   assert.match(worker,/resolveLanguage\(/);
   assert.match(worker,/status: "skipped"/);
 });
+
+test("el directorio de miembros tiene un buscador instantáneo accesible",()=>{
+  const search=read("member-search.js");
+  const html=read("index.html");
+  assert.match(html,/member-search\.js/);
+  assert.match(search,/alsMemberSearchInput/);
+  assert.match(search,/MutationObserver/);
+  assert.match(search,/normalize\(/);
+});
+test("el tablón permite adjuntar imágenes optimizadas en publicaciones y eventos",()=>{
+  const content=read("comunidad-contenido.js");
+  const migration=read("supabase/migrations/20261218180000_community_polls_and_post_media.sql");
+  assert.match(content,/uploadCommunityImage/);
+  assert.match(content,/compressCommunityImage/);
+  assert.match(content,/image_path/);
+  assert.match(content,/als-content-media/);
+  assert.match(migration,/community-media/);
+  assert.match(migration,/52428800/);
+});
+test("el foro y el tablón incluyen votaciones configurables con votos protegidos",()=>{
+  const polls=read("community-polls.js");
+  const html=read("index.html");
+  const sw=read("sw.js");
+  const migration=read("supabase/migrations/20261218180000_community_polls_and_post_media.sql");
+  assert.match(html,/community-polls\.js/);
+  assert.match(sw,/community-polls\.js/);
+  assert.match(polls,/cast_community_poll_vote/);
+  assert.match(polls,/get_community_poll_results/);
+  assert.match(polls,/allow_multiple/);
+  assert.match(polls,/allow_change_vote/);
+  assert.match(polls,/anonymous/);
+  assert.match(migration,/get_community_poll_voters/);
+  assert.match(migration,/private\.is_admin\(\)/);
+});
