@@ -7,3 +7,9 @@ verify_jwt = false
 
 [functions.prayer-reminders]
 verify_jwt = false
+
+[functions.admin-account-management]
+verify_jwt = true
+
+[functions.admin-delete-member]
+verify_jwt = true
