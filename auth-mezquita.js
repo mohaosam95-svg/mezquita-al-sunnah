@@ -1,6 +1,8 @@
 (() => {
   const URL = "https://faqfipofrexhbyhycjfq.supabase.co";
   const KEY = "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
+  const PUBLIC_APP_URL = "https://mohaosam95-svg.github.io/mezquita-al-sunnah/";
+  const oauthRedirect = () => location.hostname === "mohaosam95-svg.github.io" ? PUBLIC_APP_URL : location.origin + location.pathname;
   const sb = window.supabase.createClient(URL, KEY, {
     auth: {
       persistSession: true,
@@ -133,6 +135,10 @@
       <form id="masjid-register" hidden>
         <input id="auth-name" placeholder="Nombre completo" required>
         <input id="auth-name-ar" placeholder="الاسم بالعربية">
+        <label for="auth-gender-register" style="display:block;text-align:left;font-size:13px;color:#526357;margin-top:8px">Sexo para organizar el directorio (dato privado)</label>
+        <select id="auth-gender-register" required style="width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:12px;font:inherit">
+          <option value="unspecified">Prefiero no indicarlo</option><option value="male">Hombre</option><option value="female">Mujer</option>
+        </select>
         <input id="auth-email-register" type="email"
           placeholder="Correo electrónico" required>
         <input id="auth-password-register" type="password"
@@ -183,6 +189,7 @@
     const arabic = $("auth-name-ar").value.trim();
     const email = $("auth-email-register").value.trim();
     const password = $("auth-password-register").value;
+    const gender = $("auth-gender-register").value;
 
     status("Creando tu cuenta...");
 
@@ -194,7 +201,8 @@
         data: {
           full_name: name,
           name,
-          display_name_ar: arabic
+          display_name_ar: arabic,
+          gender
         }
       }
     });
@@ -205,7 +213,7 @@
     }
 
     if (data.session) {
-      await saveProfile(data.user.id, name, arabic);
+      await saveProfile(data.user.id, name, arabic, gender);
       status("Cuenta creada correctamente.");
       return;
     }
@@ -226,7 +234,7 @@
     $("auth-back").onclick = () => location.reload();
   };
 
-  async function saveProfile(id, name, arabic) {
+  async function saveProfile(id, name, arabic, gender = "unspecified") {
     const parts = name.split(/\s+/);
     const { error } = await sb.from("profiles").update({
       first_name: parts[0] || "",
@@ -234,8 +242,24 @@
       display_name: name,
       display_name_ar: arabic || null
     }).eq("id", id);
-
     if (error) console.error("Perfil:", error.message);
+    const preference = await sb.from("member_private_preferences").upsert({
+      user_id: id, gender, updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (preference.error) console.error("Preferencias privadas:", preference.error.message);
+  }
+
+  async function ensureMemberPreferences(user) {
+    const { data, error } = await sb.from("member_private_preferences")
+      .select("gender").eq("user_id", user.id).maybeSingle();
+    if (error) throw error;
+    if (data) return data.gender;
+    const gender = ["male","female","unspecified"].includes(user.user_metadata?.gender)
+      ? user.user_metadata.gender : "unspecified";
+    const { error: insertError } = await sb.from("member_private_preferences")
+      .insert({ user_id: user.id, gender });
+    if (insertError && insertError.code !== "23505") throw insertError;
+    return gender;
   }
 
   $("auth-google").onclick = async () => {
@@ -246,7 +270,7 @@
       const { error } = await sb.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: location.origin + location.pathname
+          redirectTo: oauthRedirect()
         }
       });
       if (error) status("No se pudo iniciar sesión con Google: " + error.message);
@@ -277,7 +301,7 @@
     }
 
     const { error } = await sb.auth.resetPasswordForEmail(email, {
-      redirectTo: location.origin + location.pathname
+      redirectTo: oauthRedirect()
     });
 
     status(error
@@ -360,7 +384,7 @@
           const { error } = await sb.auth.linkIdentity({
             provider: "google",
             options: {
-              redirectTo: location.origin + location.pathname
+              redirectTo: oauthRedirect()
             }
           });
           if (error) throw error;
@@ -429,7 +453,7 @@
           return;
         }
         const { error } = await sb.auth.resetPasswordForEmail(data.user.email, {
-          redirectTo: location.origin + location.pathname
+          redirectTo: oauthRedirect()
         });
         formStatus.textContent = error
           ? "No se pudo enviar el enlace: " + error.message
@@ -573,74 +597,52 @@
     }
 
     if (own) {
-      const upload = document.createElement("button");
-      upload.className = "member-upload";
-      upload.textContent = profile.avatar_url
-        ? "Cambiar fotografía"
-        : "＋ Subir mi fotografía";
-
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = "image/jpeg,image/png,image/webp";
-      input.hidden = true;
-
-      upload.onclick = () => input.click();
-
-      input.onchange = async () => {
-        const file = input.files[0];
-        if (!file) return;
-
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          alert("Elige una imagen JPG, PNG o WebP.");
-          return;
-        }
-
-        if (file.size > 10 * 1024 * 1024) {
-          alert("La fotografía no puede superar los 3 MB.");
-          return;
-        }
-
-        upload.disabled = true;
-        upload.textContent = "Subiendo fotografía...";
-
-        try {
-          const ext = file.type === "image/png" ? "png" :
-            file.type === "image/webp" ? "webp" : "jpg";
-
-          const path = `${profile.id}/avatar.${ext}`;
-
-          const { error: uploadError } = await sb.storage
-            .from("avatars")
-            .upload(path, file, {
-              upsert: true,
-              contentType: file.type,
-              cacheControl: "3600"
-            });
-
-          if (uploadError) throw uploadError;
-
-          const { data } = sb.storage
-            .from("avatars")
-            .getPublicUrl(path);
-
-          const { error: profileError } = await sb
-            .from("profiles")
-            .update({ avatar_url: data.publicUrl })
-            .eq("id", profile.id);
-
-          if (profileError) throw profileError;
-
-          alert("¡Fotografía actualizada!");
-          await loadCommunity();
-        } catch (error) {
-          console.error(error);
-          alert("No se pudo subir la fotografía: " + error.message);
-          upload.disabled = false;
-          upload.textContent = "＋ Subir mi fotografía";
-        }
+      const genderLabel=document.createElement("label");
+      genderLabel.textContent="Sexo (dato privado; solo organiza el directorio)";
+      genderLabel.style.cssText="display:block;margin-top:12px;font-size:12px;color:#64756a";
+      const genderSelect=document.createElement("select");
+      genderSelect.className="member-upload";
+      genderSelect.style.cssText="display:block;background:#f4f7f4;color:#183d2b;width:100%;max-width:230px";
+      [["unspecified","Prefiero no indicarlo"],["male","Hombre"],["female","Mujer"]].forEach(([value,label])=>{
+        const option=document.createElement("option");option.value=value;option.textContent=label;genderSelect.append(option);
+      });
+      genderSelect.value=["male","female","unspecified"].includes(profile.gender)?profile.gender:"unspecified";
+      const genderStatus=document.createElement("small");genderStatus.className="member-status";genderStatus.setAttribute("role","status");
+      const saveGender=document.createElement("button");saveGender.type="button";saveGender.className="member-upload";saveGender.textContent="Guardar";
+      saveGender.onclick=async()=>{
+        saveGender.disabled=true;genderStatus.textContent="Guardando...";
+        try{
+          const {error}=await sb.from("member_private_preferences").upsert({user_id:profile.id,gender:genderSelect.value,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+          if(error)throw error;
+          genderStatus.textContent="Preferencia guardada.";await loadCommunity();
+        }catch(error){genderStatus.textContent="No se pudo guardar: "+error.message}
+        finally{saveGender.disabled=false}
       };
-
-      info.append(upload, input);
+      info.append(genderLabel,genderSelect,saveGender,genderStatus);
+      if(profile.gender==="female"){
+        const note=document.createElement("small");note.className="member-status";note.textContent="La fotografía de perfil está desactivada para este perfil.";info.append(note);
+      }else{
+        const upload=document.createElement("button");upload.className="member-upload";upload.textContent=profile.avatar_url?"Cambiar fotografía":"＋ Subir mi fotografía";
+        const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,image/webp";input.hidden=true;
+        upload.onclick=()=>input.click();
+        input.onchange=async()=>{
+          const file=input.files[0];if(!file)return;
+          if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Elige una imagen JPG, PNG o WebP.");return}
+          if(file.size>10*1024*1024){alert("La fotografía no puede superar los 10 MB.");return}
+          upload.disabled=true;upload.textContent="Subiendo fotografía...";
+          try{
+            const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+            const path=`${profile.id}/avatar.${ext}`;
+            const {error:uploadError}=await sb.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+            if(uploadError)throw uploadError;
+            const {data}=sb.storage.from("avatars").getPublicUrl(path);
+            const {error:profileError}=await sb.from("profiles").update({avatar_url:data.publicUrl}).eq("id",profile.id);
+            if(profileError)throw profileError;
+            alert("¡Fotografía actualizada!");await loadCommunity();
+          }catch(error){console.error(error);alert("No se pudo subir la fotografía: "+error.message);upload.disabled=false;upload.textContent="＋ Subir mi fotografía"}
+        };
+        info.append(upload,input);
+      }
     }
 
     card.appendChild(info);
@@ -665,7 +667,7 @@
 
     const { data: profile, error } = await sb
       .from("profiles")
-      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url")
+      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url,member_sort_group")
       .eq("id", user.id)
       .single();
 
@@ -678,6 +680,7 @@
       return;
     }
 
+    profile.gender = await ensureMemberPreferences(user);
     const isSuperadmin = user.app_metadata?.role === "superadmin";
     const myTitle = document.createElement("h4");
     myTitle.className = "member-list-title";
@@ -696,7 +699,8 @@
 
     const { data: members, error: membersError } = await sb
       .from("profiles")
-      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url")
+      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url,member_sort_group")
+      .order("member_sort_group", { ascending: true })
       .order("first_name", { ascending: true });
 
     if (membersError) {
@@ -740,6 +744,8 @@
     renderAccountSettings(session);
 
     if (session) {
+      try { await ensureMemberPreferences(session.user); }
+      catch (error) { console.error("Preferencias de miembro:", error); }
       await loadCommunity();
     }
   }
