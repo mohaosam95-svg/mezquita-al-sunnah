@@ -1054,6 +1054,8 @@ test("la PWA ofrece instalación desde la web y oculta el botón tras instalar",
   assert.match(install, /appinstalled/);
   assert.match(install, /als_pwa_installed_v1/);
   assert.match(install, /Añadir a pantalla de inicio/);
+  assert.match(install, /als-ios-install-confirm/);
+  assert.match(install, /Ya la he instalado/);
 });
 
 test("el Tasbih muestra cuentas tradicionales y coloca el contador debajo", () => {
