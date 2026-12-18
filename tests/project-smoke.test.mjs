@@ -59,6 +59,8 @@ test("el clic de una notificación permanece dentro del alcance de la PWA", () =
   const sw = read("sw.js");
   assert.match(sw, /new URL\(self\.registration\.scope\)/);
   assert.match(sw, /requested\.pathname\.startsWith\(scope\.pathname\)/);
+  assert.match(sw, /key\.startsWith\("al-sunnah-shell-"\)/);
+  assert.match(sw, /url\.pathname\.startsWith\(scope\.pathname\)/);
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
