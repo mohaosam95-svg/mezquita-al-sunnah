@@ -50,7 +50,7 @@ async function refresh(){
  const ctx=await context();if(!ctx)return;build(section);
  $("alsrUploadPanel").hidden=!ctx.admin;$("alsrRolesPanel").hidden=!ctx.root;
  $("alsrForm").onsubmit=e=>upload(ctx,e);
- const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio,role").eq("role","reciter").order("first_name");
+ const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio,role").in("role",["reciter","recitador"]).order("first_name");
  const list=$("alsrList");list.replaceChildren();
  if(error){list.append(el("p","alsr-status","No se pudieron cargar los recitadores."));console.error(error);return}
  const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
@@ -77,7 +77,7 @@ async function loadRoles(ctx){
  const box=$("alsrRoles");if(!ctx.root)return;
  const {data,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,role").order("first_name");box.replaceChildren();
  if(error){box.textContent="No se pudieron cargar los miembros.";return}
- const roles=["member","reciter","imam","teacher","volunteer","admin"],labels={member:"Miembro",reciter:"Recitador",imam:"Imam",teacher:"Profesor",volunteer:"Voluntario",admin:"Administrador"};
+ const roles=["member","reciter","recitador","imam","teacher","volunteer","admin"],labels={member:"Miembro",reciter:"Recitador",recitador:"Recitador",imam:"Imam",teacher:"Profesor",volunteer:"Voluntario",admin:"Administrador"};
  (data||[]).filter(p=>p.id!==ctx.u.id).forEach(p=>{
   const row=el("div","alsr-role-row");row.append(el("span","",name(p)));
   const select=el("select");roles.forEach(r=>{const o=el("option","",labels[r]);o.value=r;select.append(o)});select.value=p.role||"member";
