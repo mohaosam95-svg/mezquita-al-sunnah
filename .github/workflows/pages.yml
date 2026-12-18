@@ -52,7 +52,13 @@ jobs:
             --exclude '*.log' \
             --exclude '= Path*' \
             --exclude 'tash apply*' \
-            --exclude 'eño de brújula*'
+            --exclude 'eño de brújula*' \
+            --exclude '.gitignore' \
+            --exclude 'ajustes-categorias.js' \
+            --exclude 'mushaf-pantalla-completa.js' \
+            --exclude 'quran-vector-engine.js' \
+            --exclude 'interfaz-mejorada-alsunnah.js' \
+            --exclude 'seguridad-mezquita.js'
           touch dist/.nojekyll
           test -s dist/index.html
           test -s dist/manifest.json
