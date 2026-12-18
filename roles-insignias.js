@@ -30,8 +30,8 @@
     const role = profile?.role || user.app_metadata?.role || "member";
     return {
       sb, user, role,
-      admin: ["admin", "superadmin"].includes(role) ||
-        ["admin", "superadmin"].includes(user.app_metadata?.role),
+      admin: ["admin", "superadmin"].includes(profile?.role) ||
+        user.app_metadata?.role === "superadmin",
       root: role === "superadmin" || user.app_metadata?.role === "superadmin"
     };
   }
