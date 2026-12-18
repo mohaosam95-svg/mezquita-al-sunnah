@@ -386,6 +386,9 @@
     "Registro actualizado":"Record updated",
     "Registro eliminado":"Record deleted",
     "Miembro eliminado":"Member deleted",
+    "Restablecimiento de contraseña":"Password reset request",
+    "Consulta de cuentas":"Account directory access",
+    "Error no controlado en el navegador":"Unhandled browser error",
     "Todavía no hay acciones registradas para este filtro.":"No actions have been recorded for this filter yet.",
     "No se pudo completar la consulta:":"Could not complete the query:"
   });
@@ -417,6 +420,9 @@
     "Registro actualizado":"تم تحديث السجل",
     "Registro eliminado":"تم حذف السجل",
     "Miembro eliminado":"تم حذف العضو",
+    "Restablecimiento de contraseña":"طلب إعادة تعيين كلمة المرور",
+    "Consulta de cuentas":"عرض قائمة الحسابات",
+    "Error no controlado en el navegador":"خطأ غير معالج في المتصفح",
     "Todavía no hay acciones registradas para este filtro.":"لا توجد إجراءات مسجلة لهذا المرشح حتى الآن.",
     "No se pudo completar la consulta:":"تعذر إكمال الاستعلام:"
   });
