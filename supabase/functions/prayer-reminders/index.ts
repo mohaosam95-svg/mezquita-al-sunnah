@@ -291,7 +291,6 @@ async function processPrayerReminders() {
   for (let offset = 0; ; offset += 500) {
     const { data: settings, error } = await admin.from("prayer_notification_settings")
       .select("user_id,city,latitude,longitude,method,school,pre_alert,on_time_alert,prayer_options,voice,timezone,enabled")
-      .eq("enabled", true)
       .order("user_id")
       .range(offset, offset + 499);
 
@@ -301,7 +300,7 @@ async function processPrayerReminders() {
     for (const setting of settings) {
       processedSettings++;
       const perPrayer = setting.prayer_options && typeof setting.prayer_options === "object" ? setting.prayer_options : {};
-      const anyPrayerEnabled = PRAYERS.some(prayer => { const option = perPrayer[prayer] || {}; return option.pre_alert === true || option.on_time === true || option.after_20 === true; });
+      const anyPrayerEnabled = PRAYERS.some(prayer => { const option = perPrayer[prayer] || {}; return option.pre_alert === true || option.on_time === true || (prayer !== "Shuruq" && option.after_20 !== false); });
       if (!anyPrayerEnabled && !setting.pre_alert && !setting.on_time_alert) continue;
 
       try {
@@ -318,7 +317,7 @@ async function processPrayerReminders() {
           const alerts: Array<{ type: "pre_10" | "on_time" | "after_20"; enabled: boolean; at: Date }> = [
             { type: "pre_10", enabled: typeof preference.pre_alert === "boolean" ? preference.pre_alert : !!setting.pre_alert, at: new Date(prayerAt.getTime() - 10 * 60_000) },
             { type: "on_time", enabled: typeof preference.on_time === "boolean" ? preference.on_time : !!setting.on_time_alert, at: prayerAt },
-            { type: "after_20", enabled: preference.after_20 === true, at: new Date(prayerAt.getTime() + 20 * 60_000) }
+            { type: "after_20", enabled: prayer !== "Shuruq" && preference.after_20 !== false, at: new Date(prayerAt.getTime() + 20 * 60_000) }
           ];
 
           for (const alert of alerts) {
