@@ -1,9 +1,11 @@
--- Keep the profile role aligned with the immutable Auth app_metadata root role.
--- The root identity is selected by metadata, never by an email or hard-coded user id.
+-- Verify the single root administrator is anchored in immutable Auth app_metadata.
+-- profiles.role is deliberately not rewritten: private.guard_profile_role_change()
+-- protects the root identity and private.is_superadmin_profile() reads Auth metadata.
 
 do $block$
 declare
   v_root_count integer;
+  v_root_profile_count integer;
 begin
   select count(*) into v_root_count
   from auth.users
@@ -13,22 +15,13 @@ begin
     raise exception 'Se esperaba exactamente un superadministrador en Auth; encontrados: %', v_root_count;
   end if;
 
-  update public.profiles p
-  set role = 'superadmin',
-      updated_at = now()
+  select count(*) into v_root_profile_count
   from auth.users u
-  where u.id = p.id
-    and u.raw_app_meta_data ->> 'role' = 'superadmin'
-    and p.role is distinct from 'superadmin';
+  join public.profiles p on p.id = u.id
+  where u.raw_app_meta_data ->> 'role' = 'superadmin';
 
-  if not exists (
-    select 1
-    from public.profiles p
-    join auth.users u on u.id = p.id
-    where u.raw_app_meta_data ->> 'role' = 'superadmin'
-      and p.role = 'superadmin'
-  ) then
-    raise exception 'No se pudo sincronizar el rol del superadministrador en profiles.';
+  if v_root_profile_count <> 1 then
+    raise exception 'El superadministrador debe tener exactamente un perfil asociado; encontrados: %', v_root_profile_count;
   end if;
 end;
 $block$;
