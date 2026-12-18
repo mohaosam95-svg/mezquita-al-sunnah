@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v25/);
+  assert.match(sw, /masjid-al-sunnah-shell-v26/);
 });
 
 
@@ -657,4 +657,15 @@ test("el modo invitado no permite acceder a funciones privadas ni modificar dato
   assert.match(auth,/\["home","quran","adhkar"\]\.includes\(navigation\.dataset\.go\)/);
   assert.match(auth,/control\.disabled = true/);
   assert.match(auth,/El directorio, el foro, los avisos y los eventos están reservados a miembros registrados/);
+});
+
+test("el traductor vuelve a traducir texto dinámico y etiquetas de ajustes en los tres idiomas",()=>{
+  const language=read("actualizacion-integral-alsunnah.js");
+  assert.match(language,/characterData:true/);
+  assert.match(language,/attributes:true,attributeFilter:\["placeholder","aria-label","title"\]/);
+  for(const phrase of ["Avisos por oración","Apariencia del Mushaf","Idioma de traducción","Abrir ajustes avanzados del Mushaf"]) {
+    assert.ok(language.includes('"'+phrase+'"'),"Falta traducción para "+phrase);
+  }
+  assert.match(language,/"Avisos por oración":"Prayer-by-prayer alerts"/);
+  assert.match(language,/"Avisos por oración":"تنبيهات لكل صلاة"/);
 });
