@@ -67,7 +67,18 @@
 
       if (isIOS()) {
         installStatus.textContent =
-          "En iPhone: pulsa Compartir en Safari y después «Añadir a pantalla de inicio». Luego pulsa «Añadir».";
+          "En iPhone: pulsa Compartir en Safari y después «Añadir a pantalla de inicio». Luego pulsa «Añadir». Cuando termines, vuelve aquí y confirma la instalación.";
+        installStatus.querySelector("#als-ios-install-confirm")?.remove();
+        const confirm = document.createElement("button");
+        confirm.type = "button";
+        confirm.id = "als-ios-install-confirm";
+        confirm.textContent = "Ya la he instalado";
+        confirm.style.cssText = "display:block;margin-top:8px;padding:9px 12px;border:1px solid #e6c875;border-radius:9px;background:#f3d98c;color:#38280b;font:700 13px system-ui";
+        confirm.addEventListener("click", () => {
+          try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
+          removeInstallUi();
+        });
+        installStatus.append(confirm);
         return;
       }
 
