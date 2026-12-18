@@ -824,6 +824,6 @@ test("la identidad visual usa el emblema oficial sin texto y conserva los colore
 
 test("el creciente del emblema queda separado del arco verde", () => {
   const logo = read("logo-alsunnah.svg");
-  assert.ok(logo.includes("C286 103 285 148 256 148"));
+  assert.ok(logo.includes("C307 103 285 148 256 148"));
   assert.ok(logo.includes("C95 225 190 182 256 182"));
 });
