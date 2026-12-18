@@ -1,6 +1,4 @@
--- Cache identity includes the user's location and calculation settings.
-alter table public.prayer_times_cache
-  add column latitude double precision,
-  add column longitude double precision,
-  add column method smallint,
-  add column school smallint;
+-- Intentionally empty: the SQL from this historical file was consolidated
+-- and applied in 20261218104638_integral_fixes_december_2026.sql.
+-- Keeping this timestamped stub lets Supabase CLI record the old version
+-- without executing the already-applied DDL a second time.
