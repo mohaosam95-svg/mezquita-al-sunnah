@@ -7,6 +7,7 @@
   const LANG_KEY = "alsunnah_language";
   const LANG_USER_KEY = "alsunnah_language_user_id";
   const originals = new WeakMap();
+  const attributeOriginals = new WeakMap();
 
   const dictionaries = {
     en: {
@@ -523,6 +524,29 @@
         originals.set(node, {source, rendered:source});
       }
     }
+
+    // Traducir también atributos de controles creados dinámicamente.
+    document.querySelectorAll("[placeholder], [aria-label], [title]").forEach(element => {
+      let saved = attributeOriginals.get(element);
+      if (!saved) {
+        saved = {};
+        attributeOriginals.set(element, saved);
+      }
+      ["placeholder", "aria-label", "title"].forEach(attribute => {
+        if (!element.hasAttribute(attribute)) return;
+        const current = element.getAttribute(attribute);
+        const previous = saved[attribute];
+        const source = previous && current === previous.rendered
+          ? previous.source : current;
+        const translated = dict[source.trim()];
+        if (translated) {
+          element.setAttribute(attribute, translated);
+          saved[attribute] = {source, rendered:translated};
+        } else {
+          saved[attribute] = {source, rendered:source};
+        }
+      });
+    });
 
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
