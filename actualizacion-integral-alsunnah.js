@@ -745,6 +745,20 @@
     const dict = dictionaries[lang] || {};
     if (dict[source]) return dict[source];
 
+    const prefixes = {
+      "Idioma: ": lang === "en" ? "Language: " : "اللغة: ",
+      "Hasta: ": lang === "en" ? "Until: " : "حتى: ",
+      "No se pudieron cargar los avisos:": lang === "en" ? "Could not load announcements:" : "تعذر تحميل الإعلانات:",
+      "No se pudieron cargar los eventos:": lang === "en" ? "Could not load events:" : "تعذر تحميل الفعاليات:",
+      "No se pudo guardar el aviso:": lang === "en" ? "Could not save announcement:" : "تعذر حفظ الإعلان:",
+      "No se pudo guardar el evento:": lang === "en" ? "Could not save event:" : "تعذر حفظ الفعالية:",
+      "No se pudo eliminar:": lang === "en" ? "Could not delete:" : "تعذر الحذف:",
+      "No se pudo cargar el podio:": lang === "en" ? "Could not load ranking:" : "تعذر تحميل الترتيب:"
+    };
+    for (const [prefix, translatedPrefix] of Object.entries(prefixes)) {
+      if (source.startsWith(prefix)) return translatedPrefix + source.slice(prefix.length);
+    }
+
     let match = source.match(/^La precisión GPS es de (\d+) metros\. Necesitamos 50 metros o menos\. Inténtalo en un lugar abierto\.$/);
     if (match) return lang === "en"
       ? "GPS accuracy is " + match[1] + " metres. We need 50 metres or better. Try an open area."
