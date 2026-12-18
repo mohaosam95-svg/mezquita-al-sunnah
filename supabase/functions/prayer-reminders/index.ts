@@ -281,6 +281,15 @@ async function deliverReminder(
 }
 
 async function processPrayerReminders() {
+  const { data: audienceConfig, error: audienceError } = await admin
+    .from("prayer_reminder_audience")
+    .select("audience,target_user_ids")
+    .eq("id", 1)
+    .maybeSingle();
+  if (audienceError) throw audienceError;
+  const selectedRecipients = new Set<string>(audienceConfig?.target_user_ids || []);
+  const selectedOnly = audienceConfig?.audience === "selected";
+
   let processedSettings = 0;
   let remindersDue = 0;
   let sent = 0;
@@ -299,6 +308,7 @@ async function processPrayerReminders() {
 
     for (const setting of settings) {
       processedSettings++;
+      if (selectedOnly && !selectedRecipients.has(setting.user_id)) continue;
       const perPrayer = setting.prayer_options && typeof setting.prayer_options === "object" ? setting.prayer_options : {};
       const anyPrayerEnabled = PRAYERS.some(prayer => { const option = perPrayer[prayer] || {}; return option.pre_alert === true || option.on_time === true || (prayer !== "Shuruq" && option.after_20 !== false); });
       if (!anyPrayerEnabled && !setting.pre_alert && !setting.on_time_alert) continue;
