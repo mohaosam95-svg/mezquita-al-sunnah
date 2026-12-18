@@ -30,7 +30,7 @@
       panel.className = "card";
       panel.innerHTML = `
         <h3>🛡️ Centro de control y auditoría</h3>
-        <p class="muted">Estado de los servicios y registro de cambios confirmados en la base de datos.</p>
+        <p class="muted">Indicadores de la comunidad y registro de cambios confirmados en la base de datos.</p>
         <div class="als-audit-status" id="als-audit-status" role="status" aria-live="polite">Preparando el panel…</div>
         <div class="als-audit-metrics" id="als-audit-metrics"></div>
         <div class="row" style="margin:18px 0 8px;flex-wrap:wrap">
@@ -162,7 +162,7 @@
           metrics.replaceChildren(
             metric("Miembros", members),
             metric("Acciones registradas", logs),
-            metric("Visitas GPS/QR", visits),
+            metric("Registros de asistencia", visits),
             metric("Dispositivos push activos", devices)
           );
           renderEntries();
