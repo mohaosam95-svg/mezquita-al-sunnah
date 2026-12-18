@@ -38,12 +38,16 @@
       const {data}=await c.auth.getUser();if(!data?.user)return;
       const {data:rows,error}=await c.from("adhkar_progress").select("item_id,count").eq("user_id",data.user.id).eq("category_id",category);
       if(error)throw error;
-      (rows||[]).forEach(row=>localStorage.setItem("als_adhkar_count_"+row.item_id+"_"+new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(new Date()),String(row.count)));
+      const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const get=type=>parts.find(part=>part.type===type)?.value||"";
+      const today=get("year")+"-"+get("month")+"-"+get("day");
+      (rows||[]).forEach(row=>localStorage.setItem("als_adhkar_count_"+row.item_id+"_"+today,String(row.count)));
       const tab=document.querySelector('[data-adhkar-tab="'+category+'"]');if(tab)tab.click();
     }catch(error){console.warn("No se pudo recuperar el progreso de Adhkar:",error);}
   }
   function bind(){
     const section=$("adhkar"),list=$("gAdhkarList");if(!section||!list)return;
+    observeList();
     makeNav();
     if(!section.dataset.alsFlowTabs){
       section.dataset.alsFlowTabs="1";
@@ -74,9 +78,15 @@
       list.addEventListener("touchend",event=>{if(startX===null)return;const delta=(event.changedTouches?.[0]?.clientX??startX)-startX;startX=null;if(Math.abs(delta)<45)return;index=delta<0?Math.min(cards().length-1,index+1):Math.max(0,index-1);makeNav();},{passive:true});
     }
   }
+  let observedList=null;
   const observer=new MutationObserver(()=>{if(!applying)bind();});
+  function observeList(){
+    const list=$("gAdhkarList");
+    if(list&&list!==observedList){observer.disconnect();observedList=list;observer.observe(list,{childList:true,subtree:true});}
+  }
   const section=$("adhkar");
-  if(section)observer.observe(section,{childList:true,subtree:true});
+  if(section)new MutationObserver(()=>observeList()).observe(section,{childList:true,subtree:true});
+  observeList();
   document.addEventListener("click",event=>{if(event.target.closest('[data-go="adhkar"]'))setTimeout(bind,250);});
   const c=client();c?.auth?.onAuthStateChange((event,session)=>{if(session&&["SIGNED_IN","INITIAL_SESSION"].includes(event))setTimeout(()=>{bind();void loadProgress();},300);});
   setTimeout(bind,800);
