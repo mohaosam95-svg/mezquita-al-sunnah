@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v45";
+const CACHE = "masjid-al-sunnah-shell-v46";
 const FILES = [
   "./",
   "./index.html",
