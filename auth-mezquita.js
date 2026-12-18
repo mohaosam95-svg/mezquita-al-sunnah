@@ -2,7 +2,7 @@
   const URL = "https://faqfipofrexhbyhycjfq.supabase.co";
   const KEY = "sb_publishable_ZWcnDolwodCyaJ6hm7EuqQ_Y3HMJcJf";
   const PUBLIC_APP_URL = "https://mohaosam95-svg.github.io/mezquita-al-sunnah/";
-  const oauthRedirect = () => location.hostname === "mohaosam95-svg.github.io" ? PUBLIC_APP_URL : location.origin + location.pathname;
+  const oauthRedirect = () => PUBLIC_APP_URL;
   const sb = window.supabase.createClient(URL, KEY, {
     auth: {
       persistSession: true,
