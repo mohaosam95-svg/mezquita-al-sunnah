@@ -43,6 +43,8 @@ jobs:
           rsync -a ./ ./dist/ \
             --exclude '.git/' \
             --exclude '.github/' \
+            --exclude 'android/' \
+            --exclude 'scripts/' \
             --exclude 'supabase/' \
             --exclude 'tests/' \
             --exclude 'node_modules/' \
