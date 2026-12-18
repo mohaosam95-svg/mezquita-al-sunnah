@@ -48,10 +48,9 @@ jobs:
           test -s dist/manifest.json
           test -s dist/sw.js
 
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      # Pages debe activarse una sola vez desde Settings > Pages.
+      # No usamos configure-pages porque requiere permisos de administrador
+      # que el token del conector de GitHub no tiene.
 
       - name: Subir sitio estático
         uses: actions/upload-pages-artifact@v3
