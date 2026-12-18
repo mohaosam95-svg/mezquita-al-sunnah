@@ -352,9 +352,9 @@
 
     back.addEventListener("click", showHome);
 
-    cards.forEach(card => {
-      card.hidden = true;
-    });
+    // Las tarjetas ya están dentro de su panel correspondiente.
+    // No establecer hidden=true aquí: eso ocultaría también los controles
+    // de la categoría seleccionada. La visibilidad la gestiona .als-detail.
 
     shell.append(nav, detail);
     settings.append(shell);
