@@ -6,6 +6,7 @@
 
   const $ = id => document.getElementById(id);
   const client = () => window.mezquitaSupabase;
+  const USER_KEY = "als_prayer_settings_user_id";
   let saveTimer = null;
   let saveQueue = Promise.resolve();
   let applying = false;
@@ -109,6 +110,7 @@
     }, { onConflict: "user_id" });
 
     if (error) throw error;
+    localStorage.setItem(USER_KEY, auth.user.id);
     saveLocal(values);
     status("Preferencias de oración sincronizadas con tu cuenta.");
   }
@@ -143,8 +145,22 @@
 
       if (row) {
         applySettings(row);
+        localStorage.setItem(USER_KEY, auth.user.id);
         status("Preferencias de oración cargadas desde tu cuenta.");
+      } else if (localStorage.getItem(USER_KEY) === auth.user.id) {
+        await saveSettings();
       } else {
+        applySettings({
+          city: "Valdepeñas",
+          latitude: 38.7621,
+          longitude: -3.3848,
+          method: 3,
+          school: 0,
+          pre_alert: true,
+          on_time_alert: true,
+          voice: "official",
+          timezone: "Europe/Madrid"
+        });
         await saveSettings();
       }
     } catch (error) {
