@@ -59,7 +59,7 @@
           <option value="failed">Fallidas notificadas</option>
         </select>
         <div id="als-audit-list" aria-live="polite"></div>
-        <p class="muted small">Los cambios guardados correctamente se registran automáticamente. Los fallos que ocurren antes de llegar a la base de datos no se pueden certificar desde este registro.</p>
+        <p class="muted small">Los cambios guardados se registran automáticamente. También se anotan los fallos no controlados y los intentos administrativos instrumentados; los errores gestionados internamente por módulos aún no instrumentados pueden no aparecer.</p>
       `;
 
       const style = document.createElement("style");
@@ -152,13 +152,14 @@
           const results = await Promise.all([
             countRows("profiles"),
             countRows("admin_logs"),
+            countRows("admin_logs", query => query.contains("details", { status: "failed" })),
             countRows("visits"),
             countRows("push_devices", query => query.eq("enabled", true)),
             client.from("admin_logs")
               .select("id,actor_id,action,target_type,target_id,details,created_at")
               .order("created_at", { ascending: false }).limit(100)
           ]);
-          const [members, logs, visits, devices, audit] = results;
+          const [members, logs, failures, visits, devices, audit] = results;
           if (audit.error) throw audit.error;
           entries = audit.data || [];
 
@@ -178,6 +179,7 @@
           metrics.replaceChildren(
             metric("Miembros", members),
             metric("Acciones registradas", logs),
+            metric("Fallos registrados", failures),
             metric("Registros de asistencia", visits),
             metric("Dispositivos push activos", devices)
           );
