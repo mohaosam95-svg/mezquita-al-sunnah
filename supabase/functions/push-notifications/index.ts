@@ -16,7 +16,93 @@ type Device = {
   user_id: string;
   endpoint: string;
   subscription: Record<string, unknown>;
+  device_language?: string;
 };
+
+type NotificationPreference = {
+  language_mode?: "app" | "device" | "custom";
+  language?: "es" | "en" | "ar";
+  prayer_reminders?: boolean;
+  announcements?: boolean;
+  events?: boolean;
+  forum_messages?: boolean;
+  admin_reminders?: boolean;
+};
+
+const translationCache = new Map<string, string>();
+
+function normalizedLanguage(value: unknown): "es" | "en" | "ar" {
+  const language = String(value || "es").toLowerCase();
+  return language.startsWith("ar") ? "ar" : language.startsWith("en") ? "en" : "es";
+}
+
+function notificationCategory(url: string): keyof NotificationPreference {
+  if (url.includes("view=events") || url.includes("event=")) return "events";
+  if (url.includes("view=announcements") || url.includes("announcement=")) return "announcements";
+  if (url.includes("view=community") || url.includes("message=")) return "forum_messages";
+  return "admin_reminders";
+}
+
+function resolveLanguage(pref: NotificationPreference | undefined, appLanguage: unknown, deviceLanguage: unknown) {
+  const mode = pref?.language_mode || "app";
+  if (mode === "custom") return normalizedLanguage(pref?.language);
+  if (mode === "device") return normalizedLanguage(deviceLanguage);
+  return normalizedLanguage(appLanguage);
+}
+
+async function translateNotificationText(value: string, target: "es" | "en" | "ar") {
+  const source = value.trim();
+  if (!source || target === "es") return value;
+  const apiKey = Deno.env.get("GOOGLE_TRANSLATE_API_KEY");
+  // Without a configured provider, preserve the original message rather than
+  // silently producing a misleading or fabricated translation.
+  if (!apiKey) return value;
+  const cacheKey = target + ":" + source;
+  const cached = translationCache.get(cacheKey);
+  if (cached) return cached;
+  try {
+    const response = await fetch("https://translation.googleapis.com/language/translate/v2?key=" + encodeURIComponent(apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q: source, target, format: "text" }),
+    });
+    if (!response.ok) throw new Error("Translation provider HTTP " + response.status);
+    const data = await response.json();
+    const translated = data?.data?.translations?.[0]?.translatedText;
+    if (typeof translated !== "string" || !translated.trim()) return value;
+    translationCache.set(cacheKey, translated);
+    return translated;
+  } catch (error) {
+    console.error("Notification translation failed", error);
+    return value;
+  }
+}
+
+async function localizedPayload(title: string, body: string, url: string, tag: string, language: "es" | "en" | "ar") {
+  const [localizedTitle, localizedBody] = await Promise.all([
+    translateNotificationText(title, language),
+    translateNotificationText(body, language),
+  ]);
+  return JSON.stringify({ title: localizedTitle, body: localizedBody, url, tag });
+}
+
+async function getUserNotificationSettings(adminClient: ReturnType<typeof createClient>, userIds: string[]) {
+  const [prefsResult, profilesResult] = await Promise.all([
+    adminClient.from("notification_preferences").select("*").in("user_id", userIds),
+    adminClient.from("profiles").select("id,preferred_language").in("id", userIds),
+  ]);
+  if (prefsResult.error) throw prefsResult.error;
+  if (profilesResult.error) throw profilesResult.error;
+  const preferences = new Map<string, NotificationPreference>();
+  for (const row of prefsResult.data || []) preferences.set(row.user_id, row);
+  const appLanguages = new Map<string, string>();
+  for (const row of profilesResult.data || []) appLanguages.set(row.id, row.preferred_language || "es");
+  return { preferences, appLanguages };
+}
+
+function categoryEnabled(pref: NotificationPreference | undefined, category: keyof NotificationPreference) {
+  return pref?.[category] !== false;
+}
 
 function validIds(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -125,7 +211,7 @@ async function processDueNotifications(adminClient: ReturnType<typeof createClie
 
       const { data: devices, error: devicesError } = await adminClient
         .from("push_devices")
-        .select("id,user_id,endpoint,subscription")
+        .select("id,user_id,endpoint,subscription,device_language")
         .eq("enabled", true)
         .not("endpoint", "is", null)
         .not("subscription", "is", null)
@@ -138,8 +224,18 @@ async function processDueNotifications(adminClient: ReturnType<typeof createClie
         list.push(device);
         devicesByUser.set(device.user_id, list);
       }
+      const { preferences, appLanguages } = await getUserNotificationSettings(adminClient, userIds);
+      const targetUrl = notification.target_url || "./";
+      const category = notificationCategory(targetUrl);
 
       for (const delivery of deliveries || []) {
+        const pref = preferences.get(delivery.user_id);
+        if (!categoryEnabled(pref, category)) {
+          await adminClient.from("admin_notification_deliveries")
+            .update({ status: "skipped", error: "El miembro ha desactivado esta categoría de notificaciones." })
+            .eq("id", delivery.id);
+          continue;
+        }
         const userDevices = devicesByUser.get(delivery.user_id) || [];
         if (userDevices.length === 0) {
           await adminClient.from("admin_notification_deliveries")
@@ -149,16 +245,17 @@ async function processDueNotifications(adminClient: ReturnType<typeof createClie
           continue;
         }
 
-        const payload = JSON.stringify({
-          title: notification.title,
-          body: notification.body,
-          url: notification.target_url || "./",
-          tag: "alsunnah-" + notification.id + "-" + scheduledFor,
-        });
-
-        const outcomes = await Promise.all(userDevices.map(device =>
-          sendToDevice(adminClient, device, payload)
-        ));
+        const outcomes = await Promise.all(userDevices.map(async device => {
+          const language = resolveLanguage(pref, appLanguages.get(delivery.user_id), device.device_language);
+          const payload = await localizedPayload(
+            notification.title,
+            notification.body,
+            targetUrl,
+            "alsunnah-" + notification.id + "-" + scheduledFor,
+            language,
+          );
+          return sendToDevice(adminClient, device, payload);
+        }));
         if (outcomes.includes("sent")) {
           await adminClient.from("admin_notification_deliveries")
             .update({ status: "sent", error: null, sent_at: new Date().toISOString() })
@@ -290,7 +387,7 @@ Deno.serve(async (req: Request) => {
   }
 
   let query = adminClient.from("push_devices")
-    .select("id,user_id,endpoint,subscription")
+    .select("id,user_id,endpoint,subscription,device_language")
     .eq("enabled", true)
     .not("endpoint", "is", null)
     .not("subscription", "is", null);
@@ -305,16 +402,22 @@ Deno.serve(async (req: Request) => {
   const { data: devices, error: devicesError } = await query;
   if (devicesError) return reply(500, { error: "No se pudieron consultar los dispositivos." });
 
-  const payload = JSON.stringify({
-    title, body: message, url: targetUrl, tag: "alsunnah-" + crypto.randomUUID(),
-  });
-
-  const outcomes = await Promise.all((devices || []).map((device: Device) =>
-    sendToDevice(adminClient, device, payload)
-  ));
+  const userIds = [...new Set((devices || []).map((device: Device) => device.user_id))];
+  const { preferences, appLanguages } = userIds.length
+    ? await getUserNotificationSettings(adminClient, userIds)
+    : { preferences: new Map<string, NotificationPreference>(), appLanguages: new Map<string, string>() };
+  const category = notificationCategory(targetUrl);
+  const outcomes = await Promise.all((devices || []).map(async (device: Device) => {
+    const pref = preferences.get(device.user_id);
+    if (!categoryEnabled(pref, category)) return "skipped" as const;
+    const language = resolveLanguage(pref, appLanguages.get(device.user_id), device.device_language);
+    const payload = await localizedPayload(title, message, targetUrl, "alsunnah-" + crypto.randomUUID(), language);
+    return sendToDevice(adminClient, device, payload);
+  }));
   const sent = outcomes.filter(x => x === "sent").length;
   const expired = outcomes.filter(x => x === "expired").length;
   const failed = outcomes.filter(x => x === "failed").length;
+  const skipped = outcomes.filter(x => x === "skipped").length;
 
   return reply(200, {
     ok: true,
@@ -322,6 +425,7 @@ Deno.serve(async (req: Request) => {
     sent,
     expired,
     failed,
+    skipped,
     message: sent
       ? "Notificaciones enviadas a los dispositivos suscritos."
       : "No hay dispositivos suscritos que puedan recibir esta notificación.",
