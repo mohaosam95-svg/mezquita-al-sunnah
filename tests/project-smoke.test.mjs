@@ -167,7 +167,7 @@ test("los textos dinámicos de los módulos tienen traducción inglesa y árabe"
     "Adhkar de la mañana",
     "¿Quieres contar las aleyas que has leído?",
     "Brújula Qibla con indicador de la Kaaba",
-    "Todavía no hay recitadores.",
+    "Todavía no hay recitadores. El administrador principal puede asignar el rol en Gestión de roles.",
     "Abrir clasificación completa",
     "Página anterior",
     "Inicia sesión antes de activar las notificaciones.",
