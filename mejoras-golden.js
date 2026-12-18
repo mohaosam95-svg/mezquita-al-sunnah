@@ -228,22 +228,22 @@
       completed[input.dataset.prayer] = input.checked;
       local.set("prayers_" + dateKey, completed);
       render();
-      const client = db();
-      if (!client) { $("gPrayerStatus").textContent = "Guardado localmente."; return; }
-      try {
-        const {data:session} = await client.auth.getSession();
-        if (!session?.session) throw new Error("Inicia sesión para sincronizar.");
-        const {error} = await client.rpc("record_prayer_completion", {
-          p_prayer_date:dateKey,
-          p_prayer_name:String(input.dataset.prayer || '').toLowerCase(),
-          p_completed:input.checked
-        });
-        if (error) throw error;
-        $("gPrayerStatus").textContent = "Registro sincronizado con tu cuenta.";
-      } catch(err) {
-        console.warn(err);
-        $("gPrayerStatus").textContent = "Guardado localmente. No se pudo sincronizar.";
+      const enqueue = window.queueAlsPrayerEvent;
+      if (typeof enqueue === "function") {
+        const accepted = enqueue(input.dataset.prayer, input.checked);
+        $("gPrayerStatus").textContent = accepted
+          ? "Registro guardado. Se sincronizará con tu cuenta cuando haya conexión."
+          : "No se pudo guardar el registro. Inténtalo de nuevo.";
+        return;
       }
+
+      // Respaldo si el módulo de sincronización aún no se ha cargado.
+      const client = db();
+      if (!client) {
+        $("gPrayerStatus").textContent = "Guardado localmente; sincronización pendiente.";
+        return;
+      }
+      $("gPrayerStatus").textContent = "El módulo de sincronización no está disponible. Recarga la aplicación.";
     };
     render();
 
