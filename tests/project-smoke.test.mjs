@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v39/);
+  assert.match(sw, /masjid-al-sunnah-shell-v40/);
 });
 
 
@@ -840,6 +840,8 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(panel, /admin_logs/);
   assert.match(panel, /als-audit-filter/);
   assert.match(panel, /Registros de asistencia/);
+  assert.match(panel, /Fallos registrados/);
+  assert.match(panel, /contains\("details", \{ status: "failed" \}\)/);
   assert.match(panel, /db_insert: "Registro creado"/);
   assert.match(panel, /client_runtime_failure: "Error no controlado en el navegador"/);
   assert.match(panel, /getUser\(\)/);
@@ -880,4 +882,15 @@ test("los errores no controlados del navegador se registran sin enviar texto pri
   assert.match(read("supabase/config.toml"), /\[functions\.audit-event\][\s\S]*verify_jwt = true/);
   assert.match(account, /writeAudit\("admin_password_reset"/);
   assert.match(account, /email_provider_rejected/);
+});
+
+
+test("la eliminación de miembros registra éxitos y fallos sin guardar datos personales", () => {
+  const remove = read("supabase/functions/admin-delete-member/index.ts");
+  assert.match(remove, /async function auditDelete/);
+  assert.match(remove, /status,\s*source: "admin_delete_member"/);
+  assert.match(remove, /protected_superadmin/);
+  assert.match(remove, /related_records_update_failed/);
+  assert.match(remove, /await auditDelete\(targetId,"success"\)/);
+  assert.doesNotMatch(remove, /details:\{display_name:/);
 });
