@@ -213,7 +213,7 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
   assert.ok(html.includes("comunidad-foro.js?v=20261218-forum-fix2"));
   assert.ok(sw.includes("./comunidad-foro.js?v=20261218-forum-fix2"));
-  assert.ok(sw.includes("al-sunnah-shell-v13"));
+  assert.ok(sw.includes("al-sunnah-shell-v14"));
 });
 
 
@@ -231,6 +231,17 @@ test("los diálogos de confirmación usan el idioma seleccionado", () => {
   assert.ok(adminPush.includes("confirm(t(confirmation))"));
   assert.ok(content.includes('confirm(t("¿Eliminar este aviso?"))'));
   assert.ok(content.includes('confirm(t("¿Eliminar este evento?"))'));
+});
+
+
+test("los métodos de cálculo de oración tienen traducción inglesa y árabe", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  const html = read("index.html");
+  assert.ok(html.includes("Liga Mundial Islámica"));
+  assert.ok(language.includes('"Liga Mundial Islámica":"Muslim World League"'));
+  assert.ok(language.includes('"Liga Mundial Islámica":"رابطة العالم الإسلامي"'));
+  assert.ok(language.includes('"Autoridad Egipcia":"Egyptian General Authority"'));
+  assert.ok(language.includes('"Autoridad Egipcia":"الهيئة المصرية العامة للمساحة"'));
 });
 
 
@@ -346,7 +357,7 @@ test("la PWA precarga y sirve desde caché todos los módulos JavaScript locales
   }
   assert.match(sw, /const isStaticAsset =/);
   assert.match(sw, /caches\.match\(request\)/);
-  assert.ok(sw.includes("al-sunnah-shell-v13"));
+  assert.ok(sw.includes("al-sunnah-shell-v14"));
 });
 
 test("el Service Worker incluye recepción de Web Push", () => {
