@@ -16,6 +16,17 @@
   const $ = id => document.getElementById(id);
   let card;
 
+  const layoutStyle = document.createElement("style");
+  layoutStyle.textContent = `
+    #als-adhkar-preferences .als-adhkar-group { margin: 16px 0; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: #f8faf8; }
+    #als-adhkar-preferences .als-adhkar-group h4 { margin: 0 0 8px; font-size: 14px; color: var(--green); }
+    #als-adhkar-preferences .als-adhkar-setting { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-weight: 600; }
+    #als-adhkar-preferences .als-adhkar-setting:last-child { border-bottom: 0; }
+    #als-adhkar-preferences .als-adhkar-setting input[type=checkbox] { flex: 0 0 auto; margin: 0; }
+    #als-adhkar-preferences #alsAdhkarArabicSize { width: 100%; margin-top: 8px; }
+  `;
+  document.head.append(layoutStyle);
+
   const style = document.createElement("style");
   style.textContent = `
     html[data-als-adhkar-arabic="false"] #adhkar [data-adhkar-part="arabic"],
@@ -141,21 +152,25 @@
     card.dataset.alsCategory = "adhkar";
     card.innerHTML = `
       <h3>Preferencias de Adhkar</h3>
-      <p class="muted">Personaliza cómo se muestran las invocaciones. Los textos y sus referencias no se modifican.</p>
-      <label><input id="alsAdhkarArabic" type="checkbox" checked> Mostrar texto árabe</label>
-      <label><input id="alsAdhkarTransliteration" type="checkbox" checked> Mostrar transliteración</label>
-      <label><input id="alsAdhkarTranslation" type="checkbox" checked> Mostrar traducción</label>
-      <label><input id="alsAdhkarBenefit" type="checkbox" checked> Mostrar explicación</label>
-      <label><input id="alsAdhkarReferences" type="checkbox" checked> Mostrar referencias</label>
-      <div id="alsAdhkarArabicSizeWrap">
-      <label for="alsAdhkarArabicSize">Tamaño del texto árabe</label>
-      <select id="alsAdhkarArabicSize">
-        <option value="28">Pequeño</option>
-        <option value="30" selected>Normal</option>
-        <option value="34">Grande</option>
-        <option value="38">Muy grande</option>
-        <option value="42">Extra grande</option>
-      </select>
+      <p class="muted">Personaliza la lectura de los adhkar. Cada opción aparece en su propia fila, como en los demás ajustes.</p>
+      <div class="als-adhkar-group">
+        <h4>Contenido que se muestra</h4>
+        <label class="als-adhkar-setting" for="alsAdhkarArabic"><span>Mostrar texto árabe</span><input id="alsAdhkarArabic" type="checkbox" checked></label>
+        <label class="als-adhkar-setting" for="alsAdhkarTransliteration"><span>Mostrar transliteración</span><input id="alsAdhkarTransliteration" type="checkbox" checked></label>
+        <label class="als-adhkar-setting" for="alsAdhkarTranslation"><span>Mostrar traducción</span><input id="alsAdhkarTranslation" type="checkbox" checked></label>
+        <label class="als-adhkar-setting" for="alsAdhkarBenefit"><span>Mostrar explicación</span><input id="alsAdhkarBenefit" type="checkbox" checked></label>
+        <label class="als-adhkar-setting" for="alsAdhkarReferences"><span>Mostrar referencias</span><input id="alsAdhkarReferences" type="checkbox" checked></label>
+      </div>
+      <div class="als-adhkar-group" id="alsAdhkarArabicSizeWrap">
+        <h4>Presentación del texto árabe</h4>
+        <label for="alsAdhkarArabicSize">Tamaño del texto</label>
+        <select id="alsAdhkarArabicSize" class="field">
+          <option value="28">Pequeño</option>
+          <option value="30" selected>Normal</option>
+          <option value="34">Grande</option>
+          <option value="38">Muy grande</option>
+          <option value="42">Extra grande</option>
+        </select>
       </div>
       <p class="muted" id="alsAdhkarPreferenceStatus" aria-live="polite"></p>
     `;
