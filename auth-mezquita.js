@@ -154,6 +154,16 @@
   const $ = id => document.getElementById(id);
   const status = message => $("auth-status").textContent = message;
 
+  // Supabase devuelve los errores OAuth en el fragmento de la URL.
+  // Los mostramos para que el usuario vea la causa real y no un fallo genérico.
+  const oauthParams = new URLSearchParams(location.hash.startsWith("#")
+    ? location.hash.slice(1)
+    : "");
+  const oauthError = oauthParams.get("error_description") || oauthParams.get("error");
+  if (oauthError) {
+    status("Google no pudo completar la conexión: " + oauthError.replace(/\+/g, " "));
+  }
+
   $("auth-toggle").onclick = () => {
     const registering = $("masjid-register").hidden;
     $("masjid-register").hidden = !registering;
