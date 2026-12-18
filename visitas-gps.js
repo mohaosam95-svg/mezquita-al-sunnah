@@ -9,6 +9,9 @@
   const style = document.createElement("style");
   style.textContent = `
     #gpsAttendancePanel .gps-actions{display:grid;gap:10px}
+    #gpsAttendancePanel .gps-auto{display:flex;align-items:flex-start;gap:9px;padding:12px;border:1px solid #dce8df;border-radius:12px;background:#f6faf6;font-size:13px}
+    #gpsAttendancePanel .gps-auto input{margin-top:3px;accent-color:#0a4d2c}
+    #gpsAttendancePanel .gps-auto-status{font-size:12px;min-height:18px;color:#496452}
     #gpsAttendancePanel .gps-register{
       width:100%;border:0;border-radius:14px;padding:16px;
       background:#0a4d2c;color:white;font-weight:800;font-size:16px
@@ -41,9 +44,14 @@
   panel.innerHTML = `
     <h3>📍 Registrar mi visita a la mezquita</h3>
     <p class="muted">
-      Pulsa el botón al llegar. La ubicación solo se consulta en ese momento.
-      Se necesita una precisión GPS de 50 metros o mejor.
+      Puedes registrar la visita manualmente o activar la asistencia automática.
+      La ubicación solo se consulta dentro de los 30 minutos posteriores a cada adhan.
     </p>
+    <label class="gps-auto">
+      <input type="checkbox" id="gpsAutoAttendance" checked>
+      <span><strong>Activar asistencia automática</strong><br>Por defecto está activada. El navegador te pedirá permiso de ubicación si hace falta. Solo funciona mientras la aplicación está abierta y visible; no hace seguimiento continuo.</span>
+    </label>
+    <p class="gps-auto-status" id="gpsAutoStatus" aria-live="polite"></p>
     <div class="gps-actions">
       <button type="button" class="gps-register" id="gpsRegisterButton">
         📍 Registrar mi visita
@@ -244,6 +252,118 @@
       maximumAge: 0
     });
   }
+
+  const autoToggle = $("gpsAutoAttendance");
+  const autoStatus = $("gpsAutoStatus");
+  const AUTO_KEY = "als_auto_adhan_attendance_v1";
+  const autoAttempted = new Set();
+  let autoTimer = null;
+
+  function autoEnabled() {
+    try {
+      const saved = localStorage.getItem(AUTO_KEY);
+      return saved === null ? true : saved === "1";
+    } catch { return true; }
+  }
+
+  function setAutoStatus(text, error = false) {
+    autoStatus.textContent = text;
+    autoStatus.style.color = error ? "#a43b35" : "#496452";
+  }
+
+  function currentPrayerWindow() {
+    const times = window.ALS_PRAYER_TIMES || {};
+    const names = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+    const now = new Date();
+    const dateKey = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    for (const prayer of names) {
+      const match = String(times[prayer] || "").match(/(\\d{1,2}):(\\d{2})/);
+      if (!match) continue;
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(match[1]), Number(match[2]), 0, 0);
+      if (now >= at && now <= new Date(at.getTime() + 30 * 60_000)) {
+        return { prayer, at, dateKey, key: dateKey + ":" + prayer };
+      }
+    }
+    return null;
+  }
+
+  async function checkAutomaticAttendance() {
+    if (!autoEnabled() || document.visibilityState !== "visible" || !navigator.geolocation || !db) return;
+    let user;
+    try { user = await getUser(); } catch { return; }
+    const active = currentPrayerWindow();
+    if (!active) return;
+
+    try {
+      const sessionKey = "adhan:" + active.dateKey + ":" + active.prayer;
+      const { data: existing, error: existingError } = await db.from("visits")
+        .select("id").eq("user_id", user.id).eq("session_key", sessionKey).maybeSingle();
+      if (existingError) throw existingError;
+      if (existing) {
+        autoAttempted.add(active.key);
+        setAutoStatus("Asistencia de " + active.prayer + " ya registrada. No volveremos a consultar tu ubicación en esta franja.");
+        return;
+      }
+    } catch (error) {
+      console.warn("No se pudo comprobar la asistencia automática:", error);
+      return;
+    }
+
+    if (autoAttempted.has(active.key)) return;
+    autoAttempted.add(active.key);
+    setAutoStatus("Comprobando ubicación para la asistencia de " + active.prayer + "…");
+
+    navigator.geolocation.getCurrentPosition(async position => {
+      try {
+        const coords = position.coords;
+        if (coords.accuracy > 50) throw new Error("La precisión GPS no es suficiente (" + Math.round(coords.accuracy) + " m).");
+        const { data, error } = await db.rpc("register_adhan_attendance", {
+          p_prayer: active.prayer,
+          p_prayer_at: active.at.toISOString(),
+          p_latitude: coords.latitude,
+          p_longitude: coords.longitude,
+          p_accuracy_m: coords.accuracy
+        });
+        if (error) throw error;
+        if (data?.success) {
+          setAutoStatus("¡Asistencia de " + active.prayer + " registrada! No consultaremos tu ubicación de nuevo durante esta franja.");
+          await refreshAll();
+        } else if (data?.already_registered) {
+          setAutoStatus("La asistencia de " + active.prayer + " ya estaba registrada. No volveremos a consultar tu ubicación.");
+        } else {
+          setAutoStatus("No se pudo confirmar la asistencia automática.");
+        }
+      } catch (error) {
+        console.warn("Asistencia automática:", error);
+        setAutoStatus(error.message || "No se pudo registrar la asistencia automática.", true);
+      }
+    }, error => {
+      const denied = error.code === 1;
+      setAutoStatus(denied
+        ? "Permiso de ubicación denegado. Puedes activarlo en los ajustes del navegador."
+        : "No se pudo obtener la ubicación ahora. La aplicación volverá a intentarlo mientras siga abierta en esta franja.", true);
+      if (!denied) autoAttempted.delete(active.key);
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  }
+
+  autoToggle.checked = autoEnabled();
+  autoToggle.addEventListener("change", () => {
+    try { localStorage.setItem(AUTO_KEY, autoToggle.checked ? "1" : "0"); } catch {}
+    setAutoStatus(autoToggle.checked ? "Asistencia automática activada." : "Asistencia automática desactivada.");
+    if (autoToggle.checked) void checkAutomaticAttendance();
+  });
+
+  function startAutomaticAttendance() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = setInterval(() => { void checkAutomaticAttendance(); }, 90_000);
+    void checkAutomaticAttendance();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void checkAutomaticAttendance();
+  });
+  window.addEventListener("focus", () => { void checkAutomaticAttendance(); });
+  window.addEventListener("als:prayer-times-updated", () => { void checkAutomaticAttendance(); });
+  startAutomaticAttendance();
 
   button.addEventListener("click", registerWithGPS);
 
