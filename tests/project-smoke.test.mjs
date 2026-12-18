@@ -420,6 +420,22 @@ test("Las visitas GPS concurrentes respetan el límite de dos horas", () => {
 });
 
 
+test("la asistencia automática por adhan solo consulta ubicación durante la ventana activa y registra una vez", () => {
+  const gps = read("visitas-gps.js");
+  const index = read("index.html");
+  const migration = read("supabase/migrations/20261219010000_adhan_automatic_attendance.sql");
+  assert.match(gps, /als_auto_adhan_attendance_v1/);
+  assert.match(gps, /document\.visibilityState !== "visible"/);
+  assert.match(gps, /now <= new Date\(at\.getTime\(\) \+ 30 \* 60_000\)/);
+  assert.match(gps, /session_key", sessionKey/);
+  assert.match(gps, /register_adhan_attendance/);
+  assert.match(gps, /No volveremos a consultar tu ubicación/);
+  assert.match(index, /window\.ALS_PRAYER_TIMES=\{\.\.\.prayerTimes\}/);
+  assert.match(migration, /now\(\) - interval '30 minutes'/);
+  assert.match(migration, /on conflict \(user_id, session_key\)/);
+  assert.match(migration, /grant execute on function public\.register_adhan_attendance/);
+});
+
 test("Los rezos usan una cola offline única y no escriben dos veces desde la pantalla", () => {
   const sync = read("podios-sincronizados.js");
   const golden = read("mejoras-golden.js");
