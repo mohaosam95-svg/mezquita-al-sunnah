@@ -12,6 +12,8 @@
   const dictionaries = {
     en: {
       "Servicios de la mezquita":"Mosque services",
+      "As-salamu alaykum":"As-salamu alaykum",
+      "Te damos la bienvenida a Masjid Al-Sunnah, la mezquita de nuestra comunidad en Valdepeñas. Aquí encontrarás horarios de oración, Corán, adhkar y recursos de nuestra comunidad.":"Welcome to Masjid Al-Sunnah, our community mosque in Valdepeñas. Here you will find prayer times, Quran, adhkar and community resources.",
       "Elige tu dhikr y tu objetivo":"Choose your dhikr and target",
       "Mis rezos":"My prayers",
       "Mis cinco rezos":"My five prayers",
@@ -167,6 +169,8 @@
     },
     ar: {
       "Servicios de la mezquita":"خدمات المسجد",
+      "As-salamu alaykum":"السلام عليكم",
+      "Te damos la bienvenida a Masjid Al-Sunnah, la mezquita de nuestra comunidad en Valdepeñas. Aquí encontrarás horarios de oración, Corán, adhkar y recursos de nuestra comunidad.":"مرحباً بك في مسجد السنة، مسجد مجتمعنا في فالديبيناس. ستجد هنا مواقيت الصلاة والقرآن والأذكار وموارد المجتمع.",
       "Elige tu dhikr y tu objetivo":"اختر الذكر والهدف",
       "Mis rezos":"صلواتي",
       "Mis cinco rezos":"صلواتي الخمس",
