@@ -96,7 +96,8 @@
           const item = document.createElement("article");
           item.className = "als-audit-entry";
           const heading = document.createElement("strong");
-          heading.textContent = text(entry.action, "Acción");
+          const actionLabels = { db_insert: "Registro creado", db_update: "Registro actualizado", db_delete: "Registro eliminado", delete_member: "Miembro eliminado" };
+          heading.textContent = actionLabels[entry.action] || text(entry.action, "Acción");
           const outcome = document.createElement("span");
           outcome.className = "badge";
           outcome.textContent = entry.details?.status === "failed" ? "Fallida" : "Correcta";
