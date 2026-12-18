@@ -8,8 +8,86 @@
     mansour_zahrani: { name: "Mansour Al-Zahrani", url: "https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3" }
   };
   const audio = new Audio();
-  audio.preload = "none";
+  audio.preload = "auto";
+  audio.crossOrigin = "anonymous";
   let activeVoice = "";
+  let audioContext = null;
+  let analyser = null;
+  let outputGain = null;
+  let sourceNode = null;
+  let scanToken = 0;
+
+  // Detecta y omite únicamente el silencio inicial de las dos grabaciones
+  // que lo necesitan. Dubai One TV y las demás voces siguen sin recorte.
+  const TRIM_LEADING_SILENCE = new Set(["ahmad_alnafees", "mishary_alafasy"]);
+
+  function prepareAudioGraph() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return false;
+    try {
+      if (!audioContext) {
+        audioContext = new AudioContextClass();
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        outputGain = audioContext.createGain();
+        sourceNode = audioContext.createMediaElementSource(audio);
+        sourceNode.connect(analyser);
+        analyser.connect(outputGain);
+        outputGain.connect(audioContext.destination);
+      }
+      return true;
+    } catch (error) {
+      console.warn("No se pudo analizar el inicio del Adhan:", error);
+      return false;
+    }
+  }
+
+  function scanAndSkipLeadingSilence(token) {
+    return new Promise(resolve => {
+      if (!analyser || !outputGain) {
+        resolve(false);
+        return;
+      }
+      const samples = new Float32Array(analyser.fftSize);
+      let consecutiveFrames = 0;
+      let settled = false;
+      const startedAt = performance.now();
+      const finish = (found) => {
+        if (settled || token !== scanToken) return;
+        settled = true;
+        if (found) {
+          // Retrocede ligeramente para conservar el primer sonido y no cortar
+          // el comienzo de ninguna sílaba.
+          audio.currentTime = Math.max(0, audio.currentTime - 0.07);
+          status("Silencio inicial omitido. Reproduciendo: " + VOICES[activeVoice].name + ".");
+        } else {
+          audio.currentTime = 0;
+          status("No se pudo detectar el inicio automáticamente; reproduciendo la grabación completa.");
+        }
+        outputGain.gain.setTargetAtTime(1, audioContext.currentTime, 0.015);
+        resolve(found);
+      };
+      outputGain.gain.setValueAtTime(0, audioContext.currentTime);
+      const inspect = () => {
+        if (settled || token !== scanToken) return;
+        analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+        const rms = Math.sqrt(sum / samples.length);
+        consecutiveFrames = rms > 0.006 ? consecutiveFrames + 1 : 0;
+        if (consecutiveFrames >= 3) {
+          finish(true);
+          return;
+        }
+        if (performance.now() - startedAt > 10000) {
+          finish(false);
+          return;
+        }
+        requestAnimationFrame(inspect);
+      };
+      requestAnimationFrame(inspect);
+    });
+  }
   const status = (message, isError = false) => {
     const target = document.getElementById("adhanAudioStatus");
     if (!target) return;
@@ -17,8 +95,13 @@
     target.style.color = isError ? "#a43b35" : "";
   };
   function stopAdhan() {
+    scanToken++;
     audio.pause();
     audio.currentTime = 0;
+    if (outputGain && audioContext) {
+      outputGain.gain.cancelScheduledValues(audioContext.currentTime);
+      outputGain.gain.setValueAtTime(1, audioContext.currentTime);
+    }
     status("Reproducción detenida.");
   }
   async function playSelectedAdhan() {
@@ -30,6 +113,8 @@
       return false;
     }
     try {
+      scanToken++;
+      const token = scanToken;
       if (activeVoice !== select.value) {
         audio.pause();
         audio.src = voice.url;
@@ -38,8 +123,20 @@
       }
       audio.currentTime = 0;
       status("Cargando la grabación de " + voice.name + "…");
-      await audio.play();
-      status("Reproduciendo: " + voice.name + ".");
+      const needsTrim = TRIM_LEADING_SILENCE.has(select.value);
+      if (needsTrim && prepareAudioGraph()) {
+        await audioContext.resume();
+        outputGain.gain.setValueAtTime(0, audioContext.currentTime);
+        await audio.play();
+        status("Analizando el comienzo de " + voice.name + "…");
+        await scanAndSkipLeadingSilence(token);
+      } else {
+        if (outputGain && audioContext) {
+          outputGain.gain.setValueAtTime(1, audioContext.currentTime);
+        }
+        await audio.play();
+        status("Reproduciendo: " + voice.name + ".");
+      }
       return true;
     } catch (error) {
       console.error("No se pudo reproducir el Adhan:", error);
