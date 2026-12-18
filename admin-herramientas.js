@@ -25,11 +25,13 @@
       .from("profiles").select("role").eq("id", data.user.id).single();
 
     if (profileError) throw profileError;
+    const profileRole = profile.role;
     const admin = ["admin", "superadmin"].includes(role) ||
-      ["admin", "superadmin"].includes(profile.role);
+      ["admin", "superadmin"].includes(profileRole);
+    const superadmin = role === "superadmin" || profileRole === "superadmin";
 
     if (!admin) throw Error("Esta sección está reservada a administradores.");
-    return { client, user: data.user, superadmin: role === "superadmin" };
+    return { client, user: data.user, superadmin };
   }
 
   async function accountRequest(token, action, extra = {}) {
@@ -103,7 +105,7 @@
           <label><input type="checkbox" value="4"> Jueves</label>
           <label><input type="checkbox" value="5"> Viernes</label>
           <label><input type="checkbox" value="6"> Sábado</label>
-          <label><input type="checkbox" value="0"> Domingo</label>
+          <label><input type="checkbox" value="7"> Domingo</label>
         </div>
         <button type="button" id="als-save-notice">Guardar programación</button>
         <p id="als-notice-status" role="status"></p>
@@ -226,7 +228,9 @@
       }
 
       const weekdays = [...$("als-weekdays").querySelectorAll("input:checked")]
-        .map(x => Number(x.value));
+        .map(x => Number(x.value))
+        .filter(day => Number.isInteger(day) && day >= 1 && day <= 7)
+        .sort((a, b) => a - b);
 
       const payload = {
         title, body,
@@ -234,6 +238,10 @@
         scheduled_at: scheduled.toISOString(),
         next_run_at: scheduled.toISOString(),
         repeat_rule: repeat,
+        repeat_interval: 1,
+        repeat_unit: ({ daily: "day", weekly: "week", monthly: "month", yearly: "year" })[repeat] || "day",
+        day_of_month: scheduled.getDate(),
+        month_of_year: scheduled.getMonth() + 1,
         timezone: "Europe/Madrid",
         audience,
         target_user_ids: audience === "selected" ? targetIds : [],
