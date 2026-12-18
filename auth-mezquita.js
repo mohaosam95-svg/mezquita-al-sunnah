@@ -54,6 +54,7 @@
     }
     #masjid-auth-gate .auth-intro{font-size:14px;line-height:1.55;color:#64756a;margin:8px 0 18px}
     #masjid-auth-gate .auth-divider{font-size:12px;color:#829087;margin:14px 0 2px}
+    #als-guest-banner[hidden]{display:none!important}
     #als-guest-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px;padding:10px 12px;border:1px solid #e6d39a;border-radius:12px;background:#fff8e6;color:#604c1d;font-size:13px}
     #als-guest-banner button{border:0;border-radius:9px;padding:8px 10px;background:#14532d;color:#fff;font-weight:700;white-space:nowrap}
     body.als-guest-mode .account-only{display:none!important}
