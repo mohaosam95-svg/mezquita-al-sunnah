@@ -17,7 +17,7 @@ test("todos los scripts locales cargados desde index.html existen y tienen sinta
     if (/^(https?:)?\/\//i.test(src) || src.startsWith("data:")) continue;
     const localPath = decodeURIComponent(src.split("?")[0]);
     const absolute = join(root, localPath);
-    assert.ok(existsSync(absolute), \`Falta el recurso local: \${localPath}\`);
+    assert.ok(existsSync(absolute), `Falta el recurso local: ${localPath}`);
     execFileSync(process.execPath, ["--check", absolute], { stdio: "pipe" });
   }
 });
