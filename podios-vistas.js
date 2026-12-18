@@ -24,6 +24,15 @@
   const style = document.createElement("style");
   style.textContent = `
     #podiums .pv-menu{display:grid;gap:12px}
+    #podiums.pv-ranking-open .pv-intro,#podiums.pv-ranking-open .pv-menu-label,#podiums.pv-ranking-open .pv-period-menu{display:none!important}
+    #podiums.pv-ranking-open .pv-detail.open{display:block;width:100%;min-width:0}
+    #podiums .pv-stairs{width:100%;box-sizing:border-box}
+    #podiums .pv-winner{box-sizing:border-box;min-width:0;overflow:hidden}
+    #podiums .pv-name{line-height:1.35}
+    #podiums .pv-avatar-placeholder{display:grid;place-items:center;border-radius:50%;background:#e5eee7;color:#14532d;font-weight:850;flex:none}
+    #podiums .pv-member .pv-avatar-placeholder{width:43px;height:43px;font-size:15px}
+    #podiums .pv-card-leader .pv-avatar-placeholder{width:39px;height:39px;font-size:13px;border:2px solid #c49b36}
+    @media(max-width:390px){#podiums .pv-stairs{gap:4px}#podiums .pv-winner{padding:9px 3px 11px}#podiums .pv-photo{width:48px;height:48px}#podiums .pv-winner.first .pv-photo{width:58px;height:58px}#podiums .pv-name{font-size:10px}}
     #podiums .pv-card{width:100%;text-align:left;border:1px solid #e1e8e2;
       background:white;border-radius:16px;padding:15px;display:flex;
       align-items:center;gap:13px;color:#17231b}
@@ -80,15 +89,21 @@
   `;
   document.head.appendChild(style);
 
+  function initials(name) {
+    return String(name||"M").trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"M";
+  }
   function photo(url,name) {
-    const img = document.createElement("img");
-    img.className = "pv-photo";
-    img.alt = "Fotografía de " + name;
-    img.src = url || "";
-    img.onerror = () => {
-      img.removeAttribute("src");
-      img.alt = "Sin fotografía";
+    const fallback=()=>{
+      const node=document.createElement("div");
+      node.className="pv-photo pv-avatar-placeholder";
+      node.textContent=initials(name);
+      node.setAttribute("aria-label","Sin fotografía");
+      return node;
     };
+    if(!url)return fallback();
+    const img=document.createElement("img");
+    img.className="pv-photo";img.alt="Fotografía de "+name;img.src=url;
+    img.onerror=()=>img.replaceWith(fallback());
     return img;
   }
 
@@ -158,10 +173,8 @@
     position.className = "pv-position";
     position.textContent = index+1;
 
-    const img = document.createElement("img");
-    img.src = member.avatar_url || "";
-    img.alt = "Foto de " + nameOf(member);
-    img.onerror = () => {img.style.visibility="hidden"};
+    const img = photo(member.avatar_url,nameOf(member));
+    img.classList.add("pv-member-avatar");
 
     const info = document.createElement("div");
     info.className = "pv-member-info";
@@ -268,10 +281,7 @@
         }
 
         const leader = rows[0];
-        const img = document.createElement("img");
-        img.src = leader.avatar_url || "";
-        img.alt = "Fotografía de " + nameOf(leader);
-        img.onerror = () => img.style.visibility = "hidden";
+        const img = photo(leader.avatar_url,nameOf(leader));
 
         const info = document.createElement("div");
         info.className = "pv-card-leader-info";
@@ -296,6 +306,7 @@
     active = null;
     requestVersion++;
 
+    section.classList.remove("pv-ranking-open");
     section.querySelectorAll(".pv-detail").forEach(x => x.classList.remove("open"));
 
     const menu = section.querySelector(".pv-menu");
@@ -309,6 +320,7 @@
 
   async function openRanking(section, metric) {
     active = metric.id;
+    section.classList.add("pv-ranking-open");
     const currentRequest = ++requestVersion;
     const selectedPeriod = period;
 
@@ -378,15 +390,11 @@
     if (!section || section.dataset.pvInstalled) return;
     section.dataset.pvInstalled = "1";
 
-    // visitas-gps.js crea este panel antes de que se monte el ranking;
-    // conservar el nodo evita perder el botón de asistencia al reconstruir #podiums.
-    const gpsPanel = section.querySelector("#gpsAttendancePanel");
-
     section.innerHTML = `
       <button class="back" data-go="home">← Inicio</button>
       <h2 id="pv-title">🏆 Rankings de la comunidad</h2>
-      <p class="muted">Consulta los primeros puestos y la clasificación completa de cada categoría.</p>
-      <label for="pv-menu-period">Periodo de clasificación</label>
+      <p class="muted pv-intro">Consulta los primeros puestos y la clasificación completa de cada categoría.</p>
+      <label class="pv-menu-label" for="pv-menu-period">Periodo de clasificación</label>
       <select class="pv-period-menu" id="pv-menu-period">
         <option value="all">Desde siempre</option>
         <option value="month">Este mes</option>
@@ -395,9 +403,6 @@
       <div class="pv-menu"></div>
       <div class="pv-detail" id="pv-detail"></div>
     `;
-
-    const backButton = section.querySelector(".back");
-    if (gpsPanel && backButton) backButton.insertAdjacentElement("afterend", gpsPanel);
 
     const periodSelect = section.querySelector("#pv-menu-period");
     periodSelect.value = period;
