@@ -34,6 +34,12 @@ npm install
 npm test
 ```
 
+## Uso sin conexión
+
+Después de abrir la aplicación al menos una vez con Internet, el Service Worker guarda la página y los módulos JavaScript locales para que la interfaz y las funciones locales puedan cargarse sin conexión. El Tasbih y las colas de registros conservan los eventos pendientes en el dispositivo y los sincronizan cuando vuelve la conexión.
+
+Sin Internet no se pueden consultar datos nuevos de Supabase, actualizar los horarios desde AlAdhan, cargar perfiles/podios/eventos ni enviar o recibir notificaciones Push. La ubicación GPS y la brújula también dependen de los permisos y sensores del dispositivo.
+
 ## Supabase y funciones de servidor
 
 El proyecto usa Supabase Auth, Postgres con RLS y Edge Functions. Las funciones desplegadas y su configuración están versionadas en `supabase/functions/` y `supabase/config.toml`.
