@@ -132,34 +132,44 @@ public final class PrayerAlarmScheduler {
 
     public static void refresh(Context context, Consumer<String> callback) {
         Context appContext = context.getApplicationContext();
+        EXECUTOR.execute(() -> {
+            try {
+                String message = refreshBlocking(appContext);
+                if (callback != null) callback.accept(message);
+            } catch (Exception error) {
+                if (callback != null) callback.accept(
+                    "No se pudieron calcular los horarios. Se volverá a intentar automáticamente; comprueba Internet."
+                );
+            }
+        });
+    }
+
+    public static String refreshBlocking(Context context) throws Exception {
+        Context appContext = context.getApplicationContext();
         SharedPreferences prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (!prefs.getBoolean(KEY_ENABLED, false)) return;
+        if (!prefs.getBoolean(KEY_ENABLED, false)) return "Adhan nativo desactivado.";
+
         double latitude = prefs.getFloat(KEY_LAT, 0f);
         double longitude = prefs.getFloat(KEY_LON, 0f);
         int method = prefs.getInt(KEY_METHOD, 3);
         int school = prefs.getInt(KEY_SCHOOL, 0);
 
-        EXECUTOR.execute(() -> {
-            try {
-                int scheduled = 0;
-                LocalDate today = LocalDate.now();
-                YearMonth first = YearMonth.from(today);
-                YearMonth second = first.plusMonths(1);
-                scheduleRefresh(appContext, first.plusMonths(1).atDay(1).atTime(0, 10));
-                scheduled += scheduleMonth(appContext, first, latitude, longitude, method, school);
-                scheduled += scheduleMonth(appContext, second, latitude, longitude, method, school);
-                boolean exact = canScheduleExact(appContext);
-                String message = "Adhan nativo activado para " + scheduled
-                    + " horarios. Voz: " + voiceName(prefs.getString(KEY_VOICE, "mishary_dubai"))
-                    + (exact ? ". Alarmas exactas activas." : ". Android puede retrasar los avisos porque no se concedió «Alarmas y recordatorios».");
-                if (callback != null) callback.accept(message);
-            } catch (Exception error) {
-                scheduleRefresh(appContext, LocalDateTime.now().plusMinutes(30));
-                if (callback != null) callback.accept(
-                    "No se pudieron calcular los horarios. Se volverá a intentar automáticamente en 30 minutos; comprueba Internet."
-                );
-            }
-        });
+        LocalDate today = LocalDate.now();
+        YearMonth first = YearMonth.from(today);
+        YearMonth second = first.plusMonths(1);
+        scheduleRefresh(appContext, first.plusMonths(1).atDay(1).atTime(0, 10));
+        try {
+            int scheduled = 0;
+            scheduled += scheduleMonth(appContext, first, latitude, longitude, method, school);
+            scheduled += scheduleMonth(appContext, second, latitude, longitude, method, school);
+            boolean exact = canScheduleExact(appContext);
+            return "Adhan nativo activado para " + scheduled
+                + " horarios. Voz: " + voiceName(prefs.getString(KEY_VOICE, "mishary_dubai"))
+                + (exact ? ". Alarmas exactas activas." : ". Android puede retrasar los avisos porque no se concedió «Alarmas y recordatorios».");
+        } catch (Exception error) {
+            scheduleRefresh(appContext, LocalDateTime.now().plusMinutes(30));
+            throw error;
+        }
     }
 
     private static int scheduleMonth(Context context, YearMonth month,
