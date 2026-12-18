@@ -143,6 +143,7 @@
         <button data-go="tasbih"><span class="ico">📿</span><span><b>Tasbih</b><small>Elige tu dhikr y tu objetivo</small></span></button>
         <button data-go="prayers"><span class="ico">🕌</span><span><b>Mis rezos</b><small>Registro personal diario</small></span></button>
         <button data-go="podiums"><span class="ico">🏆</span><span><b>Podios</b><small>Asistencia, rezos y Tasbih</small></span></button>
+        <button data-go="visit"><span class="ico">📍</span><span><b>Registrar mi visita</b><small>Confirma tu llegada a la mezquita</small></span></button>
         <button data-go="qibla"><span class="ico">🧭</span><span><b>Qibla</b><small>Dirección hacia La Meca</small></span></button>
         <button data-go="quran"><span class="ico">📖</span><span><b>Corán</b><small>Lectura y recursos</small></span></button>
         <button data-go="adhkar"><span class="ico">🤲</span><span><b>Adhkar</b><small>Recuerdos y súplicas</small></span></button>
@@ -179,6 +180,11 @@
       <div class="notice">Los rankings se alimentan de los registros reales de la comunidad. Si todavía no hay actividad en una categoría, aparecerá vacía.</div>
     </section>
 
+    <section id="visit" class="view">
+      <button class="back" data-go="home">← Inicio</button>
+      <div class="card" id="gpsVisitContent"></div>
+    </section>
+
     <section id="settings" class="view">
       <button class="back" data-go="home">← Inicio</button>
       <section class="card" data-als-category="location"><h3>⚙️ Horarios y ubicación · 📍 Ubicación de la mezquita</h3><p class="muted">Configura la ciudad y las coordenadas utilizadas para calcular los horarios.</p><label for="city">Ciudad</label><input id="city" class="field" value="Valdepeñas"><label for="lat">Latitud</label><input id="lat" class="field" type="number" step="any" value="38.7621"><label for="lon">Longitud</label><input id="lon" class="field" type="number" step="any" value="-3.3848"><div class="actions"><button class="btn secondary" id="gpsBtn">Usar GPS</button></div><p class="muted">El GPS actualizará las coordenadas del dispositivo; puedes ajustar la ciudad manualmente.</p></section><section class="card" data-als-category="location"><h3>🕰️ Cálculo de horarios</h3><p class="muted">Selecciona el método de cálculo y la escuela jurídica para el horario de Asr.</p><label for="method">Método de cálculo</label><select id="method" class="field"><option value="3">Liga Mundial Islámica</option><option value="2">ISNA</option><option value="4">Umm al-Qura</option><option value="5">Autoridad Egipcia</option></select><label for="asr">Cálculo de Asr</label><select id="asr" class="field"><option value="0">Estándar (Shafi'i, Maliki, Hanbali)</option><option value="1">Hanafi</option></select><div class="actions"><button class="btn" id="saveLocation">Guardar y calcular</button></div><p class="muted" id="locationStatus"></p></section>
@@ -204,7 +210,7 @@ const prayerNames=["Fajr","Shuruq","Dhuhr","Asr","Maghrib","Isha"];
 const salahNames=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
 let prayerTimes={},nextTimer=null,notifyTimers=[];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("masjid_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("masjid_"+k,JSON.stringify(v))}};
-function go(id){if(window.ALS_GUEST_MODE&&["tasbih","prayers","podiums","qibla","community","settings"].includes(id)){window.ALS_GUEST_NOTICE?.();return}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();}
+function go(id){if(window.ALS_GUEST_MODE&&["tasbih","prayers","podiums","visit","qibla","community","settings"].includes(id)){window.ALS_GUEST_NOTICE?.();return}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("show",v.id===id));document.querySelectorAll("[data-go]").forEach(b=>b.classList.toggle("selected",b.dataset.go===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="prayers")renderPrayerChecks();}
 document.addEventListener("click",event=>{
   const button=event.target.closest("[data-go]");
   if(!button)return;
@@ -273,27 +279,27 @@ let loc=store.get("location",null);if(loc){$("city").value=loc.city;$("lat").val
 loadPrayerTimes();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
-<script src="mejoras-golden.js?v=20261218-audit2"></script>
+<script src="mejoras-golden.js?v=20261218-adhkar-card1"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-mezquita.js?v=20261218-guest10"></script>
 <script src="dynamic-translation.js?v=20261218-dynamic1"></script>
-<script src="member-search.js?v=20261218-search1"></script>
+<script src="member-search.js?v=20261218-search2"></script>
 <script src="adhkar-flow.js?v=20261218-flow4"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="comunidad-foro.js?v=20261218-image-compress1"></script>
+<script src="comunidad-foro.js?v=20261218-whatsapp-chat1"></script>
 
 
 <script src="recitadores.js?v=20261218-reciter-photos1"></script>
 
 
-<script src="visitas-gps.js?v=20261218-session-guard1"></script>
+<script src="visitas-gps.js?v=20261218-visit-section1"></script>
 <script src="podios-sincronizados.js?v=20261218-prayer-queue1"></script>
 <script src="integracion-total.js?v=20261218-audit1"></script>
 <script src="actualizacion-integral-alsunnah.js?v=20261218-language13"></script>
 <script src="traducciones-extra.js?v=20261218-language1"></script>
   <script src="cargando-global.js?v=20261218-loader1"></script>
-<script src="podios-vistas.js?v=20261218-session-guard1"></script>
+<script src="podios-vistas.js?v=20261218-ranking-view1"></script>
 
 
 
@@ -320,7 +326,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="prayer-options-ui.js?v=20261218-conditional2"></script>
 <script src="adhkar-preferences.js?v=20261218-layout2"></script>
 <script src="comunidad-contenido.js?v=20261218-post-media1"></script>
-<script src="community-polls.js?v=20261218-polls2"></script>
+<script src="community-polls.js?v=20261218-poll-attachments1"></script>
 <script src="notification-preferences.js?v=20261218-language-preferences4"></script>
 <script src="settings-switches.js?v=20261218-ios1"></script>
 </body></html>
