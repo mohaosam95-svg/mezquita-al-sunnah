@@ -98,16 +98,17 @@
       upload.start();
     });return path;
   }
-  async function sendMessage({body,type="text",file=null}){
+  async function sendMessage({body,type="text",file=null,pollForm=null}){
     const c=db();if(!c)return;
     const sendButton=$("alsForumForm")?.querySelector('button[type="submit"]');if(sendButton)sendButton.disabled=true;
     status(file?"Subiendo archivo…":"Enviando…");let path=null;
     try{
       const user=await currentUser();if(file)path=await uploadFile(file,user);
-      const {error}=await c.from("forum_posts").insert({
+      const {data:post,error}=await c.from("forum_posts").insert({
         author_id:user.id,body:body||(type==="audio"?"🎙️ Mensaje de voz":"📷 Imagen"),
         message_type:type,attachment_path:path,attachment_mime:file?.type||null,attachment_size:file?.size||null
-      });if(error)throw error;
+      }).select("id").single();if(error)throw error;
+      if(pollForm&&window.ALSCommunityPolls){try{await window.ALSCommunityPolls.saveAttached("forum",post.id,pollForm);}catch(pollError){status("Mensaje enviado, pero no se pudo adjuntar la votación: "+(pollError.message||"Error desconocido."));}}
       if($("alsForumText"))$("alsForumText").value="";
       if($("alsForumStickers"))$("alsForumStickers").hidden=true;
       status("Mensaje enviado.");await render();
@@ -151,6 +152,7 @@
     const ids=[...new Set(data.map(p=>p.author_id).filter(Boolean))];
     const {data:profiles}=await c.from("profiles").select("id,first_name,last_name,display_name,role,avatar_url").in("id",ids);
     const profilesById=new Map((profiles||[]).map(p=>[p.id,p]));
+    const attachmentRecords=[];
     for(const post of [...data].reverse()){
       const article=el("article","als-post"+(post.author_id===user.id?" mine":""));
       article.dataset.itemId=post.id;
@@ -172,7 +174,9 @@
         if(post.body&&post.body!=="📷 Imagen"){const caption=el("p","als-body",post.body);caption.dataset.alsTranslate="true";article.append(caption);}
       }else {const message=el("div","als-body",post.body);message.dataset.alsTranslate="true";article.append(message);}
       box.append(article);
+      attachmentRecords.push({id:post.id,element:article});
     }
+    if(window.ALSCommunityPolls)void window.ALSCommunityPolls.renderAttachments("forum",attachmentRecords);
     const targetId=new URLSearchParams(location.search).get("message");
     if(targetId){const target=box.querySelector('[data-item-id="'+CSS.escape(targetId)+'"]');if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid #d5b65c";}}
     else box.scrollTop=box.scrollHeight;
@@ -180,7 +184,9 @@
   }
   async function deleteMessage(post){
     if(!confirm(t("¿Eliminar este mensaje?")))return;
-    const c=db(),{error}=await c.from("forum_posts").delete().eq("id",post.id);
+    const c=db();
+    if(window.ALSCommunityPolls)await window.ALSCommunityPolls.removeAttached("forum",post.id);
+    const {error}=await c.from("forum_posts").delete().eq("id",post.id);
     if(error){status("No se pudo eliminar: "+error.message);return}
     if(post.attachment_path)await c.storage.from("forum-media").remove([post.attachment_path]);
     await render();
@@ -193,7 +199,10 @@
   }
   document.addEventListener("submit",event=>{
     if(event.target.id!=="alsForumForm")return;event.preventDefault();
-    const body=$("alsForumText")?.value.trim();if(body)void sendMessage({body,type:"text"});else status("Escribe un mensaje o adjunta un archivo.");
+    const body=$("alsForumText")?.value.trim();
+    const pollQuestion=event.target.querySelector("[data-poll-question]")?.value.trim();
+    if(body||pollQuestion)void sendMessage({body:body||"🗳️ Votación",type:"text",pollForm:event.target});
+    else status("Escribe un mensaje, adjunta un archivo o añade una votación.");
   });
   function observe(){
     const section=$("community");if(!section)return;
