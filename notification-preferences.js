@@ -35,7 +35,7 @@
       $("alsNotifSaveStatus").textContent=l.saved;
     }
     card.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",save));
-    const c=client();if(c)c.auth.getUser().then(async({data})=>{if(!data?.user)return;const {data:remote,error}=await c.from("notification_preferences").select("*").eq("user_id",data.user.id).maybeSingle();if(error||!remote)return;localStorage.setItem(key,JSON.stringify({...defaults,...remote}));Object.entries(ids).forEach(([k,id])=>$(id).checked=remote[k]);$("alsNotifLanguageMode").value=remote.language_mode;$("alsNotifLanguage").value=remote.language;conditional();});
+    const c=client();if(c)c.auth.getUser().then(async({data})=>{if(!data?.user)return;const {data:remote,error}=await c.from("notification_preferences").select("language_mode,language,prayer_reminders,announcements,events,forum_messages,admin_reminders").eq("user_id",data.user.id).maybeSingle();if(error){$("alsNotifSaveStatus").textContent=error.message;return;}if(remote){const merged={...defaults,...remote};localStorage.setItem(key,JSON.stringify(merged));Object.entries(ids).forEach(([k,id])=>$(id).checked=merged[k]);$("alsNotifLanguageMode").value=merged.language_mode;$("alsNotifLanguage").value=merged.language;conditional();}else{const local=read();const {error:insertError}=await c.from("notification_preferences").upsert({user_id:data.user.id,...local,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(insertError)$("alsNotifSaveStatus").textContent=insertError.message;}});
   }
   function boot(){
     render();
