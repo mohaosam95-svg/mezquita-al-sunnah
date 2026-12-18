@@ -96,7 +96,7 @@
         <button data-go="community"><span class="ico">👥</span><span><b>Comunidad y miembros</b><small>Foro, perfiles y anuncios</small></span></button>
         <button data-go="settings"><span class="ico">⚙️</span><span><b>Ajustes</b><small>Ubicación y notificaciones</small></span></button>
       </div></div>
-      <div class="notice">Primera versión de demostración. Los horarios se consultan en línea. Los perfiles, podios y registros todavía se guardan solo en este dispositivo.</div>
+      <div class="notice">Los registros de asistencia, rezos, Tasbih y lectura se sincronizan con tu cuenta cuando hay conexión. Algunos ajustes y marcadores se conservan en este dispositivo.</div>
     </section>
 
     <section id="tasbih" class="view">
@@ -111,19 +111,19 @@
         <div class="progress"><i id="tasbihProgress"></i></div>
         <button class="tasbih-tap" id="countBtn" style="margin-top:18px">＋ TOCAR PARA CONTAR</button>
         <div class="actions" style="margin-top:16px;justify-content:center"><button class="btn secondary" id="undoBtn">↶ Deshacer</button><button class="btn danger" id="resetTasbih">↻ Reiniciar</button></div>
-        <p class="small" style="text-align:center;color:#e6d9ae;margin:15px 0 0">El contador se guarda en este dispositivo.</p>
+        <p class="small" style="text-align:center;color:#e6d9ae;margin:15px 0 0">El contador se guarda localmente y se sincroniza con tu cuenta cuando hay conexión.</p>
       </div>
     </section>
 
     <section id="prayers" class="view">
-      <button class="back" data-go="home">← Inicio</button><div class="card"><h3>🕌 Mis rezos de hoy</h3><p class="muted">Marca los rezos que hayas realizado. Este registro es privado en esta demo.</p><div id="prayerChecklist"></div><div class="progress"><i id="dailyProgress"></i></div><p id="dailySummary" class="muted"></p></div>
+      <button class="back" data-go="home">← Inicio</button><div class="card"><h3>🕌 Mis rezos de hoy</h3><p class="muted">Marca las oraciones que hayas realizado. El registro se sincroniza con tu cuenta cuando hay conexión.</p><div id="prayerChecklist"></div><div class="progress"><i id="dailyProgress"></i></div><p id="dailySummary" class="muted"></p></div>
     </section>
 
     <section id="podiums" class="view">
       <button class="back" data-go="home">← Inicio</button><div class="card podium-card"><h3>🏆 Podio principal · Asistencia</h3><p class="muted podium-intro">Clasificación completa de miembros por visitas registradas.</p><div id="attendancePodium" class="rank-list"></div></div>
       <div class="card podium-card"><h3>🕌 Podio de rezos completados</h3><p class="muted podium-intro">Todos los miembros, ordenados por rezos registrados.</p><div id="prayerPodium" class="rank-list"></div></div>
       <div class="card podium-card"><h3>📿 Podio de Tasbih</h3><p class="muted podium-intro">Repeticiones compartidas voluntariamente.</p><div id="tasbihPodium" class="rank-list"></div></div>
-      <div class="notice">La clasificación muestra todos los miembros que estén en la base de datos. En esta demo todavía no hay cuentas compartidas: no se inventan nombres ni puntuaciones.</div>
+      <div class="notice">Los rankings se alimentan de los registros reales de la comunidad. Si todavía no hay actividad en una categoría, aparecerá vacía.</div>
     </section>
 
     <section id="settings" class="view">
@@ -220,7 +220,7 @@ let loc=store.get("location",null);if(loc){$("city").value=loc.city;$("lat").val
 loadPrayerTimes();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
-<script src="mejoras-golden.js?v=20261218-audit1"></script>
+<script src="mejoras-golden.js?v=20261218-audit2"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth-mezquita.js?v=20261218-google3"></script>
@@ -231,7 +231,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 
 
 <script src="visitas-gps.js"></script>
-<script src="podios-sincronizados.js?v=20261218-audit1"></script>
+<script src="podios-sincronizados.js?v=20261218-prayer-queue1"></script>
 <script src="integracion-total.js?v=20261218-audit1"></script>
 <script src="actualizacion-integral-alsunnah.js?v=20261218-audit1"></script>
   <script src="cargando-global.js"></script>
