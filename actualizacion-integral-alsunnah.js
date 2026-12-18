@@ -12,6 +12,22 @@
   const dictionaries = {
     en: {
       "Servicios de la mezquita":"Mosque services",
+      "Avisos por oración":"Prayer-by-prayer alerts",
+      "Activa por separado el aviso diez minutos antes y el aviso al comenzar cada horario.":"Individually enable the reminder ten minutes before and when each prayer time begins.",
+      "10 min antes":"10 min before",
+      "A la hora":"At prayer time",
+      "Guardando preferencias…":"Saving preferences…",
+      "Preferencias individuales guardadas en tu cuenta.":"Individual preferences saved to your account.",
+      "No se pudieron guardar:":"Could not save:",
+      "Apariencia del Mushaf":"Mushaf appearance",
+      "Claro":"Light",
+      "Oscuro":"Dark",
+      "Idioma de traducción":"Translation language",
+      "Español":"Spanish",
+      "Recitador":"Reciter",
+      "Abrir ajustes avanzados del Mushaf":"Open advanced Mushaf settings",
+      "Abre primero el Mushaf y vuelve a intentarlo.":"Open the Mushaf first and try again.",
+      "Guarda el aspecto, el idioma de traducción y el recitador que prefieres para la lectura.":"Save your preferred reading appearance, translation language and reciter.",
       "As-salamu alaykum":"As-salamu alaykum",
       "Te damos la bienvenida a Masjid Al-Sunnah, la mezquita de nuestra comunidad en Valdepeñas. Aquí encontrarás horarios de oración, Corán, adhkar y recursos de nuestra comunidad.":"Welcome to Masjid Al-Sunnah, our community mosque in Valdepeñas. Here you will find prayer times, Quran, adhkar and community resources.",
       "Elige tu dhikr y tu objetivo":"Choose your dhikr and target",
@@ -169,6 +185,22 @@
     },
     ar: {
       "Servicios de la mezquita":"خدمات المسجد",
+      "Avisos por oración":"تنبيهات لكل صلاة",
+      "Activa por separado el aviso diez minutos antes y el aviso al comenzar cada horario.":"فعّل بشكل منفصل التنبيه قبل عشر دقائق وعند دخول وقت كل صلاة.",
+      "10 min antes":"قبل ١٠ دقائق",
+      "A la hora":"عند دخول الوقت",
+      "Guardando preferencias…":"جارٍ حفظ التفضيلات…",
+      "Preferencias individuales guardadas en tu cuenta.":"تم حفظ التفضيلات الفردية في حسابك.",
+      "No se pudieron guardar:":"تعذر الحفظ:",
+      "Apariencia del Mushaf":"مظهر المصحف",
+      "Claro":"فاتح",
+      "Oscuro":"داكن",
+      "Idioma de traducción":"لغة الترجمة",
+      "Español":"الإسبانية",
+      "Recitador":"القارئ",
+      "Abrir ajustes avanzados del Mushaf":"فتح إعدادات المصحف المتقدمة",
+      "Abre primero el Mushaf y vuelve a intentarlo.":"افتح المصحف أولاً ثم حاول مرة أخرى.",
+      "Guarda el aspecto, el idioma de traducción y el recitador que prefieres para la lectura.":"احفظ المظهر ولغة الترجمة والقارئ المفضل للقراءة.",
       "As-salamu alaykum":"السلام عليكم",
       "Te damos la bienvenida a Masjid Al-Sunnah, la mezquita de nuestra comunidad en Valdepeñas. Aquí encontrarás horarios de oración, Corán, adhkar y recursos de nuestra comunidad.":"مرحباً بك في مسجد السنة، مسجد مجتمعنا في فالديبيناس. ستجد هنا مواقيت الصلاة والقرآن والأذكار وموارد المجتمع.",
       "Elige tu dhikr y tu objetivo":"اختر الذكر والهدف",
@@ -1403,7 +1435,7 @@
       formatPrayerTimes();
       translatePage();
     });
-    observer.observe(document.body,{childList:true,subtree:true});
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
 
     const client = window.mezquitaSupabase;
     if (client?.auth?.onAuthStateChange) {
