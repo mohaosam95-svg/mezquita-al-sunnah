@@ -77,6 +77,43 @@
 #masjid-logout{position:static!important;right:auto!important;top:auto!important;z-index:auto!important;margin:12px 0 0;padding:11px 16px;border:0;border-radius:11px;background:#14532d;color:white;font:inherit;font-weight:700}
 </style>
 
+<script id="als-client-error-capture">
+(() => {
+  const KEY = "als_client_error_queue_v1";
+  function cleanUrl(value) {
+    try { const u = new URL(value, location.href); return u.origin + u.pathname; }
+    catch { return ""; }
+  }
+  function save(type, message, source, line, column, stack) {
+    try {
+      const current = JSON.parse(localStorage.getItem(KEY) || "[]");
+      const item = {
+        id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(36).slice(2)),
+        type, message: String(message || "Error sin mensaje").slice(0, 1800),
+        source: cleanUrl(source), line: Number(line) || null, column: Number(column) || null,
+        stack: String(stack || "").slice(0, 5000), time: new Date().toISOString()
+      };
+      current.push(item);
+      localStorage.setItem(KEY, JSON.stringify(current.slice(-30)));
+    } catch (_) {}
+  }
+  window.addEventListener("error", event => {
+    if (event.target && event.target !== window) {
+      const target = event.target;
+      save("javascript_error", "No se pudo cargar un recurso: " + (target.src || target.href || target.tagName), target.src || target.href, null, null, "");
+      return;
+    }
+    save("javascript_error", event.message, event.filename, event.lineno, event.colno, event.error?.stack || "");
+  }, true);
+  window.addEventListener("unhandledrejection", event => {
+    const reason = event.reason;
+    save("unhandled_rejection", reason?.message || String(reason || "Promesa rechazada sin detalle"), "", null, null, reason?.stack || "");
+  });
+  window.addEventListener("als:auth-error", event => {
+    save("auth_error", event.detail?.message || "Error de autenticación", "", null, null, event.detail?.stack || "");
+  });
+})();
+</script>
 </head>
 <body>
 <div class="app">
@@ -232,7 +269,7 @@ if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator
 <script src="mejoras-golden.js?v=20261218-audit2"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth-mezquita.js?v=20261218-guest8"></script>
+<script src="auth-mezquita.js?v=20261218-guest9"></script>
 <script src="dynamic-translation.js?v=20261218-dynamic1"></script>
 <script src="member-search.js?v=20261218-search1"></script>
 <script src="adhkar-flow.js?v=20261218-flow4"></script>
