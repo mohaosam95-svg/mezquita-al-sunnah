@@ -72,6 +72,13 @@ test("la preferencia de idioma se mantiene separada por cuenta", () => {
   assert.match(language, /profileLanguage \|\| "es"/);
 });
 
+test("el dhikr posterior a la oración mantiene el conteo de Muslim 597a", () => {
+  const golden = read("mejoras-golden.js");
+  assert.match(golden, /"id": "takbir-despues-salah",[\\s\\S]*?"goal": 33,[\\s\\S]*?Se recita 33 veces/);
+  assert.match(golden, /"id": "tahlil-despues-salah",[\\s\\S]*?"goal": 1/);
+  assert.match(golden, /Sahih Muslim 597a/);
+});
+
 test("no se montan lectores duplicados de Adhkar o Corán", () => {
   const integration = read("integracion-total.js");
   const golden = read("mejoras-golden.js");
