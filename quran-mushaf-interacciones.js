@@ -53,9 +53,10 @@
 
       while (queue.length) {
         const item = queue[0];
-        const { error } = await sb.rpc('record_quran_reading_session', {
+        const { error } = await sb.rpc('record_quran_reading_session_for_date', {
           p_session_id: item.id,
-          p_ayah_count: item.count
+          p_ayah_count: item.count,
+          p_recorded_at: item.recordedAt || new Date().toISOString()
         });
 
         if (error) {
@@ -607,7 +608,11 @@
       );
       if (confirmar) {
         const queue = readQueue();
-        queue.push({ id: newSessionId(), count: cantidad });
+        queue.push({
+          id: newSessionId(),
+          count: cantidad,
+          recordedAt: new Date().toISOString()
+        });
         writeQueue(queue);
         await sincronizarLecturas();
       }
