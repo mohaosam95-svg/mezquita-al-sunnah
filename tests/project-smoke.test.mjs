@@ -49,6 +49,15 @@ test("la opción sin audio se respeta en avisos locales y push", () => {
   assert.match(sw, /silent: data\.silent === true/);
 });
 
+test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
+  const auth = read("auth-mezquita.js");
+  const html = read("index.html");
+  assert.match(html, /settingsAccountActions/);
+  assert.match(auth, /auth\.updateUser\(\{ password \}\)/);
+  assert.match(auth, /resetPasswordForEmail/);
+  assert.match(auth, /autocomplete="new-password"/);
+});
+
 test("el push se sincroniza al iniciar sesión y se desactiva antes de cerrar", () => {
   const push = read("push-client.js");
   const auth = read("auth-mezquita.js");
