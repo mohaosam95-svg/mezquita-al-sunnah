@@ -219,7 +219,11 @@ public class AdhanSetupActivity extends Activity {
             }
             Location best = null;
             List<String> providers = locationManager.getProviders(true);
+            boolean fineGranted = ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
             for (String provider : providers) {
+                if (!fineGranted && !LocationManager.NETWORK_PROVIDER.equals(provider)
+                        && !LocationManager.PASSIVE_PROVIDER.equals(provider)) continue;
                 Location candidate = locationManager.getLastKnownLocation(provider);
                 if (candidate != null && (best == null || candidate.getTime() > best.getTime())) {
                     best = candidate;
@@ -249,6 +253,8 @@ public class AdhanSetupActivity extends Activity {
                 @Override public void onProviderDisabled(String provider) {}
             };
             for (String provider : providers) {
+                if (!fineGranted && !LocationManager.NETWORK_PROVIDER.equals(provider)
+                        && !LocationManager.PASSIVE_PROVIDER.equals(provider)) continue;
                 locationManager.requestLocationUpdates(provider, 1000L, 0f, locationListener, Looper.getMainLooper());
             }
             handler.postDelayed(() -> {
