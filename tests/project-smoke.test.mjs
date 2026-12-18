@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-guest4/);
+  assert.match(html, /auth-mezquita\.js\?v=20261218-guest5/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
