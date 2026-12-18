@@ -18,6 +18,14 @@
     target.style.color = isError ? "#a43b35" : "";
   }
 
+  function updateDependentVisibility() {
+    const active=$("preAlert")?.checked===true||$("onTimeAlert")?.checked===true;
+    const label=document.querySelector('label[for="voice"]');
+    const voice=$("voice");
+    const note=voice?.nextElementSibling;
+    [label,voice,note].filter(Boolean).forEach(node=>{node.hidden=!active;});
+  }
+
   function currentValues() {
     const latitude = Number($("lat")?.value);
     const longitude = Number($("lon")?.value);
@@ -85,6 +93,7 @@
       ["official", "voice1", "voice2", "silent"].includes(row.voice)
         ? row.voice : "official";
 
+    updateDependentVisibility();
     const values = currentValues();
     saveLocal(values);
     applying = false;
@@ -171,6 +180,9 @@
 
   ["city", "lat", "lon", "method", "asr", "preAlert", "onTimeAlert", "voice"]
     .forEach(id => $(id)?.addEventListener("change", scheduleSave));
+  $("preAlert")?.addEventListener("change",updateDependentVisibility);
+  $("onTimeAlert")?.addEventListener("change",updateDependentVisibility);
+  updateDependentVisibility();
 
   $("saveLocation")?.addEventListener("click", () => setTimeout(scheduleSave, 0));
 
