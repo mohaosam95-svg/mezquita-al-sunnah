@@ -900,9 +900,9 @@ test("la eliminación de miembros registra éxitos y fallos sin guardar datos pe
 
 test("el superadministrador se identifica por Auth metadata y tiene perfil asociado", () => {
   const migration = read("supabase/migrations/20261218170000_sync_superadmin_profile_role.sql");
-  assert.match(migration, /raw_app_meta_data\\s*->>\\s*'role'\\s*=\\s*'superadmin'/);
+  assert.match(migration, /raw_app_meta_data\s*->>\s*'role'\s*=\s*'superadmin'/);
   assert.match(migration, /v_root_count <> 1/);
   assert.match(migration, /v_root_profile_count <> 1/);
   assert.match(migration, /private.guard_profile_role_change/);
-  assert.doesNotMatch(migration, /update public\\.profiles/i);
+  assert.doesNotMatch(migration, /update public\.profiles/i);
 });
