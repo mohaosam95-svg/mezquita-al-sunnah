@@ -768,7 +768,8 @@ test("los ajustes dependientes solo aparecen cuando su opción principal está a
   const prayerSettings=read("prayer-notification-settings.js");
   const adhkar=read("adhkar-preferences.js");
   assert.match(notification,/alsNotifCustomLanguage.*hidden/);
-  assert.match(prayer,/box\.hidden=!before&&!onTime/);
+  assert.match(prayer,/box\.hidden=false/);
+  assert.match(prayer,/after_20/);
   assert.match(prayerSettings,/node\.hidden=!active/);
   assert.match(adhkar,/sizeWrap\.hidden = prefs\.show_arabic === false/);
   assert.match(notification,/upsert\(\{user_id:data\.user\.id/);
@@ -1025,4 +1026,58 @@ test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horar
   assert.equal(timeToDate("13:10 (CET)", date).getHours(), 13);
   assert.equal(timeToDate("13:10 (CET)", date).getMinutes(), 10);
   assert.ok(Number.isNaN(timeToDate("hora no válida", date).getTime()));
+});
+
+test("la PWA ofrece instalación desde la web y oculta el botón tras instalar", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const install = read("pwa-install.js");
+  assert.match(html, /pwa-install\.js/);
+  assert.match(sw, /pwa-install\.js/);
+  assert.match(install, /beforeinstallprompt/);
+  assert.match(install, /appinstalled/);
+  assert.match(install, /als_pwa_installed_v1/);
+  assert.match(install, /Añadir a pantalla de inicio/);
+});
+
+test("el Tasbih muestra cuentas tradicionales y coloca el contador debajo", () => {
+  const golden = read("mejoras-golden.js");
+  assert.match(golden, /g-bead-string/);
+  assert.match(golden, /g-bead-marker/);
+  assert.match(golden, /id="gCount"/);
+  assert.doesNotMatch(golden, /id="gRing"/);
+});
+
+test("el recordatorio pregunta veinte minutos después y al pulsarlo registra el rezo", () => {
+  const worker = read("supabase/functions/prayer-reminders/index.ts");
+  const sync = read("podios-sincronizados.js");
+  const migration = read("supabase/migrations/20261218230000_prayer_after_twenty_minutes.sql");
+  assert.match(worker, /after_20/);
+  assert.match(worker, /prayerAt\.getTime\(\) \+ 20 \* 60_000/);
+  assert.match(worker, /confirmPrayer=/);
+  assert.match(sync, /confirmPrayerFromNotification/);
+  assert.match(sync, /queuePrayer\(prayer, true, date\)/);
+  assert.match(migration, /'after_20'/);
+});
+
+test("los eventos y sus recordatorios respetan los destinatarios seleccionados", () => {
+  const content = read("comunidad-contenido.js");
+  const eventMigration = read("supabase/migrations/20261218220000_event_recipient_selection.sql");
+  const visibility = read("supabase/migrations/20261218223000_restrict_selected_event_visibility.sql");
+  const reminder = read("supabase/migrations/20261218231000_event_reminder_recipients.sql");
+  assert.match(content, /target_user_ids/);
+  assert.match(content, /Solo miembros seleccionados/);
+  assert.match(eventMigration, /p_target_user_ids uuid\[\]/);
+  assert.match(visibility, /events readable to intended members/);
+  assert.match(reminder, /target_user_ids=excluded\.target_user_ids/);
+});
+
+test("Administración conecta la eliminación segura de miembros y protege la cuenta principal", () => {
+  const admin = read("admin-herramientas.js");
+  const deletion = read("supabase/functions/admin-delete-member/index.ts");
+  assert.match(admin, /admin-delete-member/);
+  assert.match(admin, /Eliminar cuenta/);
+  assert.match(admin, /targetRole !== "superadmin"/);
+  assert.match(deletion, /protected_superadmin/);
+  assert.match(deletion, /self_deletion_blocked/);
 });
