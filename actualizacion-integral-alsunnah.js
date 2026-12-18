@@ -11,6 +11,7 @@
 
   const dictionaries = {
     en: {
+      "Ya la he instalado":"I've installed it",
       "📍 Registrar mi visita a la mezquita":"📍 Register my mosque visit",
       "Activar asistencia automática":"Enable automatic attendance",
       "Por defecto está activada. El navegador te pedirá permiso de ubicación si hace falta. Solo funciona mientras la aplicación está abierta y visible; no hace seguimiento continuo.":"Enabled by default. Your browser will request location permission if needed. It only works while the app is open and visible; it does not track you continuously.",
@@ -196,6 +197,7 @@
       "¡Objetivo completado!":"Goal completed!"
     },
     ar: {
+      "Ya la he instalado":"لقد قمت بتثبيته",
       "📍 Registrar mi visita a la mezquita":"📍 تسجيل زيارتي للمسجد",
       "Activar asistencia automática":"تفعيل تسجيل الحضور التلقائي",
       "Por defecto está activada. El navegador te pedirá permiso de ubicación si hace falta. Solo funciona mientras la aplicación está abierta y visible; no hace seguimiento continuo.":"مفعّل افتراضياً. سيطلب المتصفح إذن الموقع عند الحاجة. يعمل فقط أثناء فتح التطبيق وظهوره، ولا يتتبع موقعك باستمرار.",
