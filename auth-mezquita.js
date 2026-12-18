@@ -210,13 +210,25 @@
     }
   }, true);
   function applyGuestReadOnly() {
+    document.querySelectorAll("[data-als-guest-disabled]").forEach(control => {
+      if (window.ALS_GUEST_MODE) return;
+      if ("disabled" in control) control.disabled = control.dataset.alsGuestWasDisabled === "1";
+      if (control.dataset.alsGuestHadAriaDisabled !== undefined) control.setAttribute("aria-disabled", control.dataset.alsGuestHadAriaDisabled);
+      else control.removeAttribute("aria-disabled");
+      delete control.dataset.alsGuestDisabled;
+      delete control.dataset.alsGuestWasDisabled;
+      delete control.dataset.alsGuestHadAriaDisabled;
+    });
     if (!window.ALS_GUEST_MODE) return;
     document.querySelectorAll("input,textarea,select,button,a,[role=button]").forEach(control => {
       if (control.matches("[data-go],#als-guest-exit,#language")) return;
       if (control.closest("#masjid-auth-gate")) return;
+      if (control.dataset.alsGuestDisabled === "1") return;
+      control.dataset.alsGuestWasDisabled = "disabled" in control && control.disabled ? "1" : "0";
+      if (control.hasAttribute("aria-disabled")) control.dataset.alsGuestHadAriaDisabled = control.getAttribute("aria-disabled");
       if ("disabled" in control) control.disabled = true;
       else control.setAttribute("aria-disabled", "true");
-      control.setAttribute("data-als-guest-disabled", "1");
+      control.dataset.alsGuestDisabled = "1";
     });
   }
   const guestObserver = new MutationObserver(applyGuestReadOnly);
