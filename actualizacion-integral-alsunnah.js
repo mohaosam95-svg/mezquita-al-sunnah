@@ -360,7 +360,7 @@
 
   Object.assign(dictionaries.en, {
     "🛡️ Centro de control y auditoría":"🛡️ Control center and audit",
-    "Estado de los servicios y registro de cambios confirmados en la base de datos.":"Service status and record of changes confirmed in the database.",
+    "Indicadores de la comunidad y registro de cambios confirmados en la base de datos.":"Community metrics and record of changes confirmed in the database.",
     "Preparando el panel…":"Preparing the panel…",
     "Actividad reciente":"Recent activity",
     "Actualizar":"Refresh",
@@ -373,7 +373,7 @@
     "Actualizando indicadores y actividad…":"Updating metrics and activity…",
     "Miembros":"Members",
     "Acciones registradas":"Recorded actions",
-    "Visitas GPS/QR":"GPS/QR visits",
+    "Registros de asistencia":"Attendance records",
     "Dispositivos push activos":"Active push devices",
     "Correcta":"Successful",
     "Fallida":"Failed",
@@ -387,7 +387,7 @@
   });
   Object.assign(dictionaries.ar, {
     "🛡️ Centro de control y auditoría":"🛡️ مركز التحكم وسجل التدقيق",
-    "Estado de los servicios y registro de cambios confirmados en la base de datos.":"حالة الخدمات وسجل التغييرات المؤكدة في قاعدة البيانات.",
+    "Indicadores de la comunidad y registro de cambios confirmados en la base de datos.":"مؤشرات المجتمع وسجل التغييرات المؤكدة في قاعدة البيانات.",
     "Preparando el panel…":"جارٍ تجهيز اللوحة…",
     "Actividad reciente":"النشاط الأخير",
     "Actualizar":"تحديث",
@@ -400,7 +400,7 @@
     "Actualizando indicadores y actividad…":"جارٍ تحديث المؤشرات والنشاط…",
     "Miembros":"الأعضاء",
     "Acciones registradas":"الإجراءات المسجلة",
-    "Visitas GPS/QR":"زيارات GPS/QR",
+    "Registros de asistencia":"سجلات الحضور",
     "Dispositivos push activos":"أجهزة الإشعارات النشطة",
     "Correcta":"ناجحة",
     "Fallida":"فاشلة",
