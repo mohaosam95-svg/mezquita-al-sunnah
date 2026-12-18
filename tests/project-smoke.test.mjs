@@ -189,6 +189,20 @@ test("el traductor actualiza placeholder, aria-label y title de controles dinám
 });
 
 
+
+test("el traductor admite mensajes con cantidades variables y los tres idiomas", () => {
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(language, /function translateText\\(value\\)/);
+  assert.match(language, /window\\.alsTranslateText = translateText/);
+  assert.match(language, /GPS accuracy is /);
+  assert.match(language, /دقة GPS هي /);
+  assert.match(language, /of 5 prayers recorded today/);
+  assert.match(language, /تم تسجيل /);
+  assert.match(language, /visits/);
+  assert.match(language, /repetitions/);
+});
+
+
 test("la preferencia de idioma se mantiene separada por cuenta", () => {
   const language = read("actualizacion-integral-alsunnah.js");
   assert.match(language, /LANG_USER_KEY/);
