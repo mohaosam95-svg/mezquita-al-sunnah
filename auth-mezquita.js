@@ -113,8 +113,8 @@
   gate.id = "masjid-auth-gate";
   gate.innerHTML = `
     <div class="auth-card">
-      <img class="auth-logo" src="logo-alsunnah.jpg" alt="Logotipo de la Mezquita Al-Sunnah" width="112" height="112">
-      <h2>Mezquita Al-Sunnah</h2>
+      <img class="auth-logo" src="icon.svg" alt="Emblema de Masjid Al-Sunnah" width="112" height="112">
+      <h2>Masjid Al-Sunnah</h2>
       <p>Bienvenido a nuestra comunidad</p>
 
       <form id="masjid-login">
