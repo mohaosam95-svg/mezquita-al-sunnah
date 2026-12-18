@@ -505,7 +505,7 @@ test("Ajustes contiene un único formulario para crear y enviar mensajes", () =>
   assert.equal((admin.match(/id="als-notice-title"/g) || []).length, 1);
   assert.match(admin, /id="als-send-notice-now"/);
   assert.match(admin, /als-save-notice\"\)\.click\(\)/);
-  assert.match(sw, /masjid-al-sunnah-shell-v40/);
+  assert.match(sw, /masjid-al-sunnah-shell-v41/);
 });
 
 
@@ -762,7 +762,7 @@ test("las imágenes del foro se optimizan antes de aplicar el máximo del almace
 test("los enlaces de OAuth y recuperación usan el dominio activo de la aplicación",()=>{
   const auth=read("auth-mezquita.js");
   assert.match(auth,/new URL\("\.\/", location\.href\)/);
-  assert.match(auth,/emailRedirectTo: location\.origin \+ location\.pathname/);
+  assert.match(auth,/emailRedirectTo: oauthRedirect\(\)/);
 });
 
 test("la configuración de notificaciones incluye ejemplos visuales en los tres idiomas",()=>{
@@ -905,4 +905,16 @@ test("el superadministrador se identifica por Auth metadata y tiene perfil asoci
   assert.match(migration, /v_root_profile_count <> 1/);
   assert.match(migration, /private.guard_profile_role_change/);
   assert.doesNotMatch(migration, /update public\.profiles/i);
+});
+
+
+test("los correos de confirmación y restablecimiento redirigen a la web pública segura", () => {
+  const auth = read("auth-mezquita.js");
+  const adminUi = read("admin-herramientas.js");
+  const edge = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(auth, /emailRedirectTo: oauthRedirect\(\)/);
+  assert.match(adminUi, /redirect_to: new URL\("\.\/", location\.href\)\.toString\(\)/);
+  assert.match(edge, /mohaosam95-svg\.github\.io\/mezquita-al-sunnah/);
+  assert.match(edge, /allowedHosts\.has\(candidate\.hostname\)/);
+  assert.match(edge, /candidate\.protocol === "https:"/);
 });

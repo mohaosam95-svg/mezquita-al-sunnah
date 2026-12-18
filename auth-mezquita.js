@@ -295,7 +295,7 @@
       email,
       password,
       options: {
-        emailRedirectTo: location.origin + location.pathname,
+        emailRedirectTo: oauthRedirect(),
         data: {
           full_name: name,
           name,

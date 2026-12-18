@@ -161,7 +161,10 @@
           reset.onclick = async () => {
             reset.disabled = true;
             try {
-              await accountRequest(await getToken(), "send_password_reset", { user_id: user.id });
+              await accountRequest(await getToken(), "send_password_reset", {
+                user_id: user.id,
+                redirect_to: new URL("./", location.href).toString()
+              });
               msg.textContent = "Se ha solicitado el envío del enlace de recuperación.";
             } catch (e) {
               msg.textContent = e.message;
