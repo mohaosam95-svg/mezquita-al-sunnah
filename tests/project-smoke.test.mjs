@@ -840,6 +840,7 @@ test("el panel de control y auditoría está integrado y protegido para administ
   assert.match(panel, /admin_logs/);
   assert.match(panel, /als-audit-filter/);
   assert.match(panel, /Registros de asistencia/);
+  assert.match(panel, /db_insert: "Registro creado"/);
   assert.match(panel, /getUser\(\)/);
   assert.match(panel, /\["admin", "superadmin"\]/);
   assert.match(migration, /capture_community_audit_event/);
