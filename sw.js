@@ -1,8 +1,9 @@
-const CACHE = "al-sunnah-shell-v17";
+const CACHE = "al-sunnah-shell-v18";
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./logo-alsunnah.jpg",
   "./icon.svg",
   "./mejoras-golden.js?v=20261218-audit2",
   "./auth-mezquita.js?v=20261218-member-gender-oauth1",
