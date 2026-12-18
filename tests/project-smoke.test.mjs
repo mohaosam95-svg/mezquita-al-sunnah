@@ -72,6 +72,17 @@ test("la preferencia de idioma se mantiene separada por cuenta", () => {
   assert.match(language, /profileLanguage \|\| "es"/);
 });
 
+test("Adhkar tiene preferencias personales sincronizadas y fecha de Madrid", () => {
+  const prefs = read("adhkar-preferences.js");
+  const golden = read("mejoras-golden.js");
+  const html = read("index.html");
+  assert.match(html, /adhkar-preferences\.js/);
+  assert.match(prefs, /adhkar_preferences/);
+  assert.match(prefs, /show_transliteration/);
+  assert.match(golden, /timeZone: "Europe\/Madrid"/);
+  assert.match(golden, /data-adhkar-part="reference"/);
+});
+
 test("el dhikr posterior a la oración mantiene el conteo de Muslim 597a", () => {
   const golden = read("mejoras-golden.js");
   assert.match(golden, /"id": "takbir-despues-salah",[\s\S]*?"goal": 33,[\s\S]*?Se recita 33 veces/);
