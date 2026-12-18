@@ -420,6 +420,16 @@
     refreshPreviews(section);
   }
 
+  window.addEventListener("als:podiums-refresh", () => {
+    const section = $("podiums");
+    if (!section?.dataset.pvInstalled) return;
+    refreshPreviews(section);
+    if (active) {
+      const metric = metrics.find(item => item.id === active);
+      if (metric) openRanking(section, metric);
+    }
+  });
+
   document.addEventListener("click",e => {
     if (e.target.closest('[data-go="podiums"]')) {
       setTimeout(install,180);
