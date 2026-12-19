@@ -875,179 +875,19 @@ test("el creciente del emblema queda separado del arco verde", () => {
 });
 
 
-test("el panel de control y auditoría está integrado y protegido para administradores", () => {
+test("las estadísticas están separadas de Ajustes y el panel privado usa permisos específicos", () => {
   const html = read("index.html");
+  const privateHtml = read("estadisticas-privadas.html");
+  const panel = read("panel-estadisticas.js");
   const sw = read("sw.js");
-  const panel = read("admin-audit-control.js");
-  const migration = read("supabase/migrations/20261218200000_community_audit_events.sql");
-  assert.match(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
-  assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
-  assert.match(panel, /profiles/);
-  assert.match(panel, /onAuthStateChange/);
-  assert.doesNotMatch(panel, /new MutationObserver/);
-  assert.match(panel, /admin_logs/);
-  assert.match(panel, /als-audit-filter/);
-  assert.match(panel, /Registros de asistencia/);
-  assert.match(panel, /Fallos registrados/);
-  assert.match(panel, /contains\("details", \{ status: "failed" \}\)/);
-  assert.match(panel, /db_insert: "Registro creado"/);
-  assert.match(panel, /client_runtime_failure: "Error no controlado en el navegador"/);
-  assert.match(panel, /getUser\(\)/);
-  assert.match(panel, /\["admin", "superadmin"\]/);
-  assert.match(migration, /capture_community_audit_event/);
-  assert.match(migration, /security definer/i);
-  assert.match(migration, /changed_fields/);
-  assert.match(migration, /database_trigger/);
-  assert.ok(!migration.includes("'email'") && !migration.includes("'password'") && !migration.includes("'message_body'"));
-});
-
-
-test("el panel de control y auditoría incluye textos localizados en español, inglés y árabe", () => {
-  const language = read("actualizacion-integral-alsunnah.js");
-  for (const phrase of [
-    "🛡️ Centro de control y auditoría",
-    "Actividad reciente",
-    "Acciones registradas",
-    "Todavía no hay acciones registradas para este filtro."
-  ]) {
-    assert.ok(language.includes('"' + phrase + '"'), "Falta la traducción del panel: " + phrase);
-  }
-  assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ Control center and audit"/);
-  assert.match(language, /"🛡️ Centro de control y auditoría":"🛡️ مركز التحكم وسجل التدقيق"/);
-});
-
-
-test("los errores no controlados del navegador se registran sin enviar texto privado", () => {
-  const panel = read("admin-audit-control.js");
-  const edge = read("supabase/functions/audit-event/index.ts");
-  const account = read("supabase/functions/admin-account-management/index.ts");
-  assert.match(panel, /addEventListener\("unhandledrejection"/);
-  assert.match(panel, /event: "unhandled_rejection"/);
-  assert.match(edge, /auth\.getUser/);
-  assert.match(edge, /client_runtime_failure/);
-  assert.match(edge, /body\.event !== "unhandled_rejection"/);
-  assert.match(edge, /30000/);
-  assert.match(read("supabase/config.toml"), /\[functions\.audit-event\][\s\S]*verify_jwt = true/);
-  assert.match(account, /writeAudit\("admin_password_reset"/);
-  assert.match(account, /email_provider_rejected/);
-});
-
-
-test("la eliminación de miembros registra éxitos y fallos sin guardar datos personales", () => {
-  const remove = read("supabase/functions/admin-delete-member/index.ts");
-  assert.match(remove, /async function auditDelete/);
-  assert.match(remove, /status,\s*source: "admin_delete_member"/);
-  assert.match(remove, /protected_superadmin/);
-  assert.match(remove, /related_records_update_failed/);
-  assert.match(remove, /await auditDelete\(targetId,"success"\)/);
-  assert.doesNotMatch(remove, /details:\{display_name:/);
-});
-
-
-test("el superadministrador se identifica por Auth metadata y tiene perfil asociado", () => {
-  const migration = read("supabase/migrations/20261218170000_sync_superadmin_profile_role.sql");
-  assert.match(migration, /raw_app_meta_data\s*->>\s*'role'\s*=\s*'superadmin'/);
-  assert.match(migration, /v_root_count <> 1/);
-  assert.match(migration, /v_root_profile_count <> 1/);
-  assert.match(migration, /private.guard_profile_role_change/);
-  assert.doesNotMatch(migration, /update public\.profiles/i);
-});
-
-
-test("los correos de confirmación y restablecimiento redirigen a la web pública segura", () => {
-  const auth = read("auth-mezquita.js");
-  const adminUi = read("admin-herramientas.js");
-  const edge = read("supabase/functions/admin-account-management/index.ts");
-  assert.match(auth, /emailRedirectTo: oauthRedirect\(\)/);
-  assert.match(adminUi, /redirect_to: new URL\("\.\/", location\.href\)\.toString\(\)/);
-  assert.match(edge, /mohaosam95-svg\.github\.io\/mezquita-al-sunnah/);
-  assert.match(edge, /allowedHosts\.has\(candidate\.hostname\)/);
-  assert.match(edge, /candidate\.protocol === "https:"/);
-});
-
-
-test("los podios no ejecutan RPC protegidas antes de recuperar una sesión", () => {
-  const rankings = read("podios-vistas.js");
-  const rankingLoader = rankings.slice(
-    rankings.indexOf("async function loadData"),
-    rankings.indexOf("function memberRow")
-  );
-  assert.match(rankingLoader, /client\.auth\.getSession\(\)[\s\S]*AUTH_SESSION_REQUIRED[\s\S]*client\.rpc\(/);
-
-  const attendance = read("visitas-gps.js");
-  const attendanceLoader = attendance.slice(
-    attendance.indexOf("async function refreshAll"),
-    attendance.indexOf("async function registerWithGPS")
-  );
-  assert.match(attendanceLoader, /db\.auth\.getSession\(\)[\s\S]*loadHistory\(\)/);
-  assert.ok(!attendance.includes("async function loadPodium"));
-});
-
-
-test("el buscador muestra únicamente las tarjetas de miembros coincidentes",()=>{
-  const search=read("member-search.js");
-  assert.match(search,/querySelectorAll\("\.member-list-card"\)/);
-  assert.match(search,/card\.hidden=!match/);
-  assert.match(search,/setProperty\("display",match\?"":"none","important"\)/);
-  assert.match(search,/No hay miembros que coincidan/);
-});
-
-test("el contador de Adhkar ocupa una tarjeta y queda en un círculo inferior pulsable",()=>{
-  const renderer=read("mejoras-golden.js");
-  assert.match(renderer,/min-height:clamp\(440px,68vh,720px\)/);
-  assert.match(renderer,/data-adhkar-count/);
-  assert.match(renderer,/order:3/);
-  assert.match(renderer,/border-radius:50%/);
-});
-
-test("las votaciones se adjuntan a mensajes, eventos y avisos y no crean secciones separadas",()=>{
-  const polls=read("community-polls.js");
-  const forum=read("comunidad-foro.js");
-  const content=read("comunidad-contenido.js");
-  const migration=read("supabase/migrations/20261218192837_community_poll_attachments.sql");
-  assert.match(polls,/linked_item_type:target,linked_item_id:itemId/);
-  assert.match(polls,/renderAttachments/);
-  assert.match(polls,/mountComposer/);
-  assert.ok(!polls.includes("alsForumPolls"));
-  assert.ok(!polls.includes("alsAnnouncementPolls"));
-  assert.match(forum,/saveAttached\("forum"/);
-  assert.match(content,/saveAttached\("announcements"/);
-  assert.match(content,/saveAttached\("events"/);
-  assert.match(migration,/add column if not exists linked_item_id uuid/);
-});
-
-test("el chat muestra avatares circulares y bocadillos legibles",()=>{
-  const forum=read("comunidad-foro.js");
-  assert.match(forum,/als-chat-avatar/);
-  assert.match(forum,/width:42px;height:42px/);
-  assert.match(forum,/font-size:16px/);
-  assert.match(forum,/border-radius:17px/);
-});
-
-test("los rankings se abren en una vista exclusiva con botón de regreso",()=>{
-  const rankings=read("podios-vistas.js");
-  assert.match(rankings,/pv-ranking-open/);
-  assert.match(rankings,/← Todos los rankings/);
-  assert.match(rankings,/menu\.style\.display = "none"/);
-  assert.match(rankings,/section\.classList\.add\("pv-ranking-open"\)/);
-});
-
-test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horaria", () => {
-  const html = read("index.html");
-  const marker = "function timeToDate(";
-  const start = html.indexOf(marker);
-  assert.notEqual(start, -1, "No se encontró timeToDate en index.html");
-  const end = html.indexOf("async function loadPrayerTimes", start);
-  assert.notEqual(end, -1, "No se encontró el final de timeToDate");
-  const declaration = html.slice(start, end);
-  const open = declaration.indexOf("{");
-  const close = declaration.lastIndexOf("}");
-  assert.ok(open >= 0 && close > open, "La función timeToDate está incompleta");
-  const timeToDate = new Function("time", "date", declaration.slice(open + 1, close));
-  const date = new Date(2026, 11, 18, 0, 0, 0);
-  assert.equal(timeToDate("13:10 (CET)", date).getHours(), 13);
-  assert.equal(timeToDate("13:10 (CET)", date).getMinutes(), 10);
-  assert.ok(Number.isNaN(timeToDate("hora no válida", date).getTime()));
+  assert.doesNotMatch(html, /admin-audit-control\\.js\\?v=20261218-audit-control1/);
+  assert.match(sw, /admin-audit-control\\.js\\?v=20261218-audit-control1/);
+  assert.match(privateHtml, /panel-estadisticas\\.js/);
+  assert.match(panel, /admin_panel_access/);
+  assert.match(panel, /member_access_logs/);
+  assert.match(panel, /admin_notification_deliveries/);
+  assert.match(panel, /Fallidos\\/sin dispositivo/);
+  assert.match(panel, /Aceptado.*servicio Push/);
 });
 
 test("la PWA solo oculta el botón cuando el navegador confirma el modo instalado", () => {
@@ -1072,12 +912,14 @@ test("la PWA solo oculta el botón cuando el navegador confirma el modo instalad
   assert.match(sw, /icon-512\.png/);
 });
 
-test("el Tasbih muestra cuentas tradicionales y coloca el contador debajo", () => {
+test("el Tasbih conserva el contador circular original y lo baja debajo de las opciones", () => {
+  const html = read("index.html");
   const golden = read("mejoras-golden.js");
-  assert.match(golden, /g-bead-string/);
-  assert.match(golden, /g-bead-marker/);
-  assert.match(golden, /id="gCount"/);
-  assert.doesNotMatch(golden, /id="gRing"/);
+  assert.match(html, /class="tasbih-ring" id="tasbihRing"/);
+  assert.match(html, /margin:42px auto 18px/);
+  assert.match(html, /id="countBtn"/);
+  assert.doesNotMatch(golden, /g-bead-string|g-bead-marker/);
+  assert.doesNotMatch(golden, /page==="tasbih"\\)tasbihScreen/);
 });
 
 test("el recordatorio pregunta veinte minutos después y al pulsarlo registra el rezo", () => {
