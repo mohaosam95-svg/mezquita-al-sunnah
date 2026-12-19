@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
           created_at: user.created_at,
           last_sign_in_at: user.last_sign_in_at || null,
           email_confirmed_at: user.email_confirmed_at || null,
-          role: profile.role || user.app_metadata?.role || "member",
+          role: user.app_metadata?.role === "superadmin" ? "superadmin" : (profile.role || user.app_metadata?.role || "member"),
           first_name: profile.first_name || "",
           last_name: profile.last_name || "",
           display_name: profile.display_name || "",
