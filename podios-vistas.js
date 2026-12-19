@@ -214,6 +214,11 @@
     points.textContent = member.score+" "+metric.unit;
 
     row.append(position,img,info,points);
+    row.tabIndex = 0;
+    row.setAttribute("role","button");
+    row.setAttribute("aria-label","Abrir perfil de " + nameOf(member));
+    row.addEventListener("click",()=>{ if (member.id && window.openAlsMemberProfile) void window.openAlsMemberProfile(member.id); });
+    row.addEventListener("keydown",event=>{ if ((event.key==="Enter" || event.key===" ") && member.id && window.openAlsMemberProfile) { event.preventDefault(); void window.openAlsMemberProfile(member.id); } });
     return row;
   }
 
@@ -246,6 +251,10 @@
         score.className = "pv-score";
         score.textContent = item.member.score+" "+metric.unit;
         card.append(medal,name,score);
+        card.tabIndex = 0;
+        card.setAttribute("role","button");
+        card.setAttribute("aria-label","Abrir perfil de " + nameOf(item.member));
+        card.addEventListener("click",()=>{ if (item.member.id && window.openAlsMemberProfile) void window.openAlsMemberProfile(item.member.id); });
       } else {
         const medal = document.createElement("div");
         medal.className = "pv-medal";
