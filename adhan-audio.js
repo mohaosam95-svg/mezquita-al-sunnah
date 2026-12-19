@@ -160,7 +160,9 @@
   }
   async function playSelectedAdhan() {
     const select = document.getElementById("voice");
-    const voice = VOICES[select?.value];
+    const voice = select?.value === "custom" && customAdhanUrl
+      ? { name: customAdhanName || "Mi propio Adhan", url: customAdhanUrl }
+      : VOICES[select?.value];
     if (!voice) {
       stopAdhan();
       status("El audio está desactivado o no hay una voz válida seleccionada.");
