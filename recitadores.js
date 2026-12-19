@@ -55,10 +55,12 @@ async function refresh(){
  const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio").order("first_name");
  const list=$("alsrList");list.replaceChildren();
  if(error){list.append(el("p","alsr-status","No se pudieron cargar los recitadores."));console.error(error);return}
- const {data:roleRows, error:roleError}=await ctx.c.from("community_member_roles").select("user_id,role_slug").eq("role_slug","recitador");
+ const {data:roleRows, error:roleError}=await ctx.c.from("community_member_roles").select("user_id,role_slug").in("role_slug",["recitador","imam","teacher"]);
  if(roleError){list.append(el("p","alsr-status","No se pudieron cargar los roles de recitador."));console.error(roleError);return}
- const reciterIds=new Set((roleRows||[]).map(r=>r.user_id));
- const reciters=(people||[]).filter(p=>reciterIds.has(p.id));
+ const reciterIds=new Set((roleRows||[]).filter(r=>r.role_slug==="recitador").map(r=>r.user_id));
+ const rolesByMember=new Map();
+ (roleRows||[]).forEach(r=>{if(!rolesByMember.has(r.user_id))rolesByMember.set(r.user_id,new Set());rolesByMember.get(r.user_id).add(r.role_slug);});
+ const reciters=(people||[]).filter(p=>reciterIds.has(p.id)).map(p=>({...p,communityRoles:[...(rolesByMember.get(p.id)||[])]}));
  const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
  if(mError)console.error(mError);
  if(!reciters.length)list.append(el("p","alsr-status","Todavía no hay recitadores."));
@@ -70,8 +72,10 @@ async function refresh(){
    avatar=document.createElement("img");avatar.className="alsr-avatar";avatar.src=p.avatar_url;avatar.alt="Fotografía de "+name(p);avatar.loading="lazy";
    avatar.onerror=()=>{const fallback=el("div","alsr-avatar alsr-avatar-fallback","🕌");avatar.replaceWith(fallback)};
   }else avatar=el("div","alsr-avatar alsr-avatar-fallback","🕌");
-  const identity=el("div");identity.append(el("strong","",name(p)));
-  if(p.display_name_ar)identity.append(el("div","muted",p.display_name_ar));
+  const identity=el("div");
+  const hasImam=p.communityRoles?.includes("imam"),hasTeacher=p.communityRoles?.includes("teacher");
+  identity.append(el("strong","",(hasImam||hasTeacher?"Sr. ":"")+name(p)));
+  if(p.display_name_ar||hasImam||hasTeacher)identity.append(el("div","muted",(hasImam?"الإمام ":hasTeacher?"الأستاذ ":"")+(p.display_name_ar||"")));
   person.append(avatar,identity);card.append(person);
   if(p.bio)card.append(el("p","muted",p.bio));
   const items=(media||[]).filter(m=>m.reciter_id===p.id);
