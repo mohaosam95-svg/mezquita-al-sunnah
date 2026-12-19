@@ -141,7 +141,7 @@
       const identity = el("div");
       const hasImam = author.communityRoles?.includes("imam"), hasTeacher = author.communityRoles?.includes("teacher");
       identity.append(el("strong", (hasImam || hasTeacher ? "Sr. " : "") + (author.display_name || "Miembro")));
-      if (author.display_name_ar || hasImam || hasTeacher) identity.append(el("small", (hasImam ? "الإمام " : hasTeacher ? "الأستاذ " : "") + (author.display_name_ar || ""), "als-content-meta"));
+      if (author.display_name_ar || hasImam || hasTeacher) identity.append(el("small", (hasImam ? "الإمام " : hasTeacher ? "الأستاذ " : "") + (author.display_name_ar || ""), "als-content-meta arabic-text"));
       const role = author.role === "admin" || author.role === "superadmin" ? "Administrador" :
         author.communityRoles?.includes("imam") ? "Imam" :
         author.communityRoles?.includes("teacher") ? "Profesor" :
