@@ -28,18 +28,24 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         try { schedule = new JSONArray(raw); }
         catch (Exception error) { schedule = new JSONArray(); }
 
+        long now = System.currentTimeMillis();
+        JSONArray upcoming = new JSONArray();
+        for (int i = 0; i < schedule.length(); i++) {
+            JSONObject item = schedule.optJSONObject(i);
+            if (item != null && item.optLong("epoch") > now) upcoming.put(item);
+        }
         String nextName = "Abre la aplicación";
         String nextTime = "--:--";
         String following = "Activa los horarios de oración desde la aplicación.";
-        if (schedule.length() > 0) {
-            JSONObject first = schedule.optJSONObject(0);
+        if (upcoming.length() > 0) {
+            JSONObject first = upcoming.optJSONObject(0);
             if (first != null) {
                 nextName = prayerName(first.optString("name", ""));
                 nextTime = first.optString("time", "--:--");
             }
             StringBuilder list = new StringBuilder();
-            for (int i = 0; i < schedule.length(); i++) {
-                JSONObject item = schedule.optJSONObject(i);
+            for (int i = 0; i < Math.min(5, upcoming.length()); i++) {
+                JSONObject item = upcoming.optJSONObject(i);
                 if (item == null) continue;
                 if (list.length() > 0) list.append("   ·   ");
                 list.append(prayerName(item.optString("name", "")))
