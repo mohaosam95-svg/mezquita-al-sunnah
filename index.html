@@ -16,7 +16,7 @@
   <style>
     :root{--green:#0a4d2c;--green2:#176b43;--gold:#e6c875;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#66736a;--line:#e1e8e2;--red:#a43b35}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    html.als-auth-pending body>.app,html.als-auth-pending body>.bottom{visibility:hidden!important}html.als-auth-pending body::before{content:"Comprobando tu sesión…";position:fixed;inset:0;z-index:999998;display:flex;align-items:center;justify-content:center;padding:24px;background:#f4f1e8 url("foto-mezquita-google.svg") center 38%/min(68vw,280px) auto no-repeat;color:#183d2b;font:600 16px system-ui,sans-serif;padding-top:min(68vw,280px)}
+    html.als-auth-pending body>.app,html.als-auth-pending body>.bottom{visibility:hidden!important}html.als-auth-pending body::before{content:"Comprobando tu sesión…";position:fixed;inset:0;z-index:999998;display:flex;align-items:center;justify-content:center;padding:24px;background:#f4f1e8 url("https://yt3.googleusercontent.com/lkyE5sw5Uj8j1OniKNUxyJ85ztvho20t25STKnQAfLUOHnWC2cuWq85cW6jvPdsndrVFXtQZLJg=s900-c-k-c0x00ffffff-no-rj") center 38%/min(68vw,280px) auto no-repeat;color:#183d2b;font:600 16px system-ui,sans-serif;padding-top:min(68vw,280px)}
     button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;padding:12px 14px calc(88px + env(safe-area-inset-bottom))}
     header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px 14px}.header-language{max-width:118px;min-width:88px;padding:9px 8px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:13px}.brand{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);font-size:25px}.brand h1{font-size:16px;margin:0}.logo img{display:block;width:84%;height:84%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;border-radius:10px;background:transparent;padding:0;flex:none}.brand small{color:var(--muted)}
     .hero{background:linear-gradient(135deg,#073b22,#167447);color:white;padding:18px;border-radius:20px;margin-bottom:13px}.hero h2{margin:0 0 5px;font-size:23px}.hero p{margin:0;color:#e0eee4}.next{background:#ffffff18;border:1px solid #ffffff20;border-radius:14px;padding:12px;margin:14px 0}.next small{color:#e0eee4}.countdown{font-size:28px;font-weight:800;letter-spacing:1px}.prayers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prayer{padding:10px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff20}.prayer b{display:block;font-size:13px}.prayer span{font-size:18px;font-weight:750}.prayer.active{outline:2px solid var(--gold)}.hint{font-size:12px;color:#dfede3;margin-top:10px}
@@ -125,7 +125,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="brand"><div class="logo"><img src="foto-mezquita-google.svg" alt="Fotografía de Masjid Al-Sunnah"></div><div><h1>Masjid Al-Sunnah</h1><small>مسجد السنة · Valdepeñas</small></div></div><select id="language" class="header-language als-language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <div class="brand"><div class="logo"><img src="https://yt3.googleusercontent.com/lkyE5sw5Uj8j1OniKNUxyJ85ztvho20t25STKnQAfLUOHnWC2cuWq85cW6jvPdsndrVFXtQZLJg=s900-c-k-c0x00ffffff-no-rj" alt="Fotografía de Masjid Al-Sunnah"></div><div><h1>Masjid Al-Sunnah</h1><small>مسجد السنة · Valdepeñas</small></div></div><select id="language" class="header-language als-language" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="ar">العربية</option></select>
   </header>
 
   <main>
@@ -142,6 +142,7 @@
       <div class="card"><h3>Servicios de la mezquita</h3><div class="menu">
         <button data-go="visit"><span class="ico">📍</span><span><b>Registrar mi visita</b><small>Confirma tu llegada a la mezquita</small></span></button>
         <button data-go="community"><span class="ico">👥</span><span><b>Comunidad y miembros</b><small>Foro, perfiles y anuncios</small></span></button>
+        <button data-go="monthly"><span class="ico">🗓️</span><span><b>Tabla mensual de rezos</b><small>Calendario mensual en formato A4</small></span></button>
         <button data-go="tasbih"><span class="ico">📿</span><span><b>Tasbih</b><small>Elige tu dhikr y tu objetivo</small></span></button>
         <button data-go="prayers"><span class="ico">🕌</span><span><b>Mis rezos</b><small>Registro personal diario</small></span></button>
         <button data-go="podiums"><span class="ico">🏆</span><span><b>Podios</b><small>Asistencia, rezos y Tasbih</small></span></button>
@@ -154,6 +155,14 @@
       <div class="notice">Los registros de asistencia, rezos, Tasbih y lectura se sincronizan con tu cuenta cuando hay conexión. Algunos ajustes y marcadores se conservan en este dispositivo.</div>
     </section>
 
+    <section id="monthly" class="view">
+      <button class="back" data-go="home">← Inicio</button>
+      <div class="card">
+        <h3>🗓️ Tabla mensual de rezos</h3>
+        <p class="muted">Genera la tabla mensual A4 del proyecto فاعل الصلاة. Selecciona ciudad, mes, año y método de cálculo; después podrás descargarla en PDF o PNG.</p>
+        <iframe title="Generador de tabla mensual de rezos A4" src="./tabla-mensual.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:760px;border:0;border-radius:12px;background:#fff"></iframe>
+      </div>
+    </section>
     <section id="tasbih" class="view">
       <button class="back" data-go="home">← Inicio</button><div class="card tasbih-panel">
         <h3>📿 Tasbih digital</h3><p class="tasbih-subtitle">Recuerda a Allah con tranquilidad</p>
@@ -256,7 +265,7 @@ function renderPodiums(){const members=store.get("members",[]);const draw=(id,ke
 
 function timeToDate(time,date=new Date()){const match=String(time??"").match(/(\d{1,2}):(\d{2})/);if(!match)return new Date(NaN);const h=Number(match[1]),m=Number(match[2]);if(h>23||m>59)return new Date(NaN);return new Date(date.getFullYear(),date.getMonth(),date.getDate(),h,m,0,0)}
 async function loadPrayerTimes(){let lat=Number($("lat").value),lon=Number($("lon").value),method=$("method").value,asr=$("asr").value;let d=new Date();let stamp=`${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;$("locationStatus").textContent="Consultando horarios...";try{let url=`https://api.aladhan.com/v1/timings/${stamp}?latitude=${lat}&longitude=${lon}&method=${method}&school=${asr}`;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);let res;try{res=await fetch(url,{signal:controller.signal})}finally{clearTimeout(timeout)}if(!res.ok)throw Error("HTTP "+res.status);let json=await res.json();if(json.code!==200)throw Error("Respuesta de horarios no válida");let t=json.data.timings;prayerTimes={Fajr:t.Fajr,Shuruq:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha};window.ALS_PRAYER_TIMES={...prayerTimes};window.dispatchEvent(new Event("als:prayer-times-updated"));renderTimes();scheduleVisibleNotifications();$("locationStatus").textContent=`Horarios actualizados para ${$("city").value}. Fuente: AlAdhan. Comprueba los ajustes locales de tu mezquita.`}catch(e){$("locationStatus").textContent=e?.name==="AbortError"?"La consulta de horarios ha tardado demasiado. Comprueba Internet y vuelve a intentarlo.":"No se pudieron cargar los horarios. Comprueba Internet e inténtalo de nuevo.";console.error("Horarios de oración:",e)}}
-function renderTimes(){let now=new Date(),upcoming=[];prayerNames.forEach(n=>{let el=timeToDate(prayerTimes[n]);if(el>now&&n!=="Shuruq")upcoming.push({n,at:el})});if(!upcoming.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);$("nextPrayer").textContent="Fajr";$("countdown").textContent="Próximo día";}else{upcoming.sort((a,b)=>a.at-b.at);$("nextPrayer").textContent=upcoming[0].n;$("countdown").dataset.target=upcoming[0].at.toISOString()}$("prayerGrid").innerHTML="";prayerNames.forEach(n=>{let d=document.createElement("div");d.className="prayer";d.innerHTML=`<b>${n}</b><span>${prayerTimes[n]||"--:--"}</span>`;if(upcoming[0]?.n===n)d.classList.add("active");$("prayerGrid").append(d)});$("todayText").textContent=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long"}).format(now)}
+function renderTimes(){let now=new Date(),upcoming=[];prayerNames.forEach(n=>{let el=timeToDate(prayerTimes[n]);if(el>now&&n!=="Shuruq")upcoming.push({n,at:el})});if(!upcoming.length){let tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);$("nextPrayer").textContent="Fajr";$("countdown").textContent="Próximo día";}else{upcoming.sort((a,b)=>a.at-b.at);$("nextPrayer").textContent=upcoming[0].n;$("countdown").dataset.target=upcoming[0].at.toISOString()}$("prayerGrid").innerHTML="";prayerNames.forEach(n=>{let d=document.createElement("div");d.className="prayer";d.innerHTML=`<b>${n}</b><span>${prayerTimes[n]||"--:--"}</span>`;if(upcoming[0]?.n===n)d.classList.add("active");$("prayerGrid").append(d)});const gregorian=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);const hijri=new Intl.DateTimeFormat("es-ES-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(now);$("todayText").textContent=gregorian+" · "+hijri+" H"}
 function tick(){let target=$("countdown").dataset.target;if(!target)return;let ms=new Date(target)-new Date();if(ms<=0){$("countdown").textContent="00:00:00";loadPrayerTimes();return}let s=Math.floor(ms/1000);$("countdown").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")}
 setInterval(tick,1000);
 async function scheduleVisibleNotifications(){
