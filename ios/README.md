@@ -16,3 +16,7 @@ Para integrarlo en Xcode:
 7. Firmar la app y la extensión con el equipo Apple Developer correspondiente y distribuirla mediante TestFlight/App Store.
 
 El widget usa Valdepeñas como ubicación predeterminada hasta que la app host comparta las coordenadas del usuario. iOS decide cuándo refrescar la vista; no garantiza actualizaciones exactas cada 20 minutos.
+
+## App host iOS
+
+Se ha añadido el proyecto XcodeGen `ios/project.yml`, la app host SwiftUI `ios/App/MasjidAlSunnahApp.swift` y la extensión WidgetKit. La app host es un lanzador ligero: abre la PWA oficial en Safari para mantener el flujo OAuth y la PWA como aplicación principal. El proyecto genera los targets `MasjidAlSunnah` y `MasjidAlSunnahWidget`.
