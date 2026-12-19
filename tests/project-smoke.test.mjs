@@ -886,7 +886,7 @@ test("las estadísticas están separadas de Ajustes y el panel privado usa permi
   assert.match(panel, /admin_panel_access/);
   assert.match(panel, /member_access_logs/);
   assert.match(panel, /admin_notification_deliveries/);
-  assert.match(panel, /Fallidos\\/sin dispositivo/);
+  assert.match(panel, /Fallidos.*sin dispositivo/);
   assert.match(panel, /Aceptado.*servicio Push/);
 });
 
@@ -919,7 +919,7 @@ test("el Tasbih conserva el contador circular original y lo baja debajo de las o
   assert.match(html, /margin:42px auto 18px/);
   assert.match(html, /id="countBtn"/);
   assert.doesNotMatch(golden, /g-bead-string|g-bead-marker/);
-  assert.doesNotMatch(golden, /page==="tasbih"\\)tasbihScreen/);
+  assert.doesNotMatch(golden, /tasbihScreen|g-bead-string|g-bead-marker/);
 });
 
 test("el recordatorio pregunta veinte minutos después y al pulsarlo registra el rezo", () => {
