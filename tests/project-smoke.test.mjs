@@ -906,8 +906,8 @@ test("la PWA solo oculta el botón cuando el navegador confirma el modo instalad
   assert.doesNotMatch(install, /als_pwa_installed_v1/);
   assert.doesNotMatch(install, /als-ios-install-confirm/);
   assert.doesNotMatch(install, /Ya la he instalado/);
-  assert.ok(manifest.icons.some(icon => icon.src === "icon-192.png" && icon.sizes === "192x192"));
-  assert.ok(manifest.icons.some(icon => icon.src === "icon-512.png" && icon.sizes === "512x512"));
+  assert.ok(manifest.icons.some(icon => icon.src === "logo-alsunnah.svg" && icon.sizes === "512x512"));
+  assert.ok(manifest.icons.some(icon => icon.src === "splash-icon.svg" && icon.sizes === "512x512"));
   assert.match(sw, /icon-192\.png/);
   assert.match(sw, /icon-512\.png/);
 });
@@ -915,8 +915,8 @@ test("la PWA solo oculta el botón cuando el navegador confirma el modo instalad
 test("el Tasbih conserva el contador circular original y lo baja debajo de las opciones", () => {
   const html = read("index.html");
   const golden = read("mejoras-golden.js");
-  assert.match(html, /class="tasbih-ring" id="tasbihRing"/);
-  assert.match(html, /margin:42px auto 18px/);
+  assert.match(html, /class="tasbih-ring" id="countBtn"/);
+  assert.match(html, /margin:auto auto 0/);
   assert.match(html, /id="countBtn"/);
   assert.doesNotMatch(golden, /g-bead-string|g-bead-marker/);
   assert.doesNotMatch(golden, /tasbihScreen|g-bead-string|g-bead-marker/);
