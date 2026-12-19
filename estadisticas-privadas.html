@@ -12,6 +12,13 @@
 <section class="card"><h3>Uso de la comunidad</h3><div id="usage-metrics" class="grid"></div><div class="muted">Solo se cuentan acciones sincronizadas en Supabase; las acciones guardadas únicamente en el dispositivo no aparecen en estas cifras.</div></section>
 <section class="card"><h3>Resumen</h3><div id="metrics" class="grid"></div></section>
 <section class="card" id="traffic-dashboard"><h3>Tráfico y uso de la aplicación</h3><p class="muted">Análisis de los accesos y eventos que la aplicación ha registrado. No reconstruye visitas anteriores a la activación del registro.</p><div id="traffic-metrics" class="grid"></div><div class="chart-grid" style="margin-top:14px"><div class="chart-panel"><h4>Tráfico diario</h4><canvas id="chart-traffic" height="230"></canvas><div class="chart-note">Accesos registrados por día, según el periodo seleccionado.</div></div><div class="chart-panel"><h4>Actividad por hora</h4><canvas id="chart-hours" height="230"></canvas><div class="chart-note">Distribución horaria en la zona Europe/Madrid.</div></div><div class="chart-panel"><h4>Páginas más visitadas</h4><canvas id="chart-pages" height="250"></canvas></div><div class="chart-panel"><h4>Tipos de acceso</h4><canvas id="chart-event-types" height="230"></canvas><div id="chart-event-types-legend" class="chart-legend"></div></div><div class="chart-panel"><h4>Actividad por sección</h4><canvas id="chart-feature-types" height="230"></canvas><div id="chart-feature-types-legend" class="chart-legend"></div></div><div class="chart-panel"><h4>Errores por tipo</h4><canvas id="chart-error-types" height="230"></canvas><div id="chart-error-types-legend" class="chart-legend"></div></div></div></section>
+<section class="card" id="push-dashboard">
+ <h3>Notificaciones Push y dispositivos</h3>
+ <p class="muted">Estado real de los dispositivos registrados en Push. Un mensaje aceptado por el servidor no garantiza que haya llegado al móvil. Si un usuario tiene el permiso bloqueado en el navegador, debe permitirlo desde los ajustes del navegador.</p>
+ <div id="push-metrics" class="grid"></div>
+ <h4>Dispositivos registrados</h4><div id="push-devices"></div>
+ <h4>Preferencias de notificación por miembro</h4><div id="push-preferences"></div>
+</section>
 <section class="card"><h3>Historial de notificaciones</h3><p class="muted">El estado de aceptación del servidor no equivale a entrega confirmada al dispositivo. Los recuentos por destinatario aparecerán cuando esté activa la trazabilidad de entrega.</p><div id="notifications"></div></section>
 <section class="card"><h3>Miembros y actividad</h3><p class="muted">Solo la cuenta principal puede conceder o retirar acceso a este panel. Se permiten como máximo dos cuentas adicionales.</p><input id="member-filter" placeholder="Buscar miembro…"><div id="members"></div></section>
 <section class="card"><h3>Accesos recientes</h3><p class="muted">Registra aperturas de la aplicación e inicios de sesión posteriores a la activación del registro. No reconstruye visitas anteriores.</p><div id="access-history"></div></section>
@@ -37,4 +44,4 @@
  <p class="muted">La capacidad contratada de Supabase no se puede deducir del tamaño de la base de datos. Se mostrará por separado del consumo medido. La capacidad conjunta será la suma de las cuotas reales comunicadas por las cuatro cuentas conectadas. No representa una unidad física fusionada: cada archivo pertenece a una cuenta concreta.</p>
 </section>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261219-accesslogs1"></script><script src="panel-estadisticas.js?v=20261219-drive-oauth1"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261219-accesslogs1"></script><script src="panel-estadisticas.js?v=20261220-push-dashboard1"></script></body></html>
