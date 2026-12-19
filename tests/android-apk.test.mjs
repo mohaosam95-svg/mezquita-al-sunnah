@@ -49,3 +49,19 @@ test("las compilaciones de release usan una firma externa y una versión crecien
   assert.match(read(".gitignore"), /\*\.jks/);
   assert.match(read(".gitignore"), /\*\.base64/);
 });
+
+
+test("el widget Android muestra la próxima oración y se actualiza al recalcular horarios", () => {
+  const provider = read("android/app/src/main/java/org/alsunnah/masjid/PrayerWidgetProvider.java");
+  const scheduler = read("android/app/src/main/java/org/alsunnah/masjid/PrayerAlarmScheduler.java");
+  const manifest = read("android/app/src/main/AndroidManifest.xml");
+  const layout = read("android/app/src/main/res/layout/prayer_widget.xml");
+  const info = read("android/app/src/main/res/xml/prayer_widget_info.xml");
+  assert.match(provider, /AppWidgetProvider/);
+  assert.match(provider, /widget_prayer_schedule/);
+  assert.match(provider, /getLaunchIntentForPackage/);
+  assert.match(scheduler, /PrayerWidgetProvider\.refreshAll/);
+  assert.match(manifest, /PrayerWidgetProvider/);
+  assert.match(layout, /widget_next_name/);
+  assert.match(info, /appwidget-provider/);
+});
