@@ -164,7 +164,7 @@ async function createDelivery(
   return data?.id ? String(data.id) : null;
 }
 
-function prayerLanguage(mode: string, preferred: string, app: string, device: string): "es" | "en" | "ar" {
+function applyAccentPreference(value: string, language: "es" | "en" | "ar", useAccents: boolean) {\n  if (language !== "es" || useAccents) return value;\n  return value.replace(/[áéíóúÁÉÍÓÚüÜ]/g, character => ({á:"a",é:"e",í:"i",ó:"o",ú:"u",Á:"A",É:"E",Í:"I",Ó:"O",Ú:"U",ü:"u",Ü:"U"}[character] || character));\n}\n\nfunction prayerLanguage(mode: string, preferred: string, app: string, device: string): "es" | "en" | "ar" {
   const value = mode === "custom" ? preferred : mode === "device" ? device : app;
   const normalized = String(value || "es").toLowerCase();
   return normalized.startsWith("ar") ? "ar" : normalized.startsWith("en") ? "en" : "es";
@@ -217,7 +217,7 @@ async function deliverReminder(
   }
 
   const { data: preference, error: preferenceError } = await admin
-    .from("notification_preferences").select("language_mode,language,prayer_reminders")
+    .from("notification_preferences").select("language_mode,language,use_accents,prayer_reminders")
     .eq("user_id", setting.user_id).maybeSingle();
   if (preferenceError) throw preferenceError;
   if (preference?.prayer_reminders === false) {
@@ -239,8 +239,7 @@ async function deliverReminder(
         device.device_language || "es"
       );
       const copy = prayerCopy(prayer, alertType, language);
-      const payload = JSON.stringify({
-        ...copy,
+      const localizedCopy = {\n        title: applyAccentPreference(copy.title, language, preference?.use_accents !== false),\n        body: applyAccentPreference(copy.body, language, preference?.use_accents !== false)\n      };\n      const payload = JSON.stringify({\n        ...localizedCopy,
         url: alertType === "after_20" ? `./?confirmPrayer=${encodeURIComponent(prayer)}&date=${encodeURIComponent(prayerDate)}` : "./",
         tag: `alsunnah-prayer-${prayerDate}-${prayer}-${alertType}`,
         silent: setting.voice === "silent",
