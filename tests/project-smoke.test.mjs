@@ -1035,8 +1035,8 @@ test("el panel privado incluye métricas y seguimiento de almacenamiento externo
   const panel = read("panel-estadisticas.js");
   const migration = read("supabase/migrations/20261219190000_storage_dashboard_and_mirror_tracking.sql");
   assert.match(html, /id="storage-dashboard"/);
-  assert.match(html, /storage-google-primary-data/);
-  assert.match(html, /storage-google-secondary-data/);
+  assert.match(html, /storage-google-drive-1-data/);
+  assert.match(html, /storage-google-drive-2-data/);
   assert.match(panel, /get_private_stats_storage_usage/);
   assert.match(panel, /external_storage_connections/);
   assert.match(panel, /storage_mirror_files/);
@@ -1050,15 +1050,15 @@ test("el panel de almacenamiento contempla dos cuentas personales independientes
   const html = read("estadisticas-privadas.html");
   const panel = read("panel-estadisticas.js");
   const migration = read("supabase/migrations/20261219200000_two_google_drive_accounts.sql");
-  assert.match(html, /Google Drive 1 · Cuenta principal/);
-  assert.match(html, /Google Drive 2 · Copia adicional/);
-  assert.match(panel, /google_drive_primary/);
-  assert.match(panel, /google_drive_secondary/);
-  assert.match(panel, /google_primary_status/);
-  assert.match(panel, /google_secondary_status/);
-  assert.match(migration, /google_drive_primary/);
-  assert.match(migration, /google_drive_secondary/);
-  assert.match(migration, /google_secondary_file_id/);
+  assert.match(html, /Google Drive 1/);
+  assert.match(html, /Google Drive 2/);
+  assert.match(panel, /google_drive_1/);
+  assert.match(panel, /google_drive_2/);
+  assert.match(panel, /assigned_provider/);
+  assert.match(panel, /google_drive_4/);
+  assert.match(migration, /google_drive_1/);
+  assert.match(migration, /google_drive_2/);
+  assert.match(migration, /assigned_provider/);
   assert.doesNotMatch(html, /OneDrive empresarial/);
 });
 
