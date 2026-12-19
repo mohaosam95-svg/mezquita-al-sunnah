@@ -152,8 +152,13 @@
     box.replaceChildren();if(error){box.append(el("p","","No se pudo cargar el chat: "+error.message));return}
     if(!data?.length){box.append(el("p","","El chat está vacío. ¡Empieza la conversación!"));return}
     const ids=[...new Set(data.map(p=>p.author_id).filter(Boolean))];
-    const {data:profiles}=await c.from("profiles").select("id,first_name,last_name,display_name,role,avatar_url").in("id",ids);
+    const {data:profiles}=await c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url").in("id",ids);
     const profilesById=new Map((profiles||[]).map(p=>[p.id,p]));
+    const {data:roleRows, error:roleError}=await c.from("community_member_roles").select("user_id,role_slug").in("user_id",ids).in("role_slug",["imam","teacher"]);
+    if(roleError)console.warn("No se pudieron cargar tratamientos del chat:",roleError.message);
+    const titlesByMember=new Map();
+    (roleRows||[]).forEach(row=>{if(!titlesByMember.has(row.user_id))titlesByMember.set(row.user_id,[]);titlesByMember.get(row.user_id).push(row.role_slug);});
+    profilesById.forEach(profile=>{profile.communityRoles=titlesByMember.get(profile.id)||[];});
     const attachmentRecords=[];
     for(const post of [...data].reverse()){
       const article=el("article","als-post"+(post.author_id===user.id?" mine":""));
@@ -161,8 +166,13 @@
       const author=profilesById.get(post.author_id)||{};
       const identity=el("div");identity.style.cssText="display:flex;align-items:center;gap:8px;min-width:0";
       if(author.avatar_url){const avatar=el("img","als-chat-avatar");avatar.src=author.avatar_url;avatar.alt="";avatar.loading="lazy";identity.append(avatar);}else identity.append(el("span","als-chat-avatar-fallback","👤"));
-      const authorText=el("span");authorText.append(el("strong","",([author.first_name,author.last_name].filter(Boolean).join(" ")||author.display_name||"Miembro")));
-      const role=author.role==="admin"||author.role==="superadmin"?"Administrador":author.role==="reciter"||author.role==="recitador"?"Recitador":"Miembro";authorText.append(el("small","",t(role)));identity.append(authorText);
+      const authorText=el("span");
+      const hasImam=author.communityRoles?.includes("imam"),hasTeacher=author.communityRoles?.includes("teacher");
+      const authorName=([author.first_name,author.last_name].filter(Boolean).join(" ")||author.display_name||"Miembro");
+      authorText.append(el("strong","",(hasImam||hasTeacher?"Sr. ":"")+authorName));
+      if(author.display_name_ar||hasImam||hasTeacher)authorText.append(el("small","",(hasImam?"الإمام ":hasTeacher?"الأستاذ ":"")+(author.display_name_ar||"")));
+      const role=author.role==="admin"||author.role==="superadmin"?"Administrador":hasImam?"Imam":hasTeacher?"Profesor":author.role==="reciter"||author.role==="recitador"?"Recitador":"Miembro";
+      authorText.append(el("small","",t(role)));identity.append(authorText);
       const meta=el("div","als-meta");meta.append(identity,el("time","",new Date(post.created_at).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})));
       if(post.author_id===user.id){const remove=el("button","als-delete","Eliminar");remove.type="button";remove.onclick=()=>void deleteMessage(post);meta.append(remove)}
       article.append(meta);
