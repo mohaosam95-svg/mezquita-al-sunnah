@@ -880,8 +880,8 @@ test("las estadísticas están separadas de Ajustes y el panel privado usa permi
   const privateHtml = read("estadisticas-privadas.html");
   const panel = read("panel-estadisticas.js");
   const sw = read("sw.js");
-  assert.doesNotMatch(html, /admin-audit-control\\.js\\?v=20261218-audit-control1/);
-  assert.match(sw, /admin-audit-control\\.js\\?v=20261218-audit-control1/);
+  assert.doesNotMatch(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
+  assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
   assert.match(privateHtml, /panel-estadisticas\\.js/);
   assert.match(panel, /admin_panel_access/);
   assert.match(panel, /member_access_logs/);
