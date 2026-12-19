@@ -25,6 +25,9 @@
     .panel { max-width: 820px; margin: 0 auto 18px; background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
     .panel h2 { margin: 0 0 12px; font-size: 1.15rem; color: #0f766e; }
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .hijri-selectors { display:flex; gap:8px; align-items:center; }
+    .hijri-selectors select { flex:1; min-width:0; }
+    .hijri-selectors input { width:92px; flex:0 0 92px; }
     label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: #475569; }
     input, select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
     .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
@@ -307,7 +310,7 @@
       <div><label>Ciudad (Español)</label><input type="text" id="in-ciu" value="Valdepeñas"></div>
       <div><label>Ciudad (Árabe)</label><input type="text" id="in-ciu-ar" value="فالديبيناس" dir="rtl"></div>
       <div><label>País (en inglés)</label><input type="text" id="in-pais" value="Spain"></div>
-      <div><label id="label-mes">Mes de referencia</label><input type="month" id="in-mes" value="2026-12"></div>
+      <div><label id="label-mes">Mes y año islámicos</label><div class="hijri-selectors"><select id="in-mes-hijri" aria-label="Mes islámico"></select><input type="number" id="in-anio-hijri" min="1300" max="1600" value="1448" aria-label="Año de la Hégira"></div></div>
       <div><label>Método de cálculo</label>
         <select id="in-met">
           <option value="3">Liga Mundial Islámica (España)</option>
@@ -646,7 +649,7 @@
         idiomaActual === 'ar' ? 'بِسْمِ اللَّهِ، عَلَيْهِ تَوَكَّلْنَا' :
         'En el nombre de Allah, en Él confiamos.';
       const labelMes = document.getElementById('label-mes');
-      if (labelMes) labelMes.textContent = MESES_GREGORIANOS[idiomaActual] || MESES_GREGORIANOS.es;
+      if (labelMes) labelMes.textContent = idiomaActual === 'ar' ? 'الشهر والسنة الهجريتان' : idiomaActual === 'en' ? 'Hijri month and year' : 'Mes y año islámicos';
     }
 
     window.aplicarIdioma = aplicarIdioma;
@@ -681,7 +684,7 @@
       en: {Sunday:'Sunday',Monday:'Monday',Tuesday:'Tuesday',Wednesday:'Wednesday',Thursday:'Thursday',Friday:'Friday',Saturday:'Saturday'},
       ar: {Sunday:'الأحد',Monday:'الإثنين',Tuesday:'الثلاثاء',Wednesday:'الأربعاء',Thursday:'الخميس',Friday:'الجمعة',Saturday:'السبت'}
     };
-    const MESES_GREGORIANOS = { es:'Mes de referencia', en:'Reference month', ar:'الشهر المرجعي' };
+    const MESES_GREGORIANOS = { es:'Mes y año islámicos', en:'Hijri month and year', ar:'الشهر والسنة الهجريتان' };
     const CABECERAS = {
       es: ['Mes islámico','Día hijri','Día de la semana','Fajr','Shuruk','Dhuhr','Asr','Maghrib','Isha'],
       en: ['Islamic month','Hijri day','Weekday','Fajr','Shuruq','Dhuhr','Asr','Maghrib','Isha'],
@@ -735,7 +738,9 @@
         const ciuAr = document.getElementById('in-ciu-ar').value;
         const pais = document.getElementById('in-pais').value;
         const met = document.getElementById('in-met').value;
-        const [anio, mes] = document.getElementById('in-mes').value.split('-');
+        const anio = document.getElementById('in-anio-hijri').value;
+        const mes = document.getElementById('in-mes-hijri').value;
+        if (!anio || !mes || Number(anio) < 1300 || Number(anio) > 1600) throw new Error('Año islámico no válido');
 
         document.getElementById('out-es').textContent = es;
         document.getElementById('out-ar').textContent = ar;
@@ -751,7 +756,7 @@
           (ciuAr ? `${ciu} - ${ciuAr}` : ciu);
 
         const host = ['https://api', 'aladhan', 'com'].join('.');
-        const url = `${host}/v1/calendarByCity/${anio}/${mes}?city=${encodeURIComponent(ciu)}&country=${encodeURIComponent(pais)}&method=${met}&school=0`;
+        const url = `${host}/v1/hijriCalendarByCity/${anio}/${mes}?city=${encodeURIComponent(ciu)}&country=${encodeURIComponent(pais)}&method=${met}&school=0`;
         const res = await fetch(url);
         if (!res.ok) throw new Error('Ciudad no encontrada');
         const json = await res.json();
@@ -797,7 +802,7 @@
           </tr>`;
         }).join('');
 
-        if (notificar) mostrarAviso(tr('actualizado') + ` (${ciu} - ${mes}/${anio})`, 'ok');
+        if (notificar) mostrarAviso(tr('actualizado') + ` (${nombreMes(Number(mes))} ${anio} هـ)`, 'ok');
       } catch (e) {
         mostrarAviso(tr('noHorarios'), 'error');
       }
@@ -926,6 +931,23 @@
       }
     }
 
+    function inicializarSelectorHijri() {
+      const fecha = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {year:'numeric', month:'numeric'}).formatToParts(new Date());
+      const partes = Object.fromEntries(fecha.map(p => [p.type,p.value]));
+      const añoActual = Number(partes.year) || 1448;
+      const mesActual = Number(partes.month) || 1;
+      document.getElementById('in-anio-hijri').value = String(añoActual);
+      const selector = document.getElementById('in-mes-hijri');
+      selector.innerHTML = '';
+      for (let numero=1; numero<=12; numero++) {
+        const option = document.createElement('option');
+        option.value = String(numero);
+        option.textContent = nombreMes(numero);
+        selector.appendChild(option);
+      }
+      selector.value = String(mesActual);
+    }
+
     // Registrar explícitamente las funciones para los botones de Android.
     window.usarGPS = usarGPS;
     window.generarTabla = generarTabla;
@@ -933,6 +955,7 @@
     window.descargarPNG = descargarPNG;
     window.cambiarEstilo = cambiarEstilo;
 
+    inicializarSelectorHijri();
     generarTabla(false);
   </script>
 
@@ -1042,7 +1065,21 @@
           if (node) node.textContent = tablaHeaders[i];
         });
         const labelMes = document.getElementById('label-mes');
-        if (labelMes) labelMes.textContent = MESES_GREGORIANOS[idioma] || MESES_GREGORIANOS.es;
+        if (labelMes) labelMes.textContent = idioma === 'ar' ? 'الشهر والسنة الهجريتان' : idioma === 'en' ? 'Hijri month and year' : 'Mes y año islámicos';
+        const selectorMes = document.getElementById('in-mes-hijri');
+        if (selectorMes) {
+          const seleccionado = selectorMes.value;
+          selectorMes.innerHTML = '';
+          for (let numero=1; numero<=12; numero++) {
+            const option = document.createElement('option');
+            option.value = String(numero);
+            option.textContent = nombreMes(numero);
+            selectorMes.appendChild(option);
+          }
+          selectorMes.value = seleccionado || '1';
+        }
+        const añoInput = document.getElementById('in-anio-hijri');
+        if (añoInput) añoInput.setAttribute('aria-label', idioma === 'ar' ? 'السنة الهجرية' : idioma === 'en' ? 'Hijri year' : 'Año de la Hégira');
     };
 
     window.cambiarIdioma = function (idioma) {
