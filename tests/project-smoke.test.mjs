@@ -1239,3 +1239,20 @@ test("Tasbih adapta el tamaño del contador al viewport y a la orientación", ()
   assert.match(html, /@media\(orientation:landscape\)/);
   assert.match(html, /max-height:calc\(100dvh - 66px - env\(safe-area-inset-bottom\)\)/);
 });
+
+
+test("Push guía al usuario cuando Chrome bloquea el permiso y permite reintentar al regresar", () => {
+  const push = read("push-client.js");
+  const setup = read("first-run-setup.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(push, /Notification\.permission === "denied"/);
+  assert.match(push, /Configuración de sitios → Notificaciones/);
+  assert.match(push, /visibilitychange/);
+  assert.match(push, /Finalizar activación de notificaciones/);
+  assert.match(setup, /He permitido el permiso — Reintentar/);
+  assert.match(html, /push-client\.js\?v=20261220-push-guided3/);
+  assert.match(html, /first-run-setup\.js\?v=20261220-guided3/);
+  assert.match(sw, /masjid-al-sunnah-shell-v141/);
+  assert.match(sw, /push-client\.js\?v=20261220-push-guided3/);
+});
