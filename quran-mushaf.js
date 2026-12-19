@@ -280,7 +280,6 @@
       window.dispatchEvent(new CustomEvent('als:mushaf-page-ready', {
         detail: { page: n, vector, canvas: pageBox.querySelector('canvas') }
       }));
-      showButtons();
 
     } catch (error) {
       console.error('Error del Mushaf:', error);
@@ -293,12 +292,10 @@
 
   function next() {
     if (state.page < TOTAL) drawPage(state.page + 1, -1);
-    else showButtons();
   }
 
   function previous() {
     if (state.page > 1) drawPage(state.page - 1, 1);
-    else showButtons();
   }
 
 
