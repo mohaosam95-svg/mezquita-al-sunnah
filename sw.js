@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v71";
+const CACHE = "masjid-al-sunnah-shell-v72";
 const FILES = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ const FILES = [
   "./quran-settings-ui.js?v=20261218-quran1",
   "./ajustes-categorias-v2.js?v=20261218-settings-fix6",
   "./push-client.js?v=20261218-device-language1",
-  "./prayer-notification-settings.js?v=20261218-adhanvoices1",
+  "./prayer-notification-settings.js?v=20261219-adhanvoices2",
   "./adhan-audio.js?v=20261219-voices3",
   "./prayer-options-ui.js?v=20261218-after20-question1",
   "./adhkar-preferences.js?v=20261218-layout2",
