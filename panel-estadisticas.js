@@ -26,33 +26,54 @@ function groupCounts(rows,field,mode){
 function formatBytes(value){const n=Math.max(0,Number(value)||0);if(n===0)return "0 B";const units=["B","KB","MB","GB","TB"];const i=Math.min(units.length-1,Math.floor(Math.log(n)/Math.log(1024)));return (n/Math.pow(1024,i)).toLocaleString("es-ES",{maximumFractionDigits:2})+" "+units[i]}
 function renderStorageDashboard(){
  const usage=state.storageUsage||{},connections=state.storageConnections||[],files=state.storageFiles||[];
- const googlePrimary=connections.find(x=>x.provider==="google_drive_primary")||connections.find(x=>x.provider==="google_drive"),googleSecondary=connections.find(x=>x.provider==="google_drive_secondary");
- const card=(id,connection)=>{
+ const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4"];
+ const drives=providers.map((provider,index)=>({provider,index:index+1,connection:connections.find(x=>x.provider===provider)}));
+ const bytes=c=>{const n=Number(c);return Number.isFinite(n)&&n>=0?n:0};
+ const known=(c,key)=>c&&c[key]!==null&&c[key]!==undefined&&Number.isFinite(Number(c[key]));
+ const card=(id,connection,index)=>{
   const el=$(id);if(!el)return;
   if(!connection||connection.status!=="connected"){
-   el.innerHTML='<b>Estado:</b> '+esc(connection?.status==="error"?"Error de conexión":connection?.status==="expired"?"Autorización caducada":"No conectado")+'<div class="muted">Capacidad, uso y espacio libre: disponibles tras autorizar el servicio.</div><div class="muted">Última sincronización: '+date(connection?.last_sync_at)+'</div>'+(connection?.last_error?'<div class="muted">Error: '+esc(connection.last_error)+'</div>':"");
+   el.innerHTML='<b>Estado:</b> '+esc(connection?.status==="error"?"Error de conexión":connection?.status==="expired"?"Autorización caducada":"No conectado")+'<div class="muted">Cuota y espacio disponible: pendientes de autorización.</div><div class="muted">Última consulta: '+date(connection?.last_sync_at)+'</div>'+(connection?.last_error?'<div class="muted">Error: '+esc(connection.last_error)+'</div>':"");
    return;
   }
-  const total=connection.total_bytes==null?NaN:Number(connection.total_bytes),used=connection.used_bytes==null?NaN:Number(connection.used_bytes),free=connection.remaining_bytes==null?(Number.isFinite(total)&&Number.isFinite(used)?total-used:NaN):Number(connection.remaining_bytes);
+  const total=known(connection,"total_bytes")?bytes(connection.total_bytes):NaN,used=known(connection,"used_bytes")?bytes(connection.used_bytes):NaN,free=known(connection,"remaining_bytes")?bytes(connection.remaining_bytes):(Number.isFinite(total)&&Number.isFinite(used)?Math.max(0,total-used):NaN);
   const pct=Number.isFinite(total)&&total>0&&Number.isFinite(used)?Math.min(100,used/total*100):null;
-  el.innerHTML='<b>Estado:</b> Conectado<div class="muted">Cuenta: '+esc(connection.connected_account||"Cuenta autorizada")+'</div><div class="muted">Capacidad: '+(Number.isFinite(total)?formatBytes(total):"No disponible")+'</div><div class="muted">Ocupado: '+(Number.isFinite(used)?formatBytes(used):"No disponible")+'</div><div class="muted">Libre: '+(Number.isFinite(free)?formatBytes(free):"No disponible")+'</div><div class="muted">Uso: '+(pct===null?"No disponible":pct.toFixed(1)+"%")+'</div><div class="muted">Estado de cuota: '+esc(connection.quota_state||"Sin información")+'</div><div class="muted">Última sincronización: '+date(connection.last_sync_at)+'</div>'+(connection.site_url?'<div class="muted">Sitio: '+esc(connection.site_url)+'</div>':"");
+  const assigned=files.filter(f=>f.assigned_provider===connection.provider).length;
+  el.innerHTML='<b>Estado:</b> Conectado<div class="muted">Cuenta: '+esc(connection.connected_account||"Cuenta autorizada")+'</div><div class="muted">Capacidad: '+(Number.isFinite(total)?formatBytes(total):"No disponible")+'</div><div class="muted">Ocupado: '+(Number.isFinite(used)?formatBytes(used):"No disponible")+'</div><div class="muted">Libre: '+(Number.isFinite(free)?formatBytes(free):"No disponible")+'</div><div class="muted">Uso: '+(pct===null?"No disponible":pct.toFixed(1)+"%")+'</div><div class="muted">Archivos asignados aquí: '+assigned+'</div><div class="muted">Cuota: '+esc(connection.quota_state||"Sin información")+'</div><div class="muted">Última consulta: '+date(connection.last_sync_at)+'</div>';
  };
  const supa=$("storage-supabase-data");
  if(supa)supa.innerHTML='<div class="muted">Base de datos ocupada: <b>'+formatBytes(usage.database_bytes)+'</b></div><div class="muted">Archivos Storage ocupados: <b>'+formatBytes(usage.storage_bytes)+'</b></div><div class="muted">Objetos almacenados: <b>'+Number(usage.storage_object_count||0).toLocaleString("es-ES")+'</b></div><div class="muted">Medido: '+date(usage.measured_at)+'</div><div class="muted">Límite del plan: consultar cuota contratada en Supabase.</div>';
- card("storage-google-primary-data",googlePrimary);card("storage-google-secondary-data",googleSecondary);
- const totalFiles=files.length,googleDone=files.filter(x=>(x.google_primary_status||x.google_status)==="uploaded").length,googleSecondDone=files.filter(x=>x.google_secondary_status==="uploaded").length,failed=files.filter(x=>["failed"].includes(x.google_primary_status||x.google_status)||x.google_secondary_status==="failed").length,pending=files.filter(x=>["pending"].includes(x.google_primary_status||x.google_status)||x.google_secondary_status==="pending").length;
- $("storage-overview").replaceChildren(metric("Archivos bajo seguimiento",totalFiles),metric("Copias en Drive 1",googleDone),metric("Copias en Drive 2",googleSecondDone),metric("Pendientes",pending),metric("Con errores",failed));
- $("storage-sync-summary").textContent=totalFiles+" archivos registrados · "+googleDone+" copias confirmadas en Drive 1 · "+googleSecondDone+" copias confirmadas en Drive 2 · "+pending+" operaciones pendientes · "+failed+" con errores.";
+ drives.forEach(d=>card("storage-google-drive-"+d.index+"-data",d.connection,d.index));
+ const connected=drives.filter(d=>d.connection&&d.connection.status==="connected");
+ const quotaKnown=connected.filter(d=>known(d.connection,"total_bytes")&&known(d.connection,"used_bytes"));
+ const totalCapacity=quotaKnown.reduce((n,d)=>n+bytes(d.connection.total_bytes),0);
+ const totalUsed=quotaKnown.reduce((n,d)=>n+bytes(d.connection.used_bytes),0);
+ const totalFree=quotaKnown.reduce((n,d)=>n+(known(d.connection,"remaining_bytes")?bytes(d.connection.remaining_bytes):Math.max(0,bytes(d.connection.total_bytes)-bytes(d.connection.used_bytes))),0);
+ const assigned=files.filter(f=>f.assigned_provider).length;
+ const unassigned=files.filter(f=>!f.assigned_provider&&f.google_status!=="uploaded").length;
+ const failed=files.filter(f=>f.google_status==="failed").length;
+ const pending=files.filter(f=>f.google_status==="pending").length;
+ $("storage-overview").replaceChildren(
+  metric("Capacidad conjunta conocida",quotaKnown.length?formatBytes(totalCapacity):"Sin datos"),
+  metric("Ocupado en las cuentas",quotaKnown.length?formatBytes(totalUsed):"Sin datos"),
+  metric("Espacio libre conjunto",quotaKnown.length?formatBytes(totalFree):"Sin datos"),
+  metric("Cuentas conectadas",connected.length+" / 4"),
+  metric("Archivos repartidos",assigned),
+  metric("Pendientes de asignar",unassigned),
+  metric("Pendientes / errores",pending+" / "+failed)
+ );
+ $("storage-sync-summary").textContent="Almacenamiento lógico conjunto: "+(quotaKnown.length?formatBytes(totalFree)+" libres sumando "+quotaKnown.length+" cuentas con cuota conocida":"esperando cuotas reales")+". Cada archivo se asigna a una sola cuenta, priorizando espacio disponible suficiente y evitando cuentas llenas. "+assigned+" archivos ya tienen cuenta asignada; "+unassigned+" pendientes de asignación; "+pending+" pendientes y "+failed+" con error. La asignación automática se activará al conectar el servicio de subida.";
  const buckets=Array.isArray(usage.buckets)?usage.buckets:[];
  $("storage-buckets").innerHTML=buckets.map(b=>'<div>'+esc(b.bucket_name)+': '+formatBytes(b.bytes)+' · '+Number(b.object_count||0)+' archivos</div>').join("")||"No hay buckets con archivos.";
- $("storage-files").innerHTML=files.slice(0,30).map(f=>'<div class="muted">'+esc(f.file_name)+' · '+formatBytes(f.size_bytes)+' · Drive 1: '+esc(f.google_primary_status||f.google_status)+' · Drive 2: '+esc(f.google_secondary_status||"pendiente") +' · '+date(f.last_synced_at||f.updated_at)+'</div>').join("")||"Todavía no hay archivos sincronizados.";
+ $("storage-files").innerHTML=files.slice(0,30).map(f=>'<div class="muted">'+esc(f.file_name)+' · '+formatBytes(f.size_bytes)+' · '+esc(f.assigned_provider||"Sin asignar")+' · '+esc(f.google_status||"pendiente")+' · '+date(f.last_synced_at||f.updated_at)+'</div>').join("")||"Todavía no hay archivos asignados.";
  const alerts=[];
- if(failed)alerts.push("Hay "+failed+" archivos con errores de copia.");
- if(pending)alerts.push("Hay "+pending+" operaciones pendientes de completar.");
- for(const [name,c] of [["Google Drive 1",googlePrimary],["Google Drive 2",googleSecondary]])if(!c||c.status!=="connected")alerts.push(name+" todavía no está conectado.");
+ if(connected.length<4)alerts.push("Faltan conectar "+(4-connected.length)+" cuentas de Google Drive.");
+ if(unassigned)alerts.push(unassigned+" archivos están pendientes de asignación a una cuenta.");
+ if(pending)alerts.push(pending+" operaciones de almacenamiento están pendientes.");
+ if(failed)alerts.push(failed+" operaciones de almacenamiento han fallado.");
+ for(const d of drives){const c=d.connection;if(c&&c.status==="connected"&&known(c,"remaining_bytes")&&bytes(c.remaining_bytes)===0)alerts.push("Google Drive "+d.index+" está lleno: no se le deben asignar archivos nuevos.");}
  $("storage-alerts").innerHTML=alerts.map(x=>'<div>⚠ '+esc(x)+'</div>').join("")||"No hay alertas registradas.";
 }
-
 function render(){
  const from=$("date-from").value,to=$("date-to").value;
  renderStorageDashboard();
@@ -114,7 +135,7 @@ async function start(){
    ["errors",client.from("client_error_reports").select("id,user_id,created_at,event_type,message,source_file,line_number").order("created_at",{ascending:false}).limit(1000)],
    ["panelAccess",client.from("admin_panel_access").select("user_id,enabled,created_at").eq("enabled",true)],
    ["storageConnections",client.from("external_storage_connections").select("provider,status,connected_account,tenant_id,site_id,site_url,drive_id,total_bytes,used_bytes,remaining_bytes,quota_state,last_sync_at,last_error,connected_at,updated_at")],
-   ["storageFiles",client.from("storage_mirror_files").select("id,file_name,mime_type,size_bytes,google_status,google_primary_status,google_secondary_status,microsoft_status,last_error,last_synced_at,updated_at,created_at").order("created_at",{ascending:false}).limit(1000)]
+   ["storageFiles",client.from("storage_mirror_files").select("id,file_name,mime_type,size_bytes,google_status,assigned_provider,google_file_id,last_error,last_synced_at,updated_at,created_at").order("created_at",{ascending:false}).limit(1000)]
   ];
   const results=await Promise.all(requests.map(x=>x[1]));
   const storage=await client.rpc("get_private_stats_storage_usage");if(storage.error)throw new Error("storageUsage: "+storage.error.message);state.storageUsage=storage.data||{};
