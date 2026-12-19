@@ -707,12 +707,19 @@
   }
 
   function makeMemberCard(profile, own = false, superadmin = false) {
-    const name = [
+    const baseName = [
       profile.first_name,
       profile.last_name
     ].filter(Boolean).join(" ") ||
       profile.display_name ||
       "Miembro";
+    const memberRoles = new Set([
+      ...(Array.isArray(profile.communityRoles) ? profile.communityRoles : []),
+      profile.role
+    ]);
+    const hasImamTitle = memberRoles.has("imam");
+    const hasTeacherTitle = memberRoles.has("teacher");
+    const name = (hasImamTitle || hasTeacherTitle ? "Sr. " : "") + baseName;
 
     const card = document.createElement("div");
     card.className = own ? "member-profile" : "member-list-card";
@@ -728,13 +735,21 @@
 
     const role = document.createElement("span");
     role.className = "member-role";
-    role.textContent = roleName(profile.role, superadmin);
+    const roleLabels = [];
+    const roleMap = {imam:"Imam",teacher:"Profesor",recitador:"Recitador",reciter:"Recitador",volunteer:"Voluntario"};
+    (profile.communityRoles || []).forEach(value => {
+      const label = roleMap[value];
+      if (label && !roleLabels.includes(label)) roleLabels.push(label);
+    });
+    role.textContent = superadmin ? roleName(profile.role, true) :
+      (roleLabels.length ? roleLabels.join(" · ") : roleName(profile.role, false));
 
     info.append(strong, role);
 
-    if (profile.display_name_ar) {
+    if (profile.display_name_ar || hasImamTitle || hasTeacherTitle) {
       const arabic = document.createElement("small");
-      arabic.textContent = profile.display_name_ar;
+      const arabicTitle = hasImamTitle ? "الإمام " : hasTeacherTitle ? "الأستاذ " : "";
+      arabic.textContent = arabicTitle + (profile.display_name_ar || "");
       info.appendChild(arabic);
     }
 
@@ -830,6 +845,10 @@
       return;
     }
 
+    const { data: ownRoleRows, error: ownRoleError } = await sb
+      .from("community_member_roles").select("role_slug").eq("user_id", user.id);
+    if (ownRoleError) console.warn("No se pudieron cargar tus roles comunitarios:", ownRoleError.message);
+    profile.communityRoles = (ownRoleRows || []).map(row => row.role_slug);
     profile.gender = await ensureMemberPreferences(user);
     const isSuperadmin = user.app_metadata?.role === "superadmin";
     const myTitle = document.createElement("h4");
@@ -860,6 +879,19 @@
       list.appendChild(msg);
       console.error(membersError);
       return;
+    }
+
+    const memberIds = (members || []).map(member => member.id);
+    if (memberIds.length) {
+      const { data: roleRows, error: roleRowsError } = await sb
+        .from("community_member_roles").select("user_id,role_slug").in("user_id", memberIds);
+      if (roleRowsError) console.warn("No se pudieron cargar los roles de los miembros:", roleRowsError.message);
+      const rolesByMember = new Map();
+      (roleRows || []).forEach(row => {
+        if (!rolesByMember.has(row.user_id)) rolesByMember.set(row.user_id, []);
+        rolesByMember.get(row.user_id).push(row.role_slug);
+      });
+      (members || []).forEach(member => { member.communityRoles = rolesByMember.get(member.id) || []; });
     }
 
     (members || []).forEach(member => {
