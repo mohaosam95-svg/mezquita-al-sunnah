@@ -1018,6 +1018,9 @@ test("el catálogo de Adhan incluye diez voces, persistencia y atribuciones", ()
   assert.match(html, /CC BY-SA 4\.0/);
   assert.match(migration, /prayer_notification_settings_voice_check/);
   assert.match(html, /La PWA no puede reproducir automáticamente el Adhan/);
+  assert.match(html, /id="previousPrayer"/);
+  assert.match(html, /id="sincePrevious"/);
+  assert.match(html, /sincePrevious.*dataset\.target/);
   assert.match(html, /id="activateNativeAdhan"/);
   assert.match(html, /APK Android/);
 });
