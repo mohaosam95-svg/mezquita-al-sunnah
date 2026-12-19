@@ -161,9 +161,9 @@
         <label for="goal">Objetivo de repeticiones</label><select class="field" id="goal"><option value="33">33 repeticiones</option><option value="34">34 repeticiones</option><option value="100">100 repeticiones</option><option value="custom">Personalizado</option></select>
         <input class="field hidden" id="customGoal" type="number" min="1" max="100000" placeholder="Escribe tu objetivo">
         <div class="actions" style="margin-top:8px;justify-content:center"><button class="btn secondary" id="undoBtn">↶ Deshacer</button><button class="btn danger" id="resetTasbih">↻ Reiniciar</button></div>
-        <div class="tasbih-ring" id="tasbihRing" style="--progress:0%"><div class="tasbih-core"><div class="tasbih-count" id="tasbihCount">0</div><div class="tasbih-count-label">TOCA PARA CONTAR</div></div></div>
         <div class="tasbih-meta"><span id="tasbihStatus">0 de 33</span><span id="tasbihPercent">0%</span></div>
         <div class="progress"><i id="tasbihProgress"></i></div>
+        <button type="button" class="tasbih-ring" id="countBtn" style="--progress:0%" aria-label="Tocar para contar dhikr"><span class="tasbih-core"><span class="tasbih-count" id="tasbihCount">0</span><span class="tasbih-count-label">TOCA PARA CONTAR</span></span></button>
         <p class="small" style="text-align:center;color:#e6d9ae;margin:15px 0 0">El contador se guarda localmente y se sincroniza con tu cuenta cuando hay conexión.</p>
       </div>
     </section>
@@ -221,7 +221,7 @@ const todayKey=()=>new Date().toLocaleDateString("en-CA");
 function getGoal(){if($("goal").value==="custom")return Math.max(1,Number($("customGoal").value)||100);return Number($("goal").value)}
 let tasbih=store.get("tasbih",{count:0,dhikr:"Subhan Allah",goal:"33",custom:100});
 function saveTasbih(){store.set("tasbih",tasbih);renderTasbih()}
-function renderTasbih(){const target=tasbih.goal==="custom"?Math.max(1,Number(tasbih.custom)||100):Number(tasbih.goal);const pct=Math.min(100,Math.round(tasbih.count/target*100));$("tasbihCount").textContent=tasbih.count;$("tasbihProgress").style.width=pct+"%";$("tasbihRing").style.setProperty("--progress",pct+"%");$("tasbihStatus").textContent=tasbih.count>=target?"¡Objetivo completado!":`${tasbih.count} de ${target} repeticiones`;$("tasbihPercent").textContent=pct+"%";$("dhikr").value=tasbih.dhikr;$("goal").value=tasbih.goal;$("customGoal").classList.toggle("hidden",tasbih.goal!=="custom");$("customGoal").value=tasbih.custom}
+function renderTasbih(){const target=tasbih.goal==="custom"?Math.max(1,Number(tasbih.custom)||100):Number(tasbih.goal);const pct=Math.min(100,Math.round(tasbih.count/target*100));$("tasbihCount").textContent=tasbih.count;$("tasbihProgress").style.width=pct+"%";$("countBtn").style.setProperty("--progress",pct+"%");$("tasbihStatus").textContent=tasbih.count>=target?"¡Objetivo completado!":`${tasbih.count} de ${target} repeticiones`;$("tasbihPercent").textContent=pct+"%";$("dhikr").value=tasbih.dhikr;$("goal").value=tasbih.goal;$("customGoal").classList.toggle("hidden",tasbih.goal!=="custom");$("customGoal").value=tasbih.custom}
 $("dhikr").onchange=()=>{tasbih.dhikr=$("dhikr").value;tasbih.count=0;saveTasbih()};
 $("goal").onchange=()=>{tasbih.goal=$("goal").value;tasbih.count=0;saveTasbih()};
 $("customGoal").onchange=()=>{tasbih.custom=Math.max(1,Number($("customGoal").value)||100);saveTasbih()};
