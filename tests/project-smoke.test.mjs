@@ -1196,8 +1196,9 @@ test("los nombres árabes de miembros se excluyen del traductor automático", ()
 test("la portada muestra la fecha Umm al-Qura en español y no permite traducir el nombre del mes", () => {
   const html = read("index.html");
   assert.match(html, /en-u-ca-islamic-umalqura-nu-latn/);
-  assert.match(html, /hijriMonths/);
-  assert.match(html, /Rajab:"rajab"/);
+  assert.match(html, /month:"numeric"/);
+  assert.match(html, /hijriMonthNumber-1/);
+  assert.match(html, /hijriMonths=\["muharram","safar","rabi al-awwal"/);
   assert.match(html, /todayText"\)\.dataset\.noTranslate="true"/);
   assert.match(html, /id="todayText" data-no-translate="true"/);
 });
