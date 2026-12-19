@@ -20,6 +20,50 @@
   let outputGain = null;
   let sourceNode = null;
   let scanToken = 0;
+  let customAdhanUrl = null;
+  let customAdhanName = "";
+  const CUSTOM_DB = "als-custom-adhan";
+  function openCustomDb() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(CUSTOM_DB, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("audio");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  async function saveCustomAdhan(file) {
+    const db = await openCustomDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("audio", "readwrite");
+      tx.objectStore("audio").put({ blob: file, name: file.name, type: file.type }, "selected");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    if (customAdhanUrl) URL.revokeObjectURL(customAdhanUrl);
+    customAdhanUrl = URL.createObjectURL(file);
+    customAdhanName = file.name;
+    return customAdhanUrl;
+  }
+  async function loadCustomAdhan() {
+    try {
+      const db = await openCustomDb();
+      const saved = await new Promise((resolve, reject) => {
+        const request = db.transaction("audio", "readonly").objectStore("audio").get("selected");
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      if (saved?.blob) {
+        customAdhanUrl = URL.createObjectURL(saved.blob);
+        customAdhanName = saved.name || "Adhan personalizado";
+        const option = document.querySelector('#voice option[value="custom"]');
+        if (option) option.textContent = "Mi propio Adhan · " + customAdhanName;
+        const note = document.getElementById("customAdhanStatus");
+        if (note) note.textContent = "Grabación guardada en este dispositivo: " + customAdhanName;
+      }
+    } catch (error) { console.warn("No se pudo cargar el Adhan personalizado:", error); }
+  }
 
   // Detecta y omite únicamente el silencio inicial de las dos grabaciones
   // que lo necesitan. Dubai One TV y las demás voces siguen sin recorte.
@@ -186,6 +230,35 @@
       return false;
     }
   }
+  document.getElementById("customAdhanFile")?.addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const note = document.getElementById("customAdhanStatus");
+    if (!file.type.startsWith("audio/") && !/\\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) {
+      if (note) note.textContent = "El archivo no parece ser un audio compatible.";
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      if (note) note.textContent = "El archivo supera el límite de 15 MB.";
+      event.target.value = "";
+      return;
+    }
+    try {
+      stopAdhan();
+      await saveCustomAdhan(file);
+      const option = document.querySelector('#voice option[value="custom"]');
+      if (option) option.textContent = "Mi propio Adhan · " + file.name;
+      const select = document.getElementById("voice");
+      if (select) select.value = "custom";
+      if (note) note.textContent = "Adhan guardado en este dispositivo: " + file.name;
+      status("Tu Adhan está guardado. Pulsa Escuchar para probarlo.");
+    } catch (error) {
+      console.error("No se pudo guardar el Adhan:", error);
+      if (note) note.textContent = "No se pudo guardar el archivo. Comprueba el espacio disponible del dispositivo.";
+    }
+  });
+  void loadCustomAdhan();
   document.getElementById("previewAdhan")?.addEventListener("click", () => { void playSelectedAdhan(); });
   document.getElementById("stopAdhan")?.addEventListener("click", stopAdhan);
   document.getElementById("voice")?.addEventListener("change", () => {
@@ -197,8 +270,8 @@
 
   function activateNativeAdhan() {
     const voice = document.getElementById("voice")?.value;
-    if (!voice || voice === "silent" || !VOICES[voice]) {
-      status("Selecciona primero un muazzin distinto de «Sin audio».", true);
+    if (!voice || voice === "silent" || voice === "custom" || !VOICES[voice]) {
+      status(voice === "custom" ? "El Adhan personalizado se puede escuchar con la aplicación abierta; la reproducción nativa requiere una voz integrada." : "Selecciona primero un muazzin distinto de «Sin audio».", true);
       return;
     }
     if (!/Android/i.test(navigator.userAgent)) {
