@@ -282,6 +282,20 @@
 <meta name="application-name" content="فاعل الصلاة">
 
     <meta name="google-site-verification" content="Ha15I06AZdq2RsLOhaxQc572Auy9k_UjbTEWIpzEDY4" />
+
+  <style id="monthly-simple-view">
+    body {display:flex;flex-direction:column;gap:12px;padding:8px;background:#e2e8f0}
+    .scroll-box {order:1;width:100%;padding-bottom:4px}
+    .panel {order:2;width:min(100%,820px);margin:0 auto 10px;padding:12px}
+    .panel h2,.panel>div:first-child,.grid-form>div,.contacto {display:none!important}
+    #style-option {display:block!important}
+    .grid-form {display:block}
+    .btns {margin-top:8px}
+    .btns .b-gps,.btns .b-gen,.btns .b-logo {display:none!important}
+    .b-pdf,.b-png {min-width:145px}
+    #aviso-estado {margin-top:8px}
+    @media(max-width:600px){body{padding:5px}.panel{padding:10px}.btns button{flex:1 1 100%}}
+  </style>
 </head>
 <body>
   <div id="pantalla-carga">
@@ -319,7 +333,7 @@
           <option value="5">Autoridad Egipcia</option>
         </select>
       </div>
-      <div><label>Estilo visual (12 diseños)</label>
+      <div id="style-option"><label>Diseño de la tabla</label>
         <select id="in-estilo" onchange="cambiarEstilo(this.value)">
           <option value="">🌿 1. Verde Clásico Mezquita</option>
           <option value="azul">🌌 2. Azul Real / Noche</option>
@@ -759,7 +773,10 @@
           (ciuAr ? `${ciu} - ${ciuAr}` : ciu);
 
         const host = ['https://api', 'aladhan', 'com'].join('.');
-        const url = `${host}/v1/hijriCalendarByCity/${anio}/${mes}?city=${encodeURIComponent(ciu)}&country=${encodeURIComponent(pais)}&method=${met}&school=0`;
+        const coordenadas = /^-?\\d+(?:\\.\\d+)?,-?\\d+(?:\\.\\d+)?$/.test(ciu);
+        const url = coordenadas
+          ? `${host}/v1/hijriCalendar/${anio}/${mes}?latitude=${encodeURIComponent(ciu.split(',')[0])}&longitude=${encodeURIComponent(ciu.split(',')[1])}&method=${met}&school=0`
+          : `${host}/v1/hijriCalendarByCity/${anio}/${mes}?city=${encodeURIComponent(ciu)}&country=${encodeURIComponent(pais)}&method=${met}&school=0`;
         const res = await fetch(url);
         if (!res.ok) throw new Error('Ciudad no encontrada');
         const json = await res.json();
@@ -1417,5 +1434,25 @@
 })();
 </script>
 
+
+<script id="monthly-config-listener">
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || !event.data) return;
+  if (event.data.type === 'als-set-language' && ['es','en','ar'].includes(event.data.language)) {
+    window.cambiarIdioma(event.data.language);
+  }
+  if (event.data.type === 'als-monthly-config') {
+    const cfg = event.data;
+    if (['es','en','ar'].includes(cfg.language)) window.cambiarIdioma(cfg.language);
+    if (cfg.city && cfg.city !== 'Mi ubicación') document.getElementById('in-ciu').value = cfg.city;
+    if (cfg.country) document.getElementById('in-pais').value = cfg.country;
+    if (['2','3','4','5'].includes(String(cfg.method))) document.getElementById('in-met').value = String(cfg.method);
+    if (Number.isFinite(cfg.lat) && Number.isFinite(cfg.lon) && cfg.city === 'Mi ubicación') {
+      document.getElementById('in-ciu').value = cfg.lat.toFixed(5) + ',' + cfg.lon.toFixed(5);
+    }
+    window.generarTabla(false);
+  }
+});
+</script>
 </body>
 </html>
