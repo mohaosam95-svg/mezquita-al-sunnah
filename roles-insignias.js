@@ -164,18 +164,22 @@
       const assignRoleBox = box(rolesView, "Asignar rol a un miembro");
       const assignMember = field(assignRoleBox, "Miembro", "select");
       const assignRole = field(assignRoleBox, "Rol", "select");
-      button(assignRoleBox, "Asignar rol", "", async () => {
+      button(assignRoleBox, "＋ Añadir rol", "", async () => {
         if (!assignMember.value || !assignRole.value) return setStatus("Selecciona un miembro y un rol.");
         const targetId = assignMember.value;
         const ownRole = targetId === ctx.user.id;
-        if (ownRole && ["admin", "superadmin"].includes(assignRole.value))
-          return setStatus("Tu acceso de superadministrador está protegido; elige un rol comunitario.");
+        if (["admin", "superadmin"].includes(assignRole.value))
+          return setStatus("Los permisos administrativos se gestionan por separado y no se pueden añadir aquí.");
+        const { data: current, error: readError } = await ctx.sb.from("community_member_roles")
+          .select("role_slug").eq("user_id", targetId);
+        if (readError) return setStatus("No se pudieron consultar los roles actuales: " + readError.message);
+        const roles = [...new Set([...(current || []).map(x => canonicalRole(x.role_slug)), canonicalRole(assignRole.value)])];
         const { error } = await ctx.sb.rpc(
-          ownRole ? "admin_set_superadmin_own_community_role" : "admin_set_member_role",
-          ownRole ? { p_role: assignRole.value } : { p_user_id: targetId, p_role: assignRole.value }
+          ownRole && ctx.root ? "admin_set_superadmin_own_community_roles" : "admin_set_member_roles",
+          ownRole && ctx.root ? { p_roles: roles } : { p_user_id: targetId, p_roles: roles }
         );
-        if (error) return setStatus("No se pudo asignar el rol: " + error.message);
-        setStatus("Rol asignado correctamente.");
+        if (error) return setStatus("No se pudo añadir el rol: " + error.message);
+        setStatus("Rol añadido sin retirar los demás roles.");
         await refreshAll();
       });
 
@@ -183,17 +187,21 @@
       const removeMember = field(removeRoleBox, "Miembro", "select");
       const removeRole = field(removeRoleBox, "Rol que quieres quitar", "select");
       button(removeRoleBox, "Quitar rol seleccionado", "secondary", async () => {
-        const memberRow = members.find(x => x.id === removeMember.value);
-        if (!memberRow || !removeRole.value) return setStatus("Selecciona el miembro y el rol.");
-        if (canonicalRole(memberRow.role) !== canonicalRole(removeRole.value)) return setStatus("Ese miembro no tiene asignado el rol seleccionado.");
         const targetId = removeMember.value;
+        if (!targetId || !removeRole.value) return setStatus("Selecciona el miembro y el rol.");
         const ownRole = targetId === ctx.user.id;
+        const { data: current, error: readError } = await ctx.sb.from("community_member_roles")
+          .select("role_slug").eq("user_id", targetId);
+        if (readError) return setStatus("No se pudieron consultar los roles actuales: " + readError.message);
+        const wanted = canonicalRole(removeRole.value);
+        const roles = (current || []).map(x => canonicalRole(x.role_slug)).filter(x => x !== wanted);
+        if (roles.length === (current || []).length) return setStatus("Ese miembro no tiene asignado ese rol.");
         const { error } = await ctx.sb.rpc(
-          ownRole ? "admin_set_superadmin_own_community_role" : "admin_set_member_role",
-          ownRole ? { p_role: "member" } : { p_user_id: targetId, p_role: "member" }
+          ownRole && ctx.root ? "admin_set_superadmin_own_community_roles" : "admin_set_member_roles",
+          ownRole && ctx.root ? { p_roles: roles } : { p_user_id: targetId, p_roles: roles }
         );
         if (error) return setStatus("No se pudo quitar el rol: " + error.message);
-        setStatus("Rol quitado. El miembro vuelve al rol Miembro.");
+        setStatus("Rol retirado; los demás roles se han conservado.");
         await refreshAll();
       });
 
