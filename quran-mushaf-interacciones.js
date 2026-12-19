@@ -12,6 +12,7 @@
   let vectorActual = null;
   let paginaActual = 1;
   let audioActual = null;
+  let audioRequestId = 0;
   let recitadorActual = localStorage.getItem('als_mushaf_reciter') || 'ar.alafasy';
   let pulsacion = null;
   let temporizador = null;
@@ -157,6 +158,7 @@
   }
 
   function detenerAudio() {
+    audioRequestId++;
     if (audioActual) {
       audioActual.pause();
       audioActual.currentTime = 0;
@@ -166,13 +168,16 @@
 
   async function reproducirAleya(surah, ayah) {
     detenerAudio();
+    const requestId = audioRequestId;
     const recitador = localStorage.getItem('als_mushaf_reciter') || 'ar.alafasy';
+    let audio = null;
     try {
       const dato = await consultar(
         `${API}/ayah/${surah}:${ayah}/${encodeURIComponent(recitador)}`
       );
+      if (requestId !== audioRequestId) return false;
       if (!dato?.audio) throw new Error('Audio no disponible');
-      const audio = new Audio(dato.audio);
+      audio = new Audio(dato.audio);
       audioActual = audio;
       audio.addEventListener('ended', () => {
         if (audioActual === audio) audioActual = null;
@@ -180,7 +185,7 @@
       await audio.play();
       return true;
     } catch (error) {
-      if (audioActual) audioActual = null;
+      if (audioActual === audio) audioActual = null;
       console.error('Error reproduciendo aleya:', error);
       alert(t('No se pudo reproducir esta aleya.'));
       return false;
