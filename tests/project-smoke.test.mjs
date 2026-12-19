@@ -1078,7 +1078,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v127/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v128/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1160,4 +1160,13 @@ test("los tratamientos de imam y profesor se aplican también a autores de aviso
   assert.match(forum, /Sr\. /);
   assert.match(forum, /الإمام /);
   assert.match(forum, /الأستاذ /);
+});
+
+test("los podios muestran el tratamiento correcto para imames y profesores", () => {
+  const podium = read("podios-vistas.js");
+  assert.match(podium, /baseNameOf/);
+  assert.match(podium, /community_member_roles/);
+  assert.match(podium, /الإمام /);
+  assert.match(podium, /الأستاذ /);
+  assert.match(podium, /Sr\. /);
 });
