@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
     if (error) console.error("No se pudo guardar el registro de auditoría:", error.message);
   }
 
-  let body: { action?: string; user_id?: string; redirect_to?: string; email?: string; password?: string; first_name?: string; last_name?: string; display_name_ar?: string };
+  let body: { action?: string; user_id?: string; redirect_to?: string; email?: string; password?: string; first_name?: string; last_name?: string; display_name_ar?: string; bio?: string };
   try { body = await req.json(); }
   catch { return reply(400, { error: "Solicitud no válida." }); }
 
@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
       const batch = data.users || [];
       const ids = batch.map(user => user.id);
       const { data: profiles, error: profilesError } = await adminClient
-        .from("profiles").select("id,role,first_name,last_name,display_name,display_name_ar").in("id", ids);
+        .from("profiles").select("id,role,first_name,last_name,display_name,display_name_ar,bio").in("id", ids);
       if (profilesError) {
         await writeAudit("admin_list_accounts", null, "failed", "profile_roles_failed");
         return reply(500, { error: "No se pudieron cargar los roles de las cuentas." });
@@ -147,7 +147,7 @@ Deno.serve(async (req: Request) => {
       return reply(404, { error: "No se encontró la cuenta del miembro." });
     }
     const { data: targetProfile, error: targetProfileError } = await adminClient
-      .from("profiles").select("role,first_name,last_name,display_name,display_name_ar").eq("id", userId).maybeSingle();
+      .from("profiles").select("role,first_name,last_name,display_name,display_name_ar,bio").eq("id", userId).maybeSingle();
     if (targetProfileError || !targetProfile) {
       await writeAudit("admin_update_member", userId, "failed", "profile_lookup_failed");
       return reply(500, { error: "No se pudo cargar el perfil del miembro." });
