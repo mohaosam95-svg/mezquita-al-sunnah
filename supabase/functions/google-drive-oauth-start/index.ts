@@ -28,7 +28,7 @@ Deno.serve(async req=>{
    };
    const tableNames=["google_drive_oauth_states","google_drive_credentials","external_storage_connections"];
    const tableChecks=await Promise.all(tableNames.map(async name=>{const {error}=await admin.from(name).select("*",{head:true,count:"exact"}).limit(1);return {name,ok:!error}}));
-   const ready=Object.values(config).every(Boolean)&&tableChecks.every(x=>x.ok)&&!config.token_encryption_key_exposed;
+   const ready=config.client_id&&config.client_secret&&config.redirect_uri&&config.token_encryption_key&&tableChecks.every(x=>x.ok)&&!config.token_encryption_key_exposed;
    return out({ready,config,tables:tableChecks,error:config.token_encryption_key_exposed?"La clave de cifrado anterior se compartió en el chat. Cámbiala en los secretos de Supabase antes de conectar cuentas.":undefined},ready?200:503,origin);
   }catch(e){console.error(e);return out({error:e instanceof Error?e.message:"No se pudo comprobar la configuración OAuth."},500,origin)}
  }
