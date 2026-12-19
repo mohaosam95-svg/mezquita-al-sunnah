@@ -158,12 +158,18 @@
   const loading = root.querySelector('#als-golden-loading');
   const controls = root.querySelector('#als-golden-controls');
 
+  function hideButtons() {
+    clearTimeout(state.timer);
+    controls.classList.remove('visible');
+  }
   function showButtons() {
     controls.classList.add('visible');
     clearTimeout(state.timer);
-    state.timer = setTimeout(() => {
-      controls.classList.remove('visible');
-    }, 5000);
+    state.timer = setTimeout(hideButtons, 2000);
+  }
+  function toggleButtons() {
+    if (controls.classList.contains('visible')) hideButtons();
+    else showButtons();
   }
 
   controls.addEventListener('pointerdown', () => clearTimeout(state.timer), true);
@@ -317,9 +323,13 @@
       if (dx > 0) next();
       else previous();
     } else if (Math.abs(dx) < 15 && Math.abs(dy) < 15) {
-      showButtons();
+      toggleButtons();
     }
   }, {passive:true});
+
+  stage.addEventListener('click', e => {
+    if (e.pointerType === 'mouse' && e.target === stage) toggleButtons();
+  });
 
   let resizeTimer;
   window.addEventListener('resize', () => {
