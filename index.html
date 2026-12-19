@@ -295,7 +295,25 @@ $("gpsBtn").onclick=()=>{if(!navigator.geolocation){$("locationStatus").textCont
 $("qiblaGps").onclick=()=>{if(!navigator.geolocation){$("qiblaResult").textContent="GPS no disponible.";return}navigator.geolocation.getCurrentPosition(p=>{let lat=p.coords.latitude*Math.PI/180,lon=p.coords.longitude*Math.PI/180,kaabaLat=21.4225*Math.PI/180,kaabaLon=39.8262*Math.PI/180;let y=Math.sin(kaabaLon-lon),x=Math.cos(lat)*Math.tan(kaabaLat)-Math.sin(lat)*Math.cos(kaabaLon-lon);let deg=(Math.atan2(y,x)*180/Math.PI+360)%360;$("qiblaResult").textContent=`Dirección aproximada desde el norte: ${deg.toFixed(1)}°. La orientación física requiere una brújula calibrada.`},()=>{$("qiblaResult").textContent="No se pudo obtener la ubicación."})};
 let loc=store.get("location",null);if(loc){$("city").value=loc.city;$("lat").value=loc.lat;$("lon").value=loc.lon;$("method").value=loc.method;$("asr").value=loc.asr}
 loadPrayerTimes();
-if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  let hadController = !!navigator.serviceWorker.controller;
+  let refreshingForUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) {
+      hadController = true;
+      return;
+    }
+    if (refreshingForUpdate) return;
+    refreshingForUpdate = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+    .then(registration => {
+      registration.update().catch(() => {});
+      if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+    })
+    .catch(() => {});
+}
 </script>
 <script src="mejoras-golden.js?v=20261219-tasbih-thumb3"></script>
 
