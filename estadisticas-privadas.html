@@ -20,18 +20,20 @@
 
 <section class="card" id="storage-dashboard">
  <h3>Almacenamiento y copias de seguridad</h3>
- <p class="muted">Supervisión de Supabase y dos cuentas personales independientes de Google Drive. Cada cuenta tendrá su propia conexión, cuota, uso, espacio libre y estado de las copias.</p>
+ <p class="muted">Cuatro cuentas personales de Google Drive funcionan como un conjunto lógico de almacenamiento. Los archivos se guardan en una sola cuenta cada uno, elegida según el espacio libre; no se duplican en las cuatro.</p>
  <div id="storage-overview" class="grid"></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
   <article class="metric" id="storage-supabase"><h4>Supabase</h4><div id="storage-supabase-data">Consultando…</div></article>
-  <article class="metric" id="storage-google-primary"><h4>Google Drive 1 · Cuenta principal</h4><div id="storage-google-primary-data">Pendiente de conexión</div></article>
-  <article class="metric" id="storage-google-secondary"><h4>Google Drive 2 · Copia adicional</h4><div id="storage-google-secondary-data">Pendiente de conexión</div></article>
+  <article class="metric" id="storage-google-drive-1"><h4>Google Drive 1</h4><div id="storage-google-drive-1-data">Pendiente de conexión</div></article>
+  <article class="metric" id="storage-google-drive-2"><h4>Google Drive 2</h4><div id="storage-google-drive-2-data">Pendiente de conexión</div></article>
+  <article class="metric" id="storage-google-drive-3"><h4>Google Drive 3</h4><div id="storage-google-drive-3-data">Pendiente de conexión</div></article>
+  <article class="metric" id="storage-google-drive-4"><h4>Google Drive 4</h4><div id="storage-google-drive-4-data">Pendiente de conexión</div></article>
  </div>
- <div class="row"><b>Copias y sincronización</b><div id="storage-sync-summary" class="muted">Cargando estado…</div></div>
+ <div class="row"><b>Reparto inteligente del almacenamiento</b><div id="storage-sync-summary" class="muted">Cargando estado…</div></div>
  <div class="row"><b>Espacio por bucket de Supabase</b><div id="storage-buckets" class="muted">Cargando…</div></div>
  <div class="row"><b>Archivos y últimas operaciones</b><div id="storage-files" class="muted">Cargando…</div></div>
  <div class="row"><b>Alertas de almacenamiento</b><div id="storage-alerts" class="muted">Cargando…</div></div>
- <p class="muted">La capacidad contratada de Supabase no se puede deducir del tamaño de la base de datos. Se mostrará por separado del consumo medido. No se mostrarán cuotas de Google Drive hasta disponer de conexiones autorizadas.</p>
+ <p class="muted">La capacidad contratada de Supabase no se puede deducir del tamaño de la base de datos. Se mostrará por separado del consumo medido. La capacidad conjunta será la suma de las cuotas reales comunicadas por las cuatro cuentas conectadas. No representa una unidad física fusionada: cada archivo pertenece a una cuenta concreta.</p>
 </section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261219-accesslogs1"></script><script src="panel-estadisticas.js?v=20261219-two-drives1"></script></body></html>
