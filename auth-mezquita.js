@@ -459,27 +459,43 @@
 
   logout.onclick = async () => {
     if (!confirm("¿Quieres cerrar sesión en este dispositivo?")) return;
+    if (logout.disabled) return;
 
     logout.disabled = true;
     logout.textContent = "Cerrando sesión...";
 
-    if (typeof window.disableAlsPushForCurrentUser === "function") {
-      await window.disableAlsPushForCurrentUser();
-    }
+    try {
+      // La limpieza de Push es secundaria: nunca debe impedir cerrar la sesión.
+      if (typeof window.disableAlsPushForCurrentUser === "function") {
+        await Promise.race([
+          Promise.resolve().then(() => window.disableAlsPushForCurrentUser()).catch(error => {
+            console.warn("Limpieza Push durante el cierre:", error);
+          }),
+          new Promise(resolve => setTimeout(resolve, 1800))
+        ]);
+      }
 
-    safeSessionRemove("als_guest_mode");
-    guestMode = false;
-    window.ALS_GUEST_MODE = false;
-    const { error } = await sb.auth.signOut({ scope: "local" });
+      safeSessionRemove("als_guest_mode");
+      guestMode = false;
+      window.ALS_GUEST_MODE = false;
 
-    if (error) {
-      alert("No se pudo cerrar la sesión: " + error.message);
+      const { error } = await sb.auth.signOut({ scope: "local" });
+      if (error) throw error;
+
+      // Verifica que el token local ya no esté disponible antes de recargar.
+      const { data: remainingSession, error: sessionError } = await sb.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (remainingSession?.session) {
+        throw new Error("La sesión sigue activa en este dispositivo. Inténtalo de nuevo.");
+      }
+
+      location.replace(PUBLIC_APP_URL + "?signed_out=" + Date.now());
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+      alert("No se pudo cerrar la sesión: " + (error?.message || "Error inesperado."));
       logout.disabled = false;
       logout.textContent = "Cerrar sesión";
-      return;
     }
-
-    location.reload();
   };
 
   function renderAccountSettings(session) {
