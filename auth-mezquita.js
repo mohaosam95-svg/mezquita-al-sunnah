@@ -54,7 +54,7 @@
       text-align:center;color:#183d2b;
     }
     #masjid-auth-gate h2 {margin:8px 0}
-    #masjid-auth-gate .auth-logo{display:block;width:112px;height:112px;object-fit:contain;margin:0 auto 12px;border-radius:24px;background:#fff;box-shadow:0 5px 18px #123b1e18;padding:5px;}
+    #masjid-auth-gate .auth-logo{display:block;width:112px;height:112px;object-fit:cover;margin:0 auto 12px;border-radius:24px;background:#fff;box-shadow:0 5px 18px #123b1e18;padding:0;}
     #masjid-auth-gate input {
       box-sizing:border-box;width:100%;padding:14px;margin:7px 0;
       border:1px solid #ddd;border-radius:12px;font-size:16px;
@@ -147,7 +147,7 @@
   gate.id = "masjid-auth-gate";
   gate.innerHTML = `
     <div class="auth-card">
-      <img class="auth-logo" src="logo-alsunnah.svg" alt="Emblema de Masjid Al-Sunnah" width="112" height="112">
+      <img class="auth-logo" src="foto-mezquita-google.svg" alt="Fotografía de Masjid Al-Sunnah" width="112" height="112">
       <h2>Masjid Al-Sunnah</h2>
       <p class="auth-welcome">Bienvenido a nuestra comunidad</p>
       <p class="auth-intro">Un espacio para la oración, el Corán, los adhkar y la vida de nuestra comunidad en Valdepeñas.</p>
