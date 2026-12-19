@@ -16,7 +16,7 @@ Deno.serve(async req=>{
   if(se||!st||st.consumed_at||Date.parse(st.expires_at)<Date.now())return new Response("Estado OAuth no válido o caducado. Inicia de nuevo desde el panel.",{status:400});
   const {data:claimed,error:ce}=await admin.from("google_drive_oauth_states").update({consumed_at:new Date().toISOString()}).eq("state",state).is("consumed_at",null).select("provider").maybeSingle();
   if(ce||!claimed)return new Response("Autorización ya utilizada.",{status:409});
-  const cid=Deno.env.get("GOOGLE_DRIVE_CLIENT_ID")!,secret=Deno.env.get("GOOGLE_DRIVE_CLIENT_SECRET")!,redirect=Deno.env.get("GOOGLE_DRIVE_REDIRECT_URI")!;
+  const cid=Deno.env.get("GOOGLE_DRIVE_CLIENT_ID")!,secret=Deno.env.get("GOOGLE_DRIVE_CLIENT_SECRET")!,redirect="https://faqfipofrexhbycjfq.supabase.co/functions/v1/google-drive-oauth-callback";
   const tr=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:cid,client_secret:secret,redirect_uri:redirect,grant_type:"authorization_code"})});
   const token=await tr.json();if(!tr.ok)throw new Error("Google rechazó el código: "+(token.error_description||token.error||"error"));
   if(!token.refresh_token)throw new Error("Google no entregó autorización permanente. Revoca el acceso previo de esta aplicación en esa cuenta y vuelve a conectar.");
