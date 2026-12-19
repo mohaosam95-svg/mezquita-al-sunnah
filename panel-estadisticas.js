@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),db=()=>window.mezquitaSupabase;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString("es-ES"):"—";
 const dayKey=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(d)};
-const state={user:null,root:false,members:[],visits:[],logs:[],access:[],devices:[],notices:[],deliveries:[],prayers:[],quran:[],quranSessions:[],tasbih:[],adhkar:[],errors:[],panelAccess:[],serviceHealth:[],filtered:null};
+const state={user:null,root:false,members:[],visits:[],logs:[],access:[],devices:[],notices:[],deliveries:[],prayers:[],quran:[],quranSessions:[],tasbih:[],adhkar:[],errors:[],preferences:[],panelAccess:[],serviceHealth:[],filtered:null};
 function metric(label,value){const d=document.createElement("div");d.className="metric";d.innerHTML="<b>"+esc(value)+"</b><span>"+esc(label)+"</span>";return d}
 function memberName(m){return [m.first_name,m.last_name].filter(Boolean).join(" ")||m.display_name||"Miembro"}
 function count(rows){return rows.length}
@@ -134,6 +134,27 @@ function renderStorageDashboard(){
 function render(){
  const from=$("date-from").value,to=$("date-to").value;
  renderStorageDashboard();
+ const enabledDevices=state.devices.filter(x=>x.enabled===true);
+ const activeDevices=enabledDevices.filter(x=>x.last_seen_at&&Date.now()-new Date(x.last_seen_at).getTime()<=45*86400000);
+ const pushUsers=new Set(state.devices.map(x=>x.user_id));
+ const prefUsers=new Set(state.preferences.map(x=>x.user_id));
+ $("push-metrics").replaceChildren(
+  metric("Dispositivos registrados",state.devices.length),
+  metric("Dispositivos habilitados",enabledDevices.length),
+  metric("Activos en los últimos 45 días",activeDevices.length),
+  metric("Miembros con preferencias",prefUsers.size),
+  metric("Miembros con dispositivo Push",pushUsers.size),
+  metric("Sin dispositivo registrado",Math.max(0,state.members.length-pushUsers.size))
+ );
+ $("push-devices").innerHTML=state.devices.map(d=>{
+  const m=state.members.find(x=>x.id===d.user_id);
+  return '<div class="row"><b>'+esc(m?memberName(m):"Miembro")+'</b><div class="muted">Plataforma: '+esc(d.platform||"web")+' · Estado: '+(d.enabled?"Habilitado":"Deshabilitado")+' · Última actividad: '+date(d.last_seen_at)+'</div></div>';
+ }).join("")||'<div class="row">No hay dispositivos Push registrados. Cuando un miembro permita las notificaciones y el dispositivo se registre, aparecerá aquí.</div>';
+ $("push-preferences").innerHTML=state.preferences.map(p=>{
+  const m=state.members.find(x=>x.id===p.user_id);
+  const on=[p.prayer_reminders,p.announcements,p.events,p.forum_messages,p.admin_reminders].filter(Boolean).length;
+  return '<div class="row"><b>'+esc(m?memberName(m):"Miembro")+'</b><div class="muted">Idioma: '+esc(p.language||p.language_mode||"app")+' · Tipos activados: '+on+'/5 · Última actualización: '+date(p.updated_at)+'</div></div>';
+ }).join("")||'<div class="row">No hay preferencias sincronizadas todavía.</div>';
  const v=filtered(state.visits,"visited_at",from,to),p=filtered(state.prayers,"recorded_at",from,to).filter(x=>x.completed!==false);
  const q=filtered(state.quranSessions,"recorded_at",from,to),t=filtered(state.tasbih,"created_at",from,to),a=filtered(state.adhkar,"updated_at",from,to);
  const deliveries=filtered(state.deliveries,"scheduled_for",from,to);
@@ -180,7 +201,8 @@ async function start(){
    ["members",client.from("profiles").select("id,first_name,last_name,display_name,role,created_at").order("created_at",{ascending:false}).limit(1500)],
    ["visits",client.from("visits").select("id,user_id,visited_at,source").order("visited_at",{ascending:false}).limit(10000)],
    ["logs",client.from("admin_logs").select("id,actor_id,action,target_type,created_at,details").order("created_at",{ascending:false}).limit(2000)],
-   ["devices",client.from("push_devices").select("id,user_id,enabled,last_seen_at,platform").limit(5000)],
+   ["devices",client.from("push_devices").select("id,user_id,enabled,last_seen_at,platform,created_at").limit(5000)],
+   ["preferences",client.from("notification_preferences").select("user_id,language_mode,language,prayer_reminders,announcements,events,forum_messages,admin_reminders,updated_at").limit(5000)],
    ["notices",client.from("admin_notifications").select("id,title,scheduled_at,repeat_rule,active,last_sent_at,last_error,created_at").order("created_at",{ascending:false}).limit(500)],
    ["deliveries",client.from("admin_notification_deliveries").select("id,notification_id,user_id,title,status,scheduled_for,sent_at,error").order("scheduled_for",{ascending:false}).limit(20000)],
    ["prayerDeliveries",client.from("prayer_reminder_deliveries").select("id,user_id,prayer_date,prayer_name,alert_type,scheduled_at,status,sent_at,error").order("scheduled_at",{ascending:false}).limit(10000)],
