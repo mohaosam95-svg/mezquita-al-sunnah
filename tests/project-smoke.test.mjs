@@ -1049,8 +1049,8 @@ test("la PWA solo oculta el botón cuando el navegador confirma el modo instalad
   const sw = read("sw.js");
   const install = read("pwa-install.js");
   const manifest = JSON.parse(read("manifest.json"));
-  assert.match(html, /pwa-install\\.js/);
-  assert.match(sw, /pwa-install\\.js/);
+  assert.match(html, /pwa-install\.js/);
+  assert.match(sw, /pwa-install\.js/);
   assert.match(install, /beforeinstallprompt/);
   assert.match(install, /appinstalled/);
   assert.match(install, /display-mode: standalone/);
@@ -1062,8 +1062,8 @@ test("la PWA solo oculta el botón cuando el navegador confirma el modo instalad
   assert.doesNotMatch(install, /Ya la he instalado/);
   assert.ok(manifest.icons.some(icon => icon.src === "icon-192.png" && icon.sizes === "192x192"));
   assert.ok(manifest.icons.some(icon => icon.src === "icon-512.png" && icon.sizes === "512x512"));
-  assert.match(sw, /icon-192\\.png/);
-  assert.match(sw, /icon-512\\.png/);
+  assert.match(sw, /icon-192\.png/);
+  assert.match(sw, /icon-512\.png/);
 });
 
 test("el Tasbih muestra cuentas tradicionales y coloca el contador debajo", () => {
