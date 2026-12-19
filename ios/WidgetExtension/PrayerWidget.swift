@@ -146,3 +146,11 @@ struct PrayerWidget: Widget {
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
+
+
+@main
+struct MasjidAlSunnahWidgetBundle: WidgetBundle {
+    var body: some Widget {
+        PrayerWidget()
+    }
+}
