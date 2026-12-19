@@ -1,0 +1,29 @@
+name: Validar widget iOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-widget.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+      - name: Generar proyecto Xcode
+        run: xcodegen generate --spec ios/project.yml --project ios
+      - name: Compilar app y extensión para simulador
+        run: |
+          xcodebuild -project ios/MasjidAlSunnah.xcodeproj \
+            -scheme MasjidAlSunnah \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO build
