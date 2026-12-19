@@ -20,18 +20,18 @@
 
 <section class="card" id="storage-dashboard">
  <h3>Almacenamiento y copias de seguridad</h3>
- <p class="muted">Supervisión de Supabase, Google Drive y OneDrive empresarial. Las cuotas externas solo se mostrarán cuando la cuenta esté conectada y el proveedor devuelva sus datos reales.</p>
+ <p class="muted">Supervisión de Supabase y dos cuentas personales independientes de Google Drive. Cada cuenta tendrá su propia conexión, cuota, uso, espacio libre y estado de las copias.</p>
  <div id="storage-overview" class="grid"></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
   <article class="metric" id="storage-supabase"><h4>Supabase</h4><div id="storage-supabase-data">Consultando…</div></article>
-  <article class="metric" id="storage-google"><h4>Google Drive</h4><div id="storage-google-data">Pendiente de conexión</div></article>
-  <article class="metric" id="storage-microsoft"><h4>OneDrive empresarial</h4><div id="storage-microsoft-data">Pendiente de conexión</div></article>
+  <article class="metric" id="storage-google-primary"><h4>Google Drive 1 · Cuenta principal</h4><div id="storage-google-primary-data">Pendiente de conexión</div></article>
+  <article class="metric" id="storage-google-secondary"><h4>Google Drive 2 · Copia adicional</h4><div id="storage-google-secondary-data">Pendiente de conexión</div></article>
  </div>
  <div class="row"><b>Copias y sincronización</b><div id="storage-sync-summary" class="muted">Cargando estado…</div></div>
  <div class="row"><b>Espacio por bucket de Supabase</b><div id="storage-buckets" class="muted">Cargando…</div></div>
  <div class="row"><b>Archivos y últimas operaciones</b><div id="storage-files" class="muted">Cargando…</div></div>
  <div class="row"><b>Alertas de almacenamiento</b><div id="storage-alerts" class="muted">Cargando…</div></div>
- <p class="muted">La capacidad contratada de Supabase no se puede deducir del tamaño de la base de datos. Se mostrará por separado del consumo medido. No se mostrarán porcentajes de cuota de Google o Microsoft hasta disponer de una conexión válida.</p>
+ <p class="muted">La capacidad contratada de Supabase no se puede deducir del tamaño de la base de datos. Se mostrará por separado del consumo medido. No se mostrarán cuotas de Google Drive hasta disponer de conexiones autorizadas.</p>
 </section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261219-accesslogs1"></script><script src="panel-estadisticas.js?v=20261219-storage1"></script></body></html>
