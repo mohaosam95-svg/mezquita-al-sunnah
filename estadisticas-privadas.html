@@ -5,11 +5,15 @@
 <header><img src="logo-alsunnah.svg" alt=""><div><h2 style="margin:0">Panel privado de Masjid Al-Sunnah</h2><span class="muted">Estadísticas, miembros y notificaciones · Acceso restringido</span></div></header>
 <div id="status" class="card" role="status">Comprobando permisos…</div><div id="denied">No tienes autorización para consultar este panel.</div>
 <div id="dashboard" hidden>
+<section class="card"><h3>Periodo del informe</h3><div class="grid"><label>Desde <input id="date-from" type="date"></label><label>Hasta <input id="date-to" type="date"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="apply-filter">Aplicar filtros</button><button id="export-pdf">Exportar informe PDF</button></div><p class="muted">Los filtros se aplican a asistencia, actividad, uso y notificaciones. El informe se genera mediante la opción Imprimir / Guardar como PDF del dispositivo.</p></section>
+<section class="card"><h3>Asistencia por día, semana y mes</h3><div class="grid"><div><h4>Diaria</h4><canvas id="chart-daily" height="170"></canvas></div><div><h4>Semanal</h4><canvas id="chart-weekly" height="170"></canvas></div><div><h4>Mensual</h4><canvas id="chart-monthly" height="170"></canvas></div></div></section>
+<section class="card"><h3>Uso de la comunidad</h3><div id="usage-metrics" class="grid"></div><div class="muted">Solo se cuentan acciones sincronizadas en Supabase; las acciones guardadas únicamente en el dispositivo no aparecen en estas cifras.</div></section>
 <section class="card"><h3>Resumen</h3><div id="metrics" class="grid"></div></section>
 <section class="card"><h3>Historial de notificaciones</h3><p class="muted">El estado de aceptación del servidor no equivale a entrega confirmada al dispositivo. Los recuentos por destinatario aparecerán cuando esté activa la trazabilidad de entrega.</p><div id="notifications"></div></section>
 <section class="card"><h3>Miembros y actividad</h3><p class="muted">Solo la cuenta principal puede conceder o retirar acceso a este panel. Se permiten como máximo dos cuentas adicionales.</p><input id="member-filter" placeholder="Buscar miembro…"><div id="members"></div></section>
 <section class="card"><h3>Accesos recientes</h3><p class="muted">Registra aperturas de la aplicación e inicios de sesión posteriores a la activación del registro. No reconstruye visitas anteriores.</p><div id="access-history"></div></section>
+<section class="card"><h3>Alertas técnicas y servicios</h3><div id="alerts"></div></section>
 <section class="card"><h3>Recordatorios de oración</h3><div id="prayer-notifications"></div></section>
 <section class="card"><h3>Actividad registrada</h3><p class="muted">Muestra acciones que el sistema haya auditado; no representa todos los inicios de sesión ni todas las pantallas visitadas.</p><div id="activity"></div></section>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261219-accesslogs1"></script><script src="panel-estadisticas.js?v=20261219-memberhistory2"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261219-accesslogs1"></script><script src="panel-estadisticas.js?v=20261219-full-dashboard1"></script></body></html>
