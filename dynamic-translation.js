@@ -77,7 +77,7 @@
     return output;
   }
 
-  const forbidden = "script,style,textarea,input,code,pre,svg,[contenteditable='true'],[data-no-translate],[translate='no'],.quran-arabic,.quran-text,.arabic-text,.tasbih-count";
+  const forbidden = "script,style,textarea,input,code,pre,svg,[contenteditable='true'],[data-no-translate],[translate='no'],.quran-arabic,.quran-text,.arabic-text,.tasbih-count,[data-als-translate]";
   function canTranslateNode(node) {
     const parent=node.parentElement;
     if(!parent || parent.closest(forbidden))return false;
