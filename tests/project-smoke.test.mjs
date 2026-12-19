@@ -1078,7 +1078,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v126/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v127/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1147,4 +1147,17 @@ test("la RPC de asistencia GPS solo puede ejecutarse con sesión autenticada", (
   const migration = read("supabase/migrations/20261220120000_restrict_adhan_attendance_rpc.sql");
   assert.match(migration, /revoke all .* from public, anon/i);
   assert.match(migration, /to authenticated/i);
+});
+
+test("los tratamientos de imam y profesor se aplican también a autores de avisos, eventos y chat", () => {
+  const content = read("comunidad-contenido.js");
+  const forum = read("comunidad-foro.js");
+  assert.match(content, /attachMemberTitles/);
+  assert.match(content, /Sr\. /);
+  assert.match(content, /الإمام /);
+  assert.match(content, /الأستاذ /);
+  assert.match(forum, /community_member_roles/);
+  assert.match(forum, /Sr\. /);
+  assert.match(forum, /الإمام /);
+  assert.match(forum, /الأستاذ /);
 });
