@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const target="https://mezquita-al-sunnah-control.vercel.app/conexiones.html";
-const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4"];
+const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5"];
 const EXPOSED_KEY="ps9DXO/JGHvywggxoYKPmwVNUfHqcLMYZD98TWgnydQ=";
 const go=(status:string,slot?:number,msg?:string)=>{const u=new URL(target);u.searchParams.set("drive_oauth",status);if(slot)u.searchParams.set("drive_slot",String(slot));if(msg)u.searchParams.set("drive_message",msg.slice(0,160));return Response.redirect(u.toString(),303)};
 const dec=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=(b:Uint8Array)=>btoa(String.fromCharCode(...b));
