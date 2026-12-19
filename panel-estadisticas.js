@@ -11,8 +11,8 @@ function count(rows){return rows.length}
 function between(value,from,to){const k=dayKey(value);return (!from||k>=from)&&(!to||k<=to)}
 function filtered(rows,field,from,to){return rows.filter(x=>between(x[field],from,to))}
 function drawChart(id,labels,values){
- const canvas=$(id);if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=170,dpr=window.devicePixelRatio||1;
- canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const canvas=$(id);if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=canvas.clientHeight||170,dpr=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  const max=Math.max(1,...values),left=28,bottom=28,top=12,usable=w-left-8,bar=Math.max(4,usable/Math.max(1,values.length)*.56),step=usable/Math.max(1,values.length);
  ctx.font="10px system-ui";ctx.fillStyle="#617267";ctx.strokeStyle="#e3eae4";ctx.lineWidth=1;
  for(let i=0;i<4;i++){const y=top+(h-top-bottom)*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-5,y);ctx.stroke()}
