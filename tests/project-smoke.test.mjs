@@ -1028,3 +1028,19 @@ test("el reproductor del adhan no fuerza CORS en los audios normales y dispone d
   assert.match(audio, /new Audio\(\)/);
   assert.doesNotMatch(audio, /audio\.crossOrigin = "anonymous"/);
 });
+
+
+test("el panel privado incluye métricas y seguimiento de almacenamiento externo", () => {
+  const html = read("estadisticas-privadas.html");
+  const panel = read("panel-estadisticas.js");
+  const migration = read("supabase/migrations/20261219190000_storage_dashboard_and_mirror_tracking.sql");
+  assert.match(html, /id="storage-dashboard"/);
+  assert.match(html, /storage-google-data/);
+  assert.match(html, /storage-microsoft-data/);
+  assert.match(panel, /get_private_stats_storage_usage/);
+  assert.match(panel, /external_storage_connections/);
+  assert.match(panel, /storage_mirror_files/);
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /private\.is_superadmin\(\)/);
+  assert.match(migration, /get_private_stats_storage_usage/);
+});
