@@ -328,7 +328,7 @@
   }, {passive:true});
 
   stage.addEventListener('click', e => {
-    if (e.pointerType === 'mouse' && e.target === stage) toggleButtons();
+    if (e.pointerType === 'mouse' && (e.target === stage || e.target.closest('canvas'))) toggleButtons();
   });
 
   let resizeTimer;
