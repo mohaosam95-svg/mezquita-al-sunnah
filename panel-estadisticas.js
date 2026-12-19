@@ -81,6 +81,7 @@ function renderTrafficCharts(from,to,p,q,t,a){
 
 function formatBytes(value){const n=Math.max(0,Number(value)||0);if(n===0)return "0 B";const units=["B","KB","MB","GB","TB"];const i=Math.min(units.length-1,Math.floor(Math.log(n)/Math.log(1024)));return (n/Math.pow(1024,i)).toLocaleString("es-ES",{maximumFractionDigits:2})+" "+units[i]}
 function renderStorageDashboard(){
+ document.querySelectorAll("[data-drive-connect]").forEach(b=>{b.hidden=!state.root;const slot=Number(b.dataset.driveConnect);const c=(state.storageConnections||[]).find(x=>x.provider==="google_drive_"+slot);b.textContent=c?.status==="connected"?"Reconectar cuenta "+slot:"Conectar cuenta "+slot;});
  const usage=state.storageUsage||{},connections=state.storageConnections||[],files=state.storageFiles||[];
  const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4"];
  const drives=providers.map((provider,index)=>({provider,index:index+1,connection:connections.find(x=>x.provider===provider)}));
@@ -201,6 +202,30 @@ async function start(){
   $("member-filter").addEventListener("input",render);
   $("apply-filter").onclick=render;
   $("export-pdf").onclick=()=>window.print();
+  $("storage-dashboard").addEventListener("click",async e=>{
+   const button=e.target.closest("[data-drive-connect]");
+   if(!button)return;
+   if(!state.root){alert("Solo la cuenta principal puede conectar las cuentas de almacenamiento.");return}
+   const slot=Number(button.dataset.driveConnect);
+   if(!Number.isInteger(slot)||slot<1||slot>4)return;
+   button.disabled=true;const original=button.textContent;button.textContent="Abriendo Google…";
+   try{
+    const {data,error}=await client.functions.invoke("google-drive-oauth-start",{body:{slot}});
+    if(error)throw error;
+    if(!data?.url||!data.url.startsWith("https://accounts.google.com/"))throw new Error(data?.error||"No se recibió el enlace seguro de Google.");
+    window.location.assign(data.url);
+   }catch(err){alert(err.message||"No se pudo iniciar la conexión.");button.disabled=false;button.textContent=original}
+  });
+  const oauthParams=new URLSearchParams(window.location.search);
+  const oauthResult=oauthParams.get("drive_oauth");
+  if(oauthResult){
+   const slot=Number(oauthParams.get("drive_slot")||0);
+   const message=oauthParams.get("drive_message");
+   if(oauthResult==="connected")alert("Google Drive "+(slot||"")+" se ha conectado correctamente. Ya se ha consultado su espacio disponible.");
+   else alert("No se pudo completar la conexión con Google Drive. "+(message||"Vuelve a intentarlo."));
+   history.replaceState({},document.title,window.location.pathname);
+  }
+
   $("members").addEventListener("click",async e=>{
    const b=e.target.closest("[data-panel-access]");if(!b||!state.root)return;
    const id=b.dataset.panelAccess,enabled=b.dataset.enabled==="1";b.disabled=true;
