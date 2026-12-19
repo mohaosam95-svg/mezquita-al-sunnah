@@ -1044,3 +1044,20 @@ test("el panel privado incluye métricas y seguimiento de almacenamiento externo
   assert.match(migration, /private\.is_superadmin\(\)/);
   assert.match(migration, /get_private_stats_storage_usage/);
 });
+
+
+test("el panel de almacenamiento contempla dos cuentas personales independientes de Google Drive", () => {
+  const html = read("estadisticas-privadas.html");
+  const panel = read("panel-estadisticas.js");
+  const migration = read("supabase/migrations/20261219200000_two_google_drive_accounts.sql");
+  assert.match(html, /Google Drive 1 · Cuenta principal/);
+  assert.match(html, /Google Drive 2 · Copia adicional/);
+  assert.match(panel, /google_drive_primary/);
+  assert.match(panel, /google_drive_secondary/);
+  assert.match(panel, /google_primary_status/);
+  assert.match(panel, /google_secondary_status/);
+  assert.match(migration, /google_drive_primary/);
+  assert.match(migration, /google_drive_secondary/);
+  assert.match(migration, /google_secondary_file_id/);
+  assert.doesNotMatch(html, /OneDrive empresarial/);
+});
