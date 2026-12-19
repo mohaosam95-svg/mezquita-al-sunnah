@@ -88,6 +88,7 @@ Deno.serve(async (req: Request) => {
           last_name: profile.last_name || "",
           display_name: profile.display_name || "",
           display_name_ar: profile.display_name_ar || "",
+          bio: profile.bio || "",
         };
       }));
       if (batch.length < 1000) break;
@@ -102,6 +103,7 @@ Deno.serve(async (req: Request) => {
     const firstName = String(body.first_name || "").trim().slice(0, 80);
     const lastName = String(body.last_name || "").trim().slice(0, 100);
     const displayNameAr = String(body.display_name_ar || "").trim().slice(0, 120);
+    const bio = String(body.bio || "").trim().slice(0, 1000);
     const fullName = [firstName, lastName].filter(Boolean).join(" ");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !firstName || password.length < 10) {
       await writeAudit("admin_create_account", null, "failed", "invalid_input");
@@ -123,6 +125,7 @@ Deno.serve(async (req: Request) => {
       last_name: lastName || null,
       display_name: fullName,
       display_name_ar: displayNameAr || null,
+      bio: bio || null,
       role: "member",
       updated_at: new Date().toISOString(),
     }, { onConflict: "id" });
@@ -162,6 +165,7 @@ Deno.serve(async (req: Request) => {
     const firstName = String(body.first_name ?? targetProfile.first_name ?? "").trim().slice(0, 80);
     const lastName = String(body.last_name ?? targetProfile.last_name ?? "").trim().slice(0, 100);
     const displayNameAr = String(body.display_name_ar ?? targetProfile.display_name_ar ?? "").trim().slice(0, 120);
+    const bio = String(body.bio ?? targetProfile.bio ?? "").trim().slice(0, 1000);
     const fullName = [firstName, lastName].filter(Boolean).join(" ");
     const email = body.email === undefined ? "" : String(body.email).trim().toLowerCase();
     const password = String(body.password || "");
@@ -175,6 +179,7 @@ Deno.serve(async (req: Request) => {
       last_name: lastName || null,
       display_name: fullName,
       display_name_ar: displayNameAr || null,
+      bio: bio || null,
       updated_at: new Date().toISOString(),
     };
     const { error: profileUpdateError } = await adminClient.from("profiles")
@@ -198,6 +203,7 @@ Deno.serve(async (req: Request) => {
           last_name: targetProfile.last_name,
           display_name: targetProfile.display_name,
           display_name_ar: targetProfile.display_name_ar,
+          bio: targetProfile.bio,
         }).eq("id", userId);
         await writeAudit("admin_update_member", userId, "failed", "auth_update_failed");
         return reply(400, { error: "Los datos de acceso no se pudieron actualizar. Se han restaurado los datos anteriores del perfil: " + authUpdateError.message });
