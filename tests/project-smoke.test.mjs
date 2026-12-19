@@ -1077,7 +1077,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v134/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v135/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1208,11 +1208,11 @@ test("el directorio de miembros muestra fichas y permite ampliar sus fotografía
   const sw = read("sw.js");
   assert.match(html, /id="alsMemberDirectorySearch"/);
   assert.match(html, /class="member-directory"/);
-  assert.match(html, /community-members\.js\?v=20261220-profile1/);
+  assert.match(html, /community-members\.js\?v=20261220-profile2/);
   assert.match(directory, /from\("profiles"\)\.select\("id,first_name,last_name,display_name,display_name_ar,bio,avatar_url,role,created_at"\)/);
   assert.match(directory, /window\.openAlsMemberProfile=openProfile/);
   assert.match(directory, /alsMemberPhotoLightbox/);
-  assert.match(sw, /community-members\.js\?v=20261220-profile1/);
+  assert.match(sw, /community-members\.js\?v=20261220-profile2/);
 });
 
 test("las filas de ranking abren la ficha del miembro seleccionado", () => {
