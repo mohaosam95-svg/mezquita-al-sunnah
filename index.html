@@ -160,7 +160,7 @@
       <div class="card">
         <h3>🗓️ Tabla mensual de rezos</h3>
         <p class="muted">Genera la tabla mensual A4 del proyecto فاعل الصلاة. Selecciona ciudad, mes, año y método de cálculo; después podrás descargarla en PDF o PNG.</p>
-        <iframe title="Generador de tabla mensual de rezos A4" src="./tabla-mensual.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:760px;border:0;border-radius:12px;background:#fff"></iframe>
+        <iframe title="Generador de tabla mensual de rezos A4" src="./tabla-mensual.html?v=20261219-hijri1" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:760px;border:0;border-radius:12px;background:#fff"></iframe>
       </div>
     </section>
     <section id="tasbih" class="view">
@@ -386,5 +386,20 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   <a href="./privacidad.html">Política de privacidad</a>
   <a href="./terminos.html">Condiciones del servicio</a>
 </footer>
+
+
+<script id="monthly-language-sync">
+(() => {
+  const frame = document.querySelector('#monthly iframe');
+  const selector = document.getElementById('language');
+  const sendLanguage = () => {
+    const language = selector?.value || localStorage.getItem('alsunnah_language') || 'es';
+    frame?.contentWindow?.postMessage({type:'als-set-language',language},location.origin);
+  };
+  frame?.addEventListener('load',sendLanguage);
+  selector?.addEventListener('change',sendLanguage);
+  window.addEventListener('als:language-changed',sendLanguage);
+})();
+</script>
 
 </body></html>
