@@ -111,6 +111,22 @@
     }).format(date);
   }
 
+  async function attachMemberTitles(items, client) {
+    const ids = [...new Set((items || []).map(item => item.created_by).filter(Boolean))];
+    if (!ids.length) return;
+    const { data: roleRows, error } = await client.from("community_member_roles")
+      .select("user_id,role_slug").in("user_id", ids).in("role_slug", ["imam","teacher"]);
+    if (error) { console.warn("No se pudieron cargar los tratamientos de autores:",error.message); return; }
+    const byId = new Map();
+    (roleRows || []).forEach(row => {
+      if (!byId.has(row.user_id)) byId.set(row.user_id,[]);
+      byId.get(row.user_id).push(row.role_slug);
+    });
+    (items || []).forEach(item => {
+      if (item.author) item.author.communityRoles = byId.get(item.created_by) || [];
+    });
+  }
+
   function contentCard(item, kind, admin) {
     const card = el("article", undefined, "als-content-card");
     card.dataset.itemId = item.id;
@@ -122,8 +138,14 @@
         const avatar = el("img"); avatar.src = author.avatar_url; avatar.alt = ""; avatar.loading = "lazy";
         avatar.style.cssText = "width:38px;height:38px;border-radius:50%;object-fit:cover"; byline.append(avatar);
       } else { const avatar = el("span", "👤"); avatar.style.cssText = "width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e8efe9"; byline.append(avatar); }
-      const identity = el("div"); identity.append(el("strong", author.display_name || "Miembro"));
-      const role = author.role === "admin" || author.role === "superadmin" ? "Administrador" : author.role === "recitador" || author.role === "reciter" ? "Recitador" : "Miembro";
+      const identity = el("div");
+      const hasImam = author.communityRoles?.includes("imam"), hasTeacher = author.communityRoles?.includes("teacher");
+      identity.append(el("strong", (hasImam || hasTeacher ? "Sr. " : "") + (author.display_name || "Miembro")));
+      if (author.display_name_ar || hasImam || hasTeacher) identity.append(el("small", (hasImam ? "الإمام " : hasTeacher ? "الأستاذ " : "") + (author.display_name_ar || ""), "als-content-meta"));
+      const role = author.role === "admin" || author.role === "superadmin" ? "Administrador" :
+        author.communityRoles?.includes("imam") ? "Imam" :
+        author.communityRoles?.includes("teacher") ? "Profesor" :
+        author.role === "recitador" || author.role === "reciter" ? "Recitador" : "Miembro";
       identity.append(el("div", t(role), "als-content-meta")); byline.append(identity); card.append(byline);
     }
     const titleNode = el("h3", item.title); titleNode.dataset.alsTranslate = "true"; card.append(titleNode);
@@ -200,12 +222,13 @@
     const admin = await isAdmin();
     if (admin) buildAnnouncementForm(host, editing);
     const query = client.from("announcements")
-      .select("id,title,body,language,topic,published,published_at,created_at,created_by,image_path,image_alt,image_mime,image_size,author:profiles!announcements_created_by_fkey(display_name,role,avatar_url)")
+      .select("id,title,body,language,topic,published,published_at,created_at,created_by,image_path,image_alt,image_mime,image_size,author:profiles!announcements_created_by_fkey(display_name,display_name_ar,role,avatar_url)")
       .order("published_at", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
     if (!admin) query.eq("published", true);
     const { data, error } = await query;
     if (error) { host.append(el("p", "No se pudieron cargar los avisos: " + error.message, "muted")); return; }
+    await attachMemberTitles(data, client);
     const list = el("div");
     const attachmentRecords = [];
     if (!data?.length) list.append(el("p", "Todavía no hay avisos publicados.", "muted"));
@@ -313,9 +336,10 @@
     const admin = await isAdmin();
     if (admin) buildEventForm(host, editing);
     const { data, error } = await client.from("events")
-      .select("id,title,description,starts_at,ends_at,location,image_path,image_alt,image_mime,image_size,created_at,created_by,audience,target_user_ids,author:profiles!events_created_by_fkey(display_name,role,avatar_url)")
+      .select("id,title,description,starts_at,ends_at,location,image_path,image_alt,image_mime,image_size,created_at,created_by,audience,target_user_ids,author:profiles!events_created_by_fkey(display_name,display_name_ar,role,avatar_url)")
       .order("starts_at", { ascending: true });
     if (error) { host.append(el("p", "No se pudieron cargar los eventos: " + error.message, "muted")); return; }
+    await attachMemberTitles(data, client);
     const list = el("div");
     const { data: currentAuth } = await client.auth.getUser();
     const currentUserId = currentAuth?.user?.id || null;
