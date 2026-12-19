@@ -220,7 +220,14 @@ async function start(){
   const results=await Promise.all(requests.map(x=>x[1]));
   const storage=await client.rpc("get_private_stats_storage_usage");if(storage.error)throw new Error("storageUsage: "+storage.error.message);state.storageUsage=storage.data||{};
   const health=await client.rpc("get_private_stats_service_health");if(health.error){console.warn("Estado de servicios:",health.error.message);state.serviceHealth=[]}else state.serviceHealth=health.data||[];
-  for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(requests[i][0]+": "+results[i].error.message);state[requests[i][0]]=results[i].data||[]}
+  for(let i=0;i<results.length;i++){
+   const key=requests[i][0];
+   if(results[i].error){
+    if(key==="preferences"){console.warn("No se pudieron leer las preferencias Push:",results[i].error.message);state.preferences=[];continue;}
+    throw new Error(key+": "+results[i].error.message);
+   }
+   state[key]=results[i].data||[];
+  }
   $("member-filter").addEventListener("input",render);
   $("apply-filter").onclick=render;
   $("export-pdf").onclick=()=>window.print();
