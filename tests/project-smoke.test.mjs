@@ -894,7 +894,7 @@ test("las estadísticas están separadas de Ajustes y el panel privado usa permi
   assert.match(panel, /Aceptado.*servicio Push/);
 });
 
-test("la tabla mensual recupera el generador A4 anterior y está integrada como sección propia",()=>{const html=read("index.html");const table=read("tabla-mensual.html");const sw=read("sw.js");assert.match(html,/data-go="monthly"/);assert.match(html,/<section id="monthly" class="view">/);assert.match(html,/src="\.\/tabla-mensual\.html"/);assert.match(table,/id="in-mes"/);assert.match(table,/calendarByCity/);assert.match(table,/descargarPDF/);assert.match(table,/descargarPNG/);assert.match(table,/id="cartel"/);assert.match(sw,/tabla-mensual\.html/);assert.doesNotMatch(table,/export-native\.bundle\.js/);assert.doesNotMatch(table,/serviceWorker\.register/);});
+test("la tabla mensual usa el calendario islámico y se integra sin navegación duplicada",()=>{const html=read("index.html");const table=read("tabla-mensual.html");const sw=read("sw.js");assert.match(html,/data-go="monthly"/);assert.match(html,/<section id="monthly" class="view">/);assert.match(html,/src="\.\/tabla-mensual\.html"/);assert.match(table,/id="in-mes-hijri"/);assert.match(table,/id="in-anio-hijri"/);assert.match(table,/hijriCalendarByCity/);assert.match(table,/descargarPDF/);assert.match(table,/descargarPNG/);assert.match(table,/id="cartel"/);assert.match(sw,/tabla-mensual\.html/);assert.doesNotMatch(table,/type="month"/);assert.doesNotMatch(table,/Volver a Masjid Al-Sunnah/);assert.doesNotMatch(table,/export-native\.bundle\.js/);assert.doesNotMatch(table,/serviceWorker\.register/);});
 
 test("la PWA solo oculta el botón cuando el navegador confirma el modo instalado", () => {
   const html = read("index.html");
