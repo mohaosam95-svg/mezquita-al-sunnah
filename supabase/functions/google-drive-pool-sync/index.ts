@@ -82,10 +82,13 @@ async function finish(bucket:string,path:string,provider:string,size:number,sha:
  const {error:e}=await admin.rpc("finish_google_drive_storage",{p_source_bucket:bucket,p_source_object_name:path,p_provider:provider,p_size_bytes:size,p_sha256:sha,p_success:ok,p_google_file_id:file?.id||null,p_web_view_link:file?.webViewLink||null,p_total_bytes:quota?.total??null,p_used_bytes:quota?.used??null,p_error:error});
  if(e)throw e;
 }
-async function mirror(bucket:string,path:string,name:string,mime:string,owner:string){
+async function mirror(bucket:string,path:string,name:string,mime:string,owner:string|null,allowAnyOwner=false){
  if(!BUCKETS.has(bucket)||!path||path.length>1024||path.includes("..")||path.startsWith("/"))throw new Error("Contenedor o ruta no permitidos.");
- const {data:owned,error:oe}=await admin.rpc("can_mirror_storage_object",{p_source_bucket:bucket,p_source_object_name:path,p_owner_id:owner});
- if(oe)throw oe;if(!owned)throw new Error("No se pudo verificar que el archivo pertenece a quien lo subió.");
+ if(!allowAnyOwner){
+  if(!owner)throw new Error("No se pudo identificar al propietario del archivo.");
+  const {data:owned,error:oe}=await admin.rpc("can_mirror_storage_object",{p_source_bucket:bucket,p_source_object_name:path,p_owner_id:owner});
+  if(oe)throw oe;if(!owned)throw new Error("No se pudo verificar que el archivo pertenece a quien lo subió.");
+ }
  const {data:blob,error:de}=await admin.storage.from(bucket).download(path);if(de||!blob)throw de||new Error("No se pudo leer el archivo original.");
  const buffer=await blob.arrayBuffer(),sha=await hashBytes(buffer),size=blob.size;
  const accounts=(await Promise.all(PROVIDERS.map(refreshDrive))).filter(Boolean) as Array<{provider:string;accessToken:string}>;
@@ -121,8 +124,7 @@ Deno.serve(async req=>{
    const {data:queue,error}=await admin.rpc("list_google_drive_pool_queue",{p_limit:Math.max(1,Math.min(20,Number(body.limit)||10))});if(error)throw error;
    const results=[];
    for(const row of queue||[]){
-    if(!row.created_by){results.push({path:row.source_object_name,status:"skipped",error:"No se pudo identificar al propietario."});continue;}
-    try{results.push({path:row.source_object_name,bucket:row.source_bucket,...await mirror(row.source_bucket,row.source_object_name,row.file_name,row.mime_type,row.created_by)});}
+    try{results.push({path:row.source_object_name,bucket:row.source_bucket,...await mirror(row.source_bucket,row.source_object_name,row.file_name,row.mime_type,row.created_by,true)});}
     catch(e){results.push({path:row.source_object_name,bucket:row.source_bucket,status:"failed",error:e instanceof Error?e.message:"Error desconocido"});}
    }
    return out({ok:true,processed:results.length,results,more:results.length===Math.max(1,Math.min(20,Number(body.limit)||10))},200,origin);
