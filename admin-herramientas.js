@@ -74,7 +74,8 @@
           <h5>＋ Crear cuenta de miembro</h5>
           <label>Nombre</label><input id="als-create-first-name" maxlength="80" required placeholder="Nombre">
           <label>Apellidos</label><input id="als-create-last-name" maxlength="100" placeholder="Apellidos">
-          <label>Nombre en árabe (opcional)</label><input id="als-create-arabic-name" maxlength="120" placeholder="الاسم">\n          <label>Descripción del miembro (opcional)</label><textarea id="als-create-bio" maxlength="1000" rows="2" placeholder="Descripción breve"></textarea>
+          <label>Nombre en árabe (opcional)</label><input id="als-create-arabic-name" maxlength="120" placeholder="الاسم">
+          <label>Descripción del miembro (opcional)</label><textarea id="als-create-bio" maxlength="1000" rows="2" placeholder="Descripción breve"></textarea>
           <label>Correo electrónico</label><input id="als-create-email" type="email" required autocomplete="off" placeholder="correo@ejemplo.com">
           <label>Contraseña inicial (mínimo 10 caracteres)</label><input id="als-create-password" type="password" minlength="10" required autocomplete="new-password" placeholder="Contraseña inicial">
           <button type="submit" id="als-create-member-submit">Crear cuenta</button>
@@ -175,6 +176,7 @@
         first_name:$("als-create-first-name").value.trim(),
         last_name:$("als-create-last-name").value.trim(),
         display_name_ar:$("als-create-arabic-name").value.trim(),
+        bio:$("als-create-bio").value.trim(),
         email:$("als-create-email").value.trim(),
         password:$("als-create-password").value
       };
@@ -219,6 +221,7 @@
             const firstName = make("input"); firstName.value = user.first_name || ""; firstName.placeholder = "Nombre"; firstName.maxLength = 80;
             const lastName = make("input"); lastName.value = user.last_name || ""; lastName.placeholder = "Apellidos"; lastName.maxLength = 100;
             const arabicName = make("input"); arabicName.value = user.display_name_ar || ""; arabicName.placeholder = "Nombre en árabe"; arabicName.maxLength = 120;
+            const bio = make("textarea"); bio.value = user.bio || ""; bio.placeholder = "Descripción breve"; bio.maxLength = 1000;
             const memberEmail = make("input"); memberEmail.value = user.email || ""; memberEmail.type = "email"; memberEmail.placeholder = "Correo";
             const newPassword = make("input"); newPassword.type = "password"; newPassword.placeholder = "Nueva contraseña (opcional)"; newPassword.minLength = 10; newPassword.autocomplete = "new-password";
             edit.append(firstName,lastName,arabicName,bio,memberEmail,newPassword);
@@ -233,6 +236,7 @@
                   first_name:firstName.value.trim(),
                   last_name:lastName.value.trim(),
                   display_name_ar:arabicName.value.trim(),
+                  bio:bio.value.trim(),
                   email:memberEmail.value.trim(),
                   password:newPassword.value
                 });
