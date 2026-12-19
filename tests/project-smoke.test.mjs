@@ -1069,3 +1069,13 @@ test("el panel trata cuatro Google Drive como un almacenamiento lógico repartid
   assert.match(migration,/google_drive_4/);
   assert.match(migration,/assigned_provider/);
 });
+
+test("el registro de errores distingue recursos reales y el checklist de rezos tolera elementos ausentes", () => {
+  const html = read("index.html");
+  assert.match(html, /target instanceof HTMLImageElement/);
+  assert.match(html, /target instanceof HTMLScriptElement/);
+  assert.match(html, /target instanceof HTMLLinkElement/);
+  assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
+  assert.match(html, /list\.replaceChildren\(\)/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v116/);
+});
