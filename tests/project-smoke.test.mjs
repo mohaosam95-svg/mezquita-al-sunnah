@@ -1035,8 +1035,8 @@ test("el panel privado incluye métricas y seguimiento de almacenamiento externo
   const panel = read("panel-estadisticas.js");
   const migration = read("supabase/migrations/20261219190000_storage_dashboard_and_mirror_tracking.sql");
   assert.match(html, /id="storage-dashboard"/);
-  assert.match(html, /storage-google-data/);
-  assert.match(html, /storage-microsoft-data/);
+  assert.match(html, /storage-google-primary-data/);
+  assert.match(html, /storage-google-secondary-data/);
   assert.match(panel, /get_private_stats_storage_usage/);
   assert.match(panel, /external_storage_connections/);
   assert.match(panel, /storage_mirror_files/);
