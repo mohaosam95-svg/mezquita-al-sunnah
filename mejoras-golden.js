@@ -1231,7 +1231,6 @@
     const page=target.dataset.go;
 
     setTimeout(()=>{
-      if(page==="tasbih")tasbihScreen();
       if(page==="prayers")prayerScreen();
       if(page==="quran")quranScreen();
       if(page==="adhkar")adhkarScreen();
@@ -1247,9 +1246,6 @@
     }
   });
 
-  document.addEventListener("DOMContentLoaded",()=>{
-    if($("tasbih")?.classList.contains("show")||$("tasbih")?.classList.contains("active"))tasbihScreen();
-  });
 
   console.info("Integración Al-Sunnah cargada.");
 })();
