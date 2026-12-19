@@ -96,7 +96,9 @@
         onSuccess:resolve
       });
       upload.start();
-    });return path;
+    });
+    if(window.ALSDrivePool?.sync)void window.ALSDrivePool.sync("forum-media",path,file);
+    return path;
   }
   async function sendMessage({body,type="text",file=null,pollForm=null}){
     const c=db();if(!c)return;
