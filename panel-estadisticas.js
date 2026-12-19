@@ -57,7 +57,9 @@ async function start(){
    $("members").innerHTML=members.filter(m=>([m.first_name,m.last_name,m.display_name,m.role].join(" ").toLowerCase()).includes(q)).map(m=>{
     const granted=activeIds.has(m.id),self=m.id===user.id;
     const controls=rootAdmin&&!self?'<button data-panel-access="'+esc(m.id)+'" data-enabled="'+(granted?"1":"0")+'" style="margin-top:7px">'+(granted?"Retirar acceso":"Dar acceso")+'</button>':"";
-    return '<div class="row"><b>'+esc(memberName(m))+'</b><div class="muted">Alta: '+date(m.created_at)+' · Rol: '+esc(m.role||"member")+'</div><div class="muted">Visitas: '+(byUser.get(m.id)||0)+' · Aperturas/inicios registrados: '+(accessByUser.get(m.id)||0)+' · Acciones auditadas: '+(logByUser.get(m.id)||0)+' · Dispositivos activos: '+(deviceByUser.get(m.id)||0)+'</div><div class="muted">Última visita: '+date(visits.find(x=>x.user_id===m.id)?.visited_at)+' · Último acceso: '+date(accessLogs.find(x=>x.user_id===m.id)?.created_at)+'</div>'+controls+'</div>'
+    const memberAccess=accessLogs.filter(x=>x.user_id===m.id);
+    const history=memberAccess.map(x=>'<div class="muted">'+esc(x.event_type)+' · '+esc(x.page_path)+' · '+date(x.created_at)+'</div>').join("")||'<div class="muted">No hay accesos registrados.</div>';
+    return '<div class="row"><b>'+esc(memberName(m))+'</b><div class="muted">Alta: '+date(m.created_at)+' · Rol: '+esc(m.role||"member")+'</div><div class="muted">Visitas: '+(byUser.get(m.id)||0)+' · Aperturas/inicios registrados: '+memberAccess.length+' · Acciones auditadas: '+(logByUser.get(m.id)||0)+' · Dispositivos activos: '+(deviceByUser.get(m.id)||0)+'</div><div class="muted">Última visita: '+date(visits.find(x=>x.user_id===m.id)?.visited_at)+' · Último acceso: '+date(memberAccess[0]?.created_at)+'</div><details><summary>Ver historial de accesos ('+memberAccess.length+')</summary>'+history+'</details>'+controls+'</div>'
    }).join("")||"No hay coincidencias.";
   }
   renderMembers();$("member-filter").addEventListener("input",e=>renderMembers(e.target.value));
