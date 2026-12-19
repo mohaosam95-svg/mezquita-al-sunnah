@@ -132,7 +132,6 @@
         const state=nodeStates.get(node);
         if(state && node.nodeValue===state.rendered){
           node.nodeValue=state.source;
-          if(state.parent?.dataset)delete state.parent.dataset.alsAutoTranslated;
         }
       }
       return;
@@ -144,7 +143,7 @@
       if(!canTranslateNode(node))continue;
       const source=originalFor(node);
       const trimmed=source.trim();
-      if(!trimmed || node.parentElement.dataset.alsAutoTranslated==="1" || node.parentElement.dataset.alsDictionaryTranslated===language)continue;
+      if(!trimmed)continue;
       if(window.alsTranslateText && window.alsTranslateText(trimmed)!==trimmed)continue;
       const state=nodeStates.get(node);
       if(state?.language===language && state.attempted)continue;
@@ -160,7 +159,6 @@
         if(value && value!==item.trimmed){
           const rendered=item.leading+value+item.trailing;
           nodeStates.set(item.node,{source:item.source,rendered,language,attempted:true,parent});
-          if(parent)parent.dataset.alsAutoTranslated="1";
           item.node.nodeValue=rendered;
         }else{
           nodeStates.set(item.node,{source:item.source,rendered:item.source,language,attempted:true,parent});
@@ -246,7 +244,6 @@
       const state=nodeStates.get(node);
       if(state && node.nodeValue===state.rendered){
         node.nodeValue=state.source;
-        if(state.parent?.dataset)delete state.parent.dataset.alsAutoTranslated;
         nodeStates.delete(node);
       }
     }
