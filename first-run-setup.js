@@ -47,7 +47,7 @@
     const pushTitle = document.createElement("h3");
     pushTitle.textContent = "1. Notificaciones";
     const pushText = document.createElement("p");
-    pushText.textContent = "Permite las notificaciones para recibir avisos de oración, anuncios y mensajes aunque cierres la aplicación. El permiso se solicita una sola vez; después el dispositivo se registra y se sincroniza automáticamente.";
+    pushText.textContent = "Activa los avisos de oración, anuncios y mensajes. Si Chrome ya los bloqueó, te indicaremos dónde permitirlos; al volver, pulsa de nuevo el botón y registraremos este dispositivo.";
     const pushButton = document.createElement("button");
     pushButton.type = "button";
     pushButton.textContent = "Activar notificaciones";
@@ -64,6 +64,9 @@
         if ("Notification" in window && Notification.permission === "granted" && window.__ALS_PUSH_SUBSCRIBED__) {
           status(pushStatus,"Notificaciones activadas. Este dispositivo se actualizará automáticamente en los próximos accesos.");
           pushButton.textContent = "Notificaciones activadas ✓";
+        } else if ("Notification" in window && Notification.permission === "denied") {
+          status(pushStatus,"Chrome ha bloqueado este permiso. Abre ⋮ → Configuración → Configuración de sitios → Notificaciones → Masjid Al-Sunnah → Permitir. Regresa aquí y pulsa «Activar notificaciones» otra vez. La web no puede cambiar por sí sola un permiso bloqueado.",true);
+          pushButton.textContent = "He permitido el permiso — Reintentar";
         } else {
           status(pushStatus,$("notificationStatus")?.textContent || "No se ha podido confirmar el registro. Puedes volver a intentarlo desde Ajustes.",true);
         }
