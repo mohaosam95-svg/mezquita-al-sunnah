@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v77";
+const CACHE = "masjid-al-sunnah-shell-v78";
 const FILES = [
   "./",
   "./index.html",
@@ -11,8 +11,8 @@ const FILES = [
   "./icon-512.png",
   "./logo-alsunnah.svg",
   "./splash-icon.svg",
-  "./logo-alsunnah.jpg",
-  "./mejoras-golden.js?v=20261219-tasbih-circle2",
+  "./logo-alsunnah.svg",
+  "./mejoras-golden.js?v=20261219-tasbih-position1",
   "./auth-mezquita.js?v=20261218-guest10",
   "./member-search.js?v=20261218-search2",
   "./adhkar-flow.js?v=20261218-flow4",
