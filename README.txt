@@ -16,6 +16,7 @@ Aplicación web progresiva (PWA) para la comunidad de la mezquita: horarios de o
 - Secciones de avisos y eventos conectadas a Supabase; los administradores actuales pueden crear, editar, publicar y eliminar contenido, mientras los miembros solo ven los avisos publicados y los próximos eventos.
 - Interfaz traducible al español, inglés y árabe, incluidos mensajes dinámicos, formularios y estados de GPS/notificaciones.
 - Asistencia GPS con validaciones de distancia, precisión y tiempo entre registros.
+- La asistencia automática consulta la ubicación solo durante los 30 minutos posteriores a cada adhan, mientras la PWA está abierta y visible; reintenta errores transitorios con un máximo limitado de intentos y se detiene tras registrar la asistencia.
 - Administración de miembros, roles, insignias y notificaciones.
 - Sesión persistente hasta que el usuario cierre sesión desde «Mi cuenta».
 
