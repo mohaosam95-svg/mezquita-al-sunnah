@@ -66,8 +66,17 @@
       // Solicita el permiso antes de cualquier operación asíncrona para conservar
       // el gesto explícito del usuario, requisito de Safari/iOS y navegadores modernos.
       let permission = Notification.permission;
-      if (permission !== "granted") permission = await Notification.requestPermission();
-      if (permission !== "granted") throw new Error("No se concedió permiso para las notificaciones.");
+      if (permission === "denied") {
+        throw new Error(
+          "El navegador ya tiene bloqueadas las notificaciones de Masjid Al-Sunnah. No podemos cambiar ese permiso desde la web. En Android, abre Chrome → ⋮ → Configuración → Configuración de sitios → Notificaciones → Masjid Al-Sunnah → Permitir. Si usas otro navegador, abre los permisos del sitio y cambia Notificaciones a Permitir. Después vuelve aquí y pulsa Activar notificaciones."
+        );
+      }
+      if (permission === "default") permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        throw new Error(
+          "No se ha concedido el permiso en la ventana del navegador. Elige «Permitir» para recibir avisos. Si no aparece la ventana, revisa los permisos de notificaciones de este sitio en el navegador."
+        );
+      }
 
       const sb = window.mezquitaSupabase;
       if (!sb) throw new Error("No se ha podido conectar con Supabase.");
