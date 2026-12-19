@@ -144,7 +144,17 @@
       if (error || !data?.session) return;
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
-      if (!subscription) return;
+      if (!subscription) {
+        button.textContent = "Activar notificaciones en este dispositivo";
+        if (Notification.permission === "denied") {
+          say("Las notificaciones están bloqueadas en Android para esta web. Permítelas en Ajustes del sitio y vuelve aquí.", true);
+        } else if (Notification.permission === "granted") {
+          say("El permiso está concedido, pero este dispositivo aún no está registrado. Pulsa «Activar notificaciones en este dispositivo».");
+        } else {
+          say("Este dispositivo todavía no está registrado. Pulsa «Activar notificaciones en este dispositivo» y acepta el permiso.");
+        }
+        return;
+      }
 
       const { error: saveError } = await sb.from("push_devices").upsert({
         user_id: data.session.user.id,
@@ -164,6 +174,7 @@
       window.dispatchEvent(new CustomEvent("als:push-subscription-changed"));
     } catch (error) {
       console.warn("No se pudo actualizar la suscripción push:", error);
+      say(error?.message || "No se pudo registrar este dispositivo. Vuelve a activar las notificaciones.", true);
     }
   }
 
