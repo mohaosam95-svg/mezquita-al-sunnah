@@ -37,6 +37,12 @@ npm install
 npm test
 ```
 
+## Widgets nativos
+
+- Android: widget de pantalla de inicio con próxima oración y horarios del día, alimentado por los horarios nativos de oración de la APK.
+- iPhone: extensión WidgetKit y app host ligera preparadas en `ios/`; la app host abre la PWA oficial en Safari. La compilación para simulador se valida en GitHub Actions. Para instalarla en iPhone se necesita firma con un equipo Apple Developer.
+- La PWA por sí sola no puede instalar widgets del sistema. El widget Android necesita la APK actualizada; la extensión iPhone necesita la app iOS host.
+
 ## Uso sin conexión
 
 Después de abrir la aplicación al menos una vez con Internet, el Service Worker guarda la página y los módulos JavaScript locales para que la interfaz y las funciones locales puedan cargarse sin conexión. El Tasbih y las colas de registros conservan los eventos pendientes en el dispositivo y los sincronizan cuando vuelve la conexión.
