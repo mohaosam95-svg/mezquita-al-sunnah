@@ -1054,7 +1054,7 @@ test("la PWA solo oculta el botón cuando el navegador confirma el modo instalad
   assert.match(install, /beforeinstallprompt/);
   assert.match(install, /appinstalled/);
   assert.match(install, /display-mode: standalone/);
-  assert.match(install, /navigator\\.standalone === true/);
+  assert.match(install, /navigator\.standalone === true/);
   assert.match(install, /Añadir a pantalla de inicio/);
   assert.match(install, /Safari/);
   assert.doesNotMatch(install, /als_pwa_installed_v1/);
