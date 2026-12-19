@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261220-member-titles4/);
+  assert.match(html, /auth-mezquita\\.js\\?v=20261220-logout-fix1/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -1077,7 +1077,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v138/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v141/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
