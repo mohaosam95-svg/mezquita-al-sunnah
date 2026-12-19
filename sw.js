@@ -10,7 +10,7 @@ const FILES = [
   "./icon-192.png",
   "./icon-512.png",
   "./logo-alsunnah.svg",
-  "./tabla-mensual.html?v=20261219-hijri2",
+  "./tabla-mensual.html",
   "./splash-icon.svg",
   "./logo-alsunnah.svg",
   "./mejoras-golden.js?v=20261219-tasbih-thumb3",
