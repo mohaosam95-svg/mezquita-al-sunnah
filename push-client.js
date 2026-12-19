@@ -67,9 +67,9 @@
       // el gesto explícito del usuario, requisito de Safari/iOS y navegadores modernos.
       let permission = Notification.permission;
       if (permission === "denied") {
-        throw new Error(
-          "El navegador ya tiene bloqueadas las notificaciones de Masjid Al-Sunnah. No podemos cambiar ese permiso desde la web. En Android, abre Chrome → ⋮ → Configuración → Configuración de sitios → Notificaciones → Masjid Al-Sunnah → Permitir. Si usas otro navegador, abre los permisos del sitio y cambia Notificaciones a Permitir. Después vuelve aquí y pulsa Activar notificaciones."
-        );
+        button.textContent = "Ya he permitido las notificaciones — Reintentar";
+        say("Chrome tiene bloqueadas las notificaciones de esta web. Para permitirlas: 1) abre Chrome; 2) pulsa ⋮ → Configuración → Configuración de sitios → Notificaciones; 3) busca Masjid Al-Sunnah en «Bloqueados» y selecciona «Permitir». Después vuelve a esta aplicación y pulsa este mismo botón. La aplicación comprobará el permiso y registrará el dispositivo automáticamente. Android/Chrome no permite que una web cambie por sí sola un permiso bloqueado.");
+        return;
       }
       if (permission === "default") permission = await Notification.requestPermission();
       if (permission !== "granted") {
@@ -128,10 +128,15 @@
 
     } catch (error) {
       console.error("Error activando notificaciones:", error);
-      say(error && error.message
-        ? error.message
-        : "No se pudieron activar las notificaciones.");
-      button.textContent = originalText;
+      if ("Notification" in window && Notification.permission === "denied") {
+        button.textContent = "Ya he permitido las notificaciones — Reintentar";
+        say("Las notificaciones están bloqueadas en Chrome. Abre ⋮ → Configuración → Configuración de sitios → Notificaciones → Masjid Al-Sunnah → Permitir. Vuelve a la aplicación y pulsa «Ya he permitido las notificaciones — Reintentar». No hace falta cerrar sesión ni reinstalar la aplicación.");
+      } else {
+        say(error && error.message
+          ? error.message
+          : "No se pudieron activar las notificaciones.");
+        button.textContent = originalText;
+      }
     } finally {
       button.disabled = false;
     }
@@ -160,7 +165,8 @@
       if (!subscription) {
         button.textContent = "Activar notificaciones en este dispositivo";
         if (Notification.permission === "denied") {
-          say("Las notificaciones están bloqueadas para esta web. Permítelas en los ajustes del navegador o del dispositivo.", true);
+          button.textContent = "Permitir en Chrome y volver a intentar";
+          say("Chrome está bloqueando las notificaciones. Abre ⋮ → Configuración → Configuración de sitios → Notificaciones → Masjid Al-Sunnah → Permitir. Al volver, pulsa el botón para terminar el registro.");
         } else {
           say("Al activar los avisos una vez, este dispositivo quedará registrado y se sincronizará automáticamente en los próximos accesos.");
         }
@@ -188,6 +194,17 @@
       say(error?.message || "No se pudo registrar este dispositivo. Vuelve a activar las notificaciones.", true);
     }
   }
+
+  // Al regresar de los ajustes del navegador, informar si el permiso ya cambió.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !("Notification" in window)) return;
+    if (Notification.permission === "granted" && !window.__ALS_PUSH_SUBSCRIBED__) {
+      button.textContent = "Finalizar activación de notificaciones";
+      say("¡Permiso concedido! Pulsa el botón para registrar este dispositivo y completar Push.");
+    } else if (Notification.permission === "denied") {
+      button.textContent = "Permitir en Chrome y volver a intentar";
+    }
+  });
 
   window.disableAlsPushForCurrentUser = async function() {
     try {
