@@ -164,6 +164,37 @@
     }
   }
 
+  async function reproducirAleya(surah, ayah) {
+    detenerAudio();
+    const recitador = localStorage.getItem('als_mushaf_reciter') || 'ar.alafasy';
+    try {
+      const dato = await consultar(
+        `${API}/ayah/${surah}:${ayah}/${encodeURIComponent(recitador)}`
+      );
+      if (!dato?.audio) throw new Error('Audio no disponible');
+      const audio = new Audio(dato.audio);
+      audioActual = audio;
+      audio.addEventListener('ended', () => {
+        if (audioActual === audio) audioActual = null;
+      }, { once: true });
+      await audio.play();
+      return true;
+    } catch (error) {
+      if (audioActual) audioActual = null;
+      console.error('Error reproduciendo aleya:', error);
+      alert(t('No se pudo reproducir esta aleya.'));
+      return false;
+    }
+  }
+
+  window.ALS_MUSHAF_AUDIO = {
+    playAyah: reproducirAleya,
+    stop: detenerAudio,
+    setReciter(value) {
+      localStorage.setItem('als_mushaf_reciter', value);
+    }
+  };
+
   function crearModal() {
     $('als-ayah-modal')?.remove();
 
@@ -258,20 +289,8 @@
 
       const reproducir = crearElemento('button', '▶ Reproducir');
       reproducir.type = 'button';
-      reproducir.onclick = async () => {
-        try {
-          detenerAudio();
-          const dato = await consultar(
-            `${API}/ayah/${surah}:${ayah}/${encodeURIComponent(recitadorActual)}`
-          );
-          if (!dato?.audio) throw new Error('Audio no disponible');
-
-          audioActual = new Audio(dato.audio);
-          await audioActual.play();
-        } catch (error) {
-          console.error(error);
-          alert(t('No se pudo reproducir esta aleya.'));
-        }
+      reproducir.onclick = () => {
+        window.ALS_MUSHAF_AUDIO.playAyah(surah, ayah);
       };
 
       const parar = crearElemento('button', '■ Detener');
