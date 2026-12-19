@@ -1132,9 +1132,21 @@ test("el Service Worker reemplaza notificaciones repetidas sin volver a avisar",
   assert.match(sw, /tag: data\.tag/);
 });
 
-test("el catálogo de Adhan incluye voces nuevas y atribuciones de las fuentes", () => {
+test("el catálogo de Adhan incluye diez voces, persistencia y atribuciones", () => {
   const audio = read("adhan-audio.js");
   const html = read("index.html");
+  const settings = read("prayer-notification-settings.js");
+  const migration = read("supabase/migrations/20261219180000_expand_adhan_voice_catalog.sql");
+  for (const voice of [
+    "ahmad_alnafees", "hafiz_mustafa", "mishary_dubai", "mishary_alafasy",
+    "mansour_zahrani", "ahmed_al_imadi", "majed_al_hamathani",
+    "mokhtar_hadj_slimane", "nasser_al_qatami", "aaqib_azeez"
+  ]) {
+    assert.ok(audio.includes(voice), "Falta la voz " + voice + " en el reproductor");
+    assert.ok(html.includes(voice), "Falta la voz " + voice + " en el selector");
+    assert.ok(settings.includes(voice), "No se puede guardar la voz " + voice);
+    assert.ok(migration.includes(voice), "La base de datos no admite " + voice);
+  }
   assert.match(audio, /Ahmed al-Imadi/);
   assert.match(audio, /Majed al-Hamathani/);
   assert.match(audio, /Mokhtar Hadj Slimane/);
@@ -1142,6 +1154,7 @@ test("el catálogo de Adhan incluye voces nuevas y atribuciones de las fuentes",
   assert.match(audio, /Aaqib Azeez/);
   assert.match(html, /Public Domain Mark 1\.0/);
   assert.match(html, /CC BY-SA 4\.0/);
+  assert.match(migration, /prayer_notification_settings_voice_check/);
 });
 
 test("el reproductor del adhan no fuerza CORS en los audios normales y dispone de respaldo", () => {
