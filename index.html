@@ -116,10 +116,20 @@
   window.addEventListener("error", event => {
     if (event.target && event.target !== window) {
       const target = event.target;
-      save("javascript_error", "No se pudo cargar un recurso: " + (target.src || target.href || target.tagName), target.src || target.href, null, null, "");
+      const isResource = target instanceof HTMLScriptElement ||
+        target instanceof HTMLImageElement ||
+        target instanceof HTMLIFrameElement ||
+        target instanceof HTMLAudioElement ||
+        target instanceof HTMLVideoElement ||
+        target instanceof HTMLSourceElement ||
+        (target instanceof HTMLLinkElement && /^(stylesheet|icon|preload|modulepreload)$/i.test(target.rel || ""));
+      if (!isResource) return;
+      const url = target.currentSrc || target.src || target.href || "";
+      if (!url) return;
+      save("resource_load_error", "No se pudo cargar un recurso: " + url, url, null, null, "");
       return;
     }
-    save("javascript_error", event.message, event.filename, event.lineno, event.colno, event.error?.stack || "");
+    if (event.message) save("javascript_error", event.message, event.filename, event.lineno, event.colno, event.error?.stack || "");
   }, true);
   window.addEventListener("unhandledrejection", event => {
     const reason = event.reason;
@@ -268,7 +278,7 @@ $("resetTasbih").onclick=()=>{if(confirm("¿Reiniciar el contador?")){tasbih.cou
 renderTasbih();
 
 function dailyData(){let d=store.get("daily",{});if(d.date!==todayKey())d={date:todayKey(),done:{}};return d}
-function renderPrayerChecks(){let d=dailyData();$("prayerChecklist").innerHTML="";salahNames.forEach(n=>{let label=document.createElement("label");label.className="rank";let left=document.createElement("span");left.textContent=n;let input=document.createElement("input");input.type="checkbox";input.checked=!!d.done[n];input.onchange=()=>{let x=dailyData();x.done[n]=input.checked;store.set("daily",x);renderPrayerChecks()};label.append(left,input);$("prayerChecklist").append(label)});let count=salahNames.filter(n=>d.done[n]).length;$("dailyProgress").style.width=(count/5*100)+"%";$("dailySummary").textContent=`${count} de 5 rezos registrados hoy. Este registro se sincroniza con tu cuenta cuando hay conexión.`}
+function renderPrayerChecks(){const list=$("prayerChecklist"),progress=$("dailyProgress"),summary=$("dailySummary");if(!list||!progress||!summary)return;const d=dailyData();list.replaceChildren();salahNames.forEach(n=>{const label=document.createElement("label");label.className="rank";const left=document.createElement("span");left.textContent=n;const input=document.createElement("input");input.type="checkbox";input.checked=!!d.done[n];input.onchange=()=>{const x=dailyData();x.done[n]=input.checked;store.set("daily",x);renderPrayerChecks()};label.append(left,input);list.append(label)});const count=salahNames.filter(n=>d.done[n]).length;progress.style.width=(count/5*100)+"%";summary.textContent=`${count} de 5 rezos registrados hoy. Este registro se sincroniza con tu cuenta cuando hay conexión.`}
 function renderPodiums(){const members=store.get("members",[]);const draw=(id,key,unit)=>{const box=$(id);box.innerHTML="";if(!Array.isArray(members)||members.length===0){const empty=document.createElement("div");empty.className="rank-empty";empty.textContent="No hay actividad registrada en esta categoría. Cuando se registren datos compartidos, aparecerán aquí los miembros y sus resultados.";box.append(empty);return}const sorted=[...members].sort((a,b)=>(Number(b[key])||0)-(Number(a[key])||0));sorted.forEach((m,i)=>{const name=[m.firstName,m.lastName].filter(Boolean).join(" ")||m.fullName||m.name||"Miembro";const row=document.createElement("div");row.className="rank-row"+(i===0?" first":i===1?" second":i===2?" third":"");const pos=document.createElement("div");pos.className="rank-number";pos.textContent=String(i+1);const person=document.createElement("div");person.className="rank-person";const strong=document.createElement("strong");strong.textContent=name+(i===0?" 👑":i===1?" 🥈":i===2?" 🥉":"");const small=document.createElement("small");small.textContent=i===0?"Primer puesto":i===1?"Segundo puesto":i===2?"Tercer puesto":"Participante";person.append(strong,small);const score=document.createElement("span");score.className="rank-score";score.textContent=`${Number(m[key])||0} ${unit}`;row.append(pos,person,score);box.append(row)})};draw("attendancePodium","visits","visitas");draw("prayerPodium","prayers","rezos");draw("tasbihPodium","tasbih","repeticiones")}
 
 
