@@ -13,12 +13,6 @@
   "lang": "es",
   "icons": [
     {
-      "src": "logo-alsunnah.jpg",
-      "sizes": "1332x1000",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
       "src": "logo-alsunnah.svg",
       "sizes": "any",
       "type": "image/svg+xml",
