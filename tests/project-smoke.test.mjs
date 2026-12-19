@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261220-member-titles1/);
+  assert.match(html, /auth-mezquita\.js\?v=20261220-member-titles2/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -219,7 +219,7 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(!forum.includes("async function loadAnnouncements"));
   assert.ok(!forum.includes("async function loadEvents"));
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
-  assert.ok(html.includes("comunidad-foro.js?v=20261218-whatsapp-chat1"));
+  assert.ok(html.includes("comunidad-foro.js?v=20261220-member-titles2"));
   assert.ok(sw.includes("./comunidad-foro.js?v=20261218-whatsapp-chat1"));
   assert.match(sw, /const CACHE = "masjid-al-sunnah-shell-v[0-9]+";/);
 });
