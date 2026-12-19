@@ -361,7 +361,7 @@
     }
   }
 
-  document.addEventListener('als:mushaf-page-ready', event => {
+  window.addEventListener('als:mushaf-page-ready', event => {
     const detail = event.detail || {};
     pageNow = Number(detail.page) || 1;
     activeVector = detail.vector || null;
