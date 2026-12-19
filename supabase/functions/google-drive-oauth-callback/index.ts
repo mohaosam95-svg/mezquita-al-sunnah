@@ -2,7 +2,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const target="https://mezquita-al-sunnah-control.vercel.app/conexiones.html";
 const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5"];
-const EXPOSED_KEY="ps9DXO/JGHvywggxoYKPmwVNUfHqcLMYZD98TWgnydQ=";
 const go=(status:string,slot?:number,msg?:string)=>{const u=new URL(target);u.searchParams.set("drive_oauth",status);if(slot)u.searchParams.set("drive_slot",String(slot));if(msg)u.searchParams.set("drive_message",msg.slice(0,160));return Response.redirect(u.toString(),303)};
 const dec=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=(b:Uint8Array)=>btoa(String.fromCharCode(...b));
 Deno.serve(async req=>{
@@ -11,7 +10,7 @@ Deno.serve(async req=>{
   if(u.searchParams.has("error"))return go("error",undefined,"Google canceló o rechazó el acceso.");
   if(!code||!state)return new Response("Faltan parámetros OAuth.",{status:400});
   const admin=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const {data:raw,error:keyError}=await admin.rpc("get_google_drive_encryption_key");if(keyError||typeof raw!=="string")throw new Error("No se pudo recuperar la clave segura de cifrado desde Supabase Vault.");if(raw===EXPOSED_KEY)throw new Error("La clave de cifrado de Drive no es segura. Rótala antes de conectar cuentas.");
+  const {data:raw,error:keyError}=await admin.rpc("get_google_drive_encryption_key");if(keyError||typeof raw!=="string")throw new Error("No se pudo recuperar la clave segura de cifrado desde Supabase Vault.");
   const {data:st,error:se}=await admin.from("google_drive_oauth_states").select("provider,expires_at,consumed_at").eq("state",state).maybeSingle();
   if(se||!st||st.consumed_at||Date.parse(st.expires_at)<Date.now())return new Response("Estado OAuth no válido o caducado. Inicia de nuevo desde el panel.",{status:400});
   const {data:claimed,error:ce}=await admin.from("google_drive_oauth_states").update({consumed_at:new Date().toISOString()}).eq("state",state).is("consumed_at",null).select("provider").maybeSingle();
