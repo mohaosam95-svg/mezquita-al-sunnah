@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261220-member-titles3/);
+  assert.match(html, /auth-mezquita\.js\?v=20261220-member-titles4/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -608,9 +608,9 @@ test("la identidad Masjid Al-Sunnah usa el emblema de arcos y el selector de idi
   const icon = read("icon.svg");
   assert.match(html, /<h1>Masjid Al-Sunnah<\/h1>/);
   assert.match(html, /id="language" class="header-language als-language"/);
-  assert.match(html, /src="https:\/\/yt3.googleusercontent.com\//);
+  assert.match(html, /src="logo-alsunnah\.jpg"/);
   assert.match(html, /Comprobando tu sesión/);
-  assert.match(auth, /src="https:\/\/yt3.googleusercontent.com\//);
+  assert.match(auth, /src="logo-alsunnah\.jpg"/);
   assert.match(manifest, /"name": "Masjid Al-Sunnah"/);
   assert.match(icon, /viewBox="0 0 512 512"/);
   assert.doesNotMatch(icon, /الجمعية|السنة/);
@@ -875,9 +875,8 @@ test("la identidad visual usa el emblema oficial sin texto y conserva los colore
   const icon = read("icon.svg");
   const sw = read("sw.js");
   assert.ok(html.includes("logo-alsunnah.svg"));
-  assert.ok(logo.includes("#d9ad36"));
-  assert.ok(logo.includes("#17834a"));
-  assert.ok(logo.includes("#647f91"));
+  assert.ok(logo.includes("data:image/jpeg;base64,"));
+  assert.ok(logo.includes('aria-label="Logotipo de Masjid Al-Sunnah"'));
   assert.ok(!logo.includes("<text"));
   assert.ok(icon.includes('viewBox="0 0 512 512"'));
   assert.ok(sw.includes("logo-alsunnah.svg"));
@@ -886,8 +885,8 @@ test("la identidad visual usa el emblema oficial sin texto y conserva los colore
 
 test("el creciente del emblema queda separado del arco verde", () => {
   const logo = read("logo-alsunnah.svg");
-  assert.ok(logo.includes("C307 103 285 148 256 148"));
-  assert.ok(logo.includes("C95 225 190 182 256 182"));
+  assert.ok(logo.includes('<image x="32" y="88" width="448" height="336"'));
+  assert.ok(logo.includes("data:image/jpeg;base64,"));
 });
 
 
@@ -1138,9 +1137,10 @@ test("la PWA mantiene todos sus scripts locales precargados y los iconos para An
     .map(item => item[1])
     .filter(src => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
   for (const src of scripts) assert.ok(files.includes("./" + src), "Falta precargar: " + src);
-  assert.match(manifest, /icon-192\.png/);
-  assert.match(manifest, /icon-512\.png/);
-  assert.match(html, /apple-touch-icon" href="icon-192\.png"/);
+  assert.ok(manifest.icons.some(icon => icon.src === "logo-alsunnah.svg" && icon.sizes === "512x512"));
+  assert.ok(manifest.icons.some(icon => icon.src === "splash-icon.svg" && icon.sizes === "512x512"));
+  assert.ok(manifest.icons.some(icon => icon.src === "logo-alsunnah.jpg"));
+  assert.match(html, /apple-touch-icon" href="logo-alsunnah\.jpg"/);
 });
 
 test("la RPC de asistencia GPS solo puede ejecutarse con sesión autenticada", () => {
