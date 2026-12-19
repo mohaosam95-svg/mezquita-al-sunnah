@@ -146,6 +146,7 @@
         <button data-go="visit"><span class="ico">📍</span><span><b>Registrar mi visita</b><small>Confirma tu llegada a la mezquita</small></span></button>
         <button data-go="qibla"><span class="ico">🧭</span><span><b>Qibla</b><small>Dirección hacia La Meca</small></span></button>
         <button data-go="quran"><span class="ico">📖</span><span><b>Corán</b><small>Lectura y recursos</small></span></button>
+        <button data-go="library"><span class="ico">📚</span><span><b>Biblioteca</b><small>Libros y lecturas islámicas</small></span></button>
         <button data-go="adhkar"><span class="ico">🤲</span><span><b>Adhkar</b><small>Recuerdos y súplicas</small></span></button>
         <button data-go="community"><span class="ico">👥</span><span><b>Comunidad y miembros</b><small>Foro, perfiles y anuncios</small></span></button>
         <button data-go="settings"><span class="ico">⚙️</span><span><b>Ajustes</b><small>Ubicación y notificaciones</small></span></button>
@@ -196,6 +197,18 @@
     </section>
 
     <section id="community" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>👥 Comunidad y miembros</h3><p>Consulta los perfiles de los miembros, sus responsabilidades y sus insignias.</p><p class="muted">El foro, los avisos, los eventos y los recitadores tienen secciones independientes.</p></div></section>
+    <section id="library" class="view">
+      <button class="back" data-go="home">← Inicio</button>
+      <div class="card">
+        <h3>📚 Biblioteca islámica</h3>
+        <p class="muted">Libros y materiales de lectura de Masjid Al-Sunnah.</p>
+        <article class="card" style="margin:12px 0 0">
+          <div class="row"><h3 style="margin:0">Ikhtisar al-Qur’an</h3><span class="badge">1.er libro</span></div>
+          <p class="muted">Primer título de la biblioteca.</p>
+          <p id="libraryBookStatus" class="notice">El archivo del libro todavía no está incorporado. En cuanto se añada el PDF o el documento autorizado, podrás abrirlo y leerlo desde aquí.</p>
+        </article>
+      </div>
+    </section>
     <section id="qibla" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>🧭 Qibla</h3><p>La dirección exacta requiere obtener la ubicación del dispositivo y, para brújula en directo, acceso a sus sensores.</p><button class="btn" id="qiblaGps">Calcular desde mi ubicación</button><p id="qiblaResult" class="muted"></p></div></section>
     <section id="quran" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>📖 Corán</h3><p>Abre el Mushaf para leer el Corán, cambiar las opciones de lectura y registrar tu progreso.</p></div></section>
     <section id="adhkar" class="view"><button class="back" data-go="home">← Inicio</button><div class="card"><h3>🤲 Adhkar</h3><p>Consulta los adhkar disponibles, utiliza el contador y personaliza su presentación desde Ajustes.</p></div></section>
