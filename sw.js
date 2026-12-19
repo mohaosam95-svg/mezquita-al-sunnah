@@ -1,11 +1,11 @@
-const CACHE = "masjid-al-sunnah-shell-v118";
+const CACHE = "masjid-al-sunnah-shell-v119";
 const FILES = [
   "./",
   "./index.html",
   "./estadisticas-privadas.html",
   "./panel-estadisticas.js?v=20261219-drive-oauth1",
   "./pwa-install.js?v=20261219-install4",
-  "./first-run-setup.js?v=20261220-guided1",
+  "./first-run-setup.js?v=20261220-guided2",
   "./manifest.json?v=20261220-brand5",
   "./icon.svg",
   "./icon-192.png",
@@ -33,7 +33,7 @@ const FILES = [
   "./quran-mushaf.js?v=20261219-reader3",
   "./quran-mushaf-interacciones.js?v=20261219-audio2",
   "./quran-mushaf-enhancements.js?v=20261219-audio2",
-  "./admin-herramientas.js?v=20261220-account-manager1",
+  "./admin-herramientas.js?v=20261220-account-manager2",
   "./admin-audit-control.js?v=20261218-audit-control1",
   "./roles-insignias.js?v=20261219-add-community-role1",
   "",
