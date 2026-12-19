@@ -1,9 +1,9 @@
-const CACHE = "masjid-al-sunnah-shell-v138";
+const CACHE = "masjid-al-sunnah-shell-v139";
 const FILES = [
   "./",
   "./index.html",
   "./estadisticas-privadas.html",
-  "./panel-estadisticas.js?v=20261219-drive-oauth1",
+  "./panel-estadisticas.js?v=20261220-push-dashboard1",
   "./pwa-install.js?v=20261219-install4",
   "./first-run-setup.js?v=20261220-guided2",
   "./manifest.json?v=20261220-brand7",
@@ -39,7 +39,7 @@ const FILES = [
   "./admin-audit-control.js?v=20261218-audit-control1",
   "./roles-insignias.js?v=20261219-add-community-role1",
   "",
-  "./ajustes-categorias-v2.js?v=20261218-settings-fix6",
+  "./ajustes-categorias-v2.js?v=20261220-fullscreen-settings1",
   "./push-client.js?v=20261220-push-permission-help1",
   "./prayer-notification-settings.js?v=20261219-adhanvoices2",
   "./adhan-audio.js?v=20261219-nativebutton1",
