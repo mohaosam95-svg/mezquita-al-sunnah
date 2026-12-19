@@ -107,10 +107,20 @@
     return img;
   }
 
-  function nameOf(p) {
+  function baseNameOf(p) {
     return p.display_name ||
       [p.first_name,p.last_name].filter(Boolean).join(" ") ||
       p.full_name || "Miembro";
+  }
+
+  function nameOf(p) {
+    const roles = new Set(p.communityRoles || []);
+    const imam = roles.has("imam"), teacher = roles.has("teacher");
+    const language = localStorage.getItem("alsunnah_language") || "es";
+    const base = language === "ar" && p.display_name_ar ? p.display_name_ar : baseNameOf(p);
+    if (!imam && !teacher) return base;
+    if (language === "ar") return (imam ? "الإمام " : "الأستاذ ") + base;
+    return "Sr. " + base;
   }
 
   function profileId(p) {
@@ -136,7 +146,7 @@
 
     const [profileResult, scoreResult] = await Promise.all([
       client.from("profiles")
-        .select("id,first_name,last_name,display_name,avatar_url,role")
+        .select("id,first_name,last_name,display_name,display_name_ar,avatar_url,role")
         .order("first_name",{ascending:true}),
       client.rpc(metric.rpc,{p_period:selectedPeriod})
     ]);
@@ -145,6 +155,18 @@
     if (scoreResult.error) throw scoreResult.error;
 
     const profiles = profileResult.data || [];
+    const ids = profiles.map(profile => profile.id);
+    if (ids.length) {
+      const {data: roleRows, error: roleError} = await client.from("community_member_roles")
+        .select("user_id,role_slug").in("user_id",ids).in("role_slug",["imam","teacher"]);
+      if (roleError) console.warn("No se pudieron cargar tratamientos de clasificación:",roleError.message);
+      const rolesByMember = new Map();
+      (roleRows || []).forEach(role => {
+        if (!rolesByMember.has(role.user_id)) rolesByMember.set(role.user_id,[]);
+        rolesByMember.get(role.user_id).push(role.role_slug);
+      });
+      profiles.forEach(profile => { profile.communityRoles = rolesByMember.get(profile.id) || []; });
+    }
     const rows = scoreResult.data || [];
     const byId = new Map();
 
@@ -157,7 +179,7 @@
       const row = byId.get(String(p.id)) ||
         rows.find(r =>
           r.display_name &&
-          r.display_name === nameOf(p)
+          r.display_name === baseNameOf(p)
         );
       return {...p,score:scoreOf(row,metric)};
     }).sort((a,b) =>
