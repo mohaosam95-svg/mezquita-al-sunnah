@@ -724,11 +724,11 @@
         display:flex;
         align-items:flex-end;
         justify-content:center;
-        background:#000b;
+        background:rgba(0,0,0,.10);
       }
       .als-ayah-panel {
         width:min(760px,100%);
-        max-height:90dvh;
+        max-height:58dvh;
         overflow-y:auto;
         box-sizing:border-box;
         padding:22px 18px calc(28px + env(safe-area-inset-bottom));
