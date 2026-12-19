@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v74";
+const CACHE = "masjid-al-sunnah-shell-v75";
 const FILES = [
   "./",
   "./index.html",
@@ -128,8 +128,8 @@ self.addEventListener("push", event => {
   const title = data.title || "Masjid Al-Sunnah";
   const options = {
     body: data.body || "Tienes una nueva notificación.",
-    icon: "./icon.svg",
-    badge: "./icon.svg",
+    icon: "./logo-alsunnah.svg",
+    badge: "./logo-alsunnah.svg",
     data: {
       url: data.url || "./"
     },
