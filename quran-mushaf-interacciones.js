@@ -702,12 +702,14 @@
         margin:0!important;
       }
       #als-mushaf-home {
-        top:16px!important;
+        bottom:18px!important;
         left:14px!important;
+        top:auto!important;
       }
       #als-mushaf-settings {
-        top:16px!important;
+        bottom:18px!important;
         right:14px!important;
+        top:auto!important;
       }
       #als-mushaf-marcador-pagina {
         bottom:18px!important;
