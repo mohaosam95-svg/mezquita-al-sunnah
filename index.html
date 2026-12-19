@@ -142,7 +142,6 @@
       <div class="card"><h3>Servicios de la mezquita</h3><div class="menu">
         <button data-go="visit"><span class="ico">📍</span><span><b>Registrar mi visita</b><small>Confirma tu llegada a la mezquita</small></span></button>
         <button data-go="community"><span class="ico">👥</span><span><b>Comunidad y miembros</b><small>Foro, perfiles y anuncios</small></span></button>
-        <button data-go="monthly"><span class="ico">🗓️</span><span><b>Tabla mensual de rezos</b><small>Calendario mensual en formato A4</small></span></button>
         <button data-go="tasbih"><span class="ico">📿</span><span><b>Tasbih</b><small>Elige tu dhikr y tu objetivo</small></span></button>
         <button data-go="prayers"><span class="ico">🕌</span><span><b>Mis rezos</b><small>Registro personal diario</small></span></button>
         <button data-go="podiums"><span class="ico">🏆</span><span><b>Podios</b><small>Asistencia, rezos y Tasbih</small></span></button>
@@ -156,12 +155,8 @@
     </section>
 
     <section id="monthly" class="view">
-      <button class="back" data-go="home">← Inicio</button>
-      <div class="card">
-        <h3>🗓️ Tabla mensual de rezos</h3>
-        <p class="muted">Genera la tabla mensual A4 del proyecto فاعل الصلاة. Selecciona ciudad, mes, año y método de cálculo; después podrás descargarla en PDF o PNG.</p>
-        <iframe title="Generador de tabla mensual de rezos A4" src="./tabla-mensual.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:760px;border:0;border-radius:12px;background:#fff"></iframe>
-      </div>
+      <button class="back" data-go="prayers">← Volver a Rezos</button>
+      <iframe title="Tabla mensual de rezos" src="./tabla-mensual.html?v=20261219-simple1" loading="lazy" style="display:block;width:100%;height:calc(100vh - 150px);min-height:760px;border:0;border-radius:12px;background:#e2e8f0"></iframe>
     </section>
     <section id="tasbih" class="view">
       <button class="back" data-go="home">← Inicio</button><div class="card tasbih-panel">
@@ -179,7 +174,7 @@
     </section>
 
     <section id="prayers" class="view">
-      <button class="back" data-go="home">← Inicio</button><div class="card"><h3>🕌 Mis rezos de hoy</h3><p class="muted">Marca las oraciones que hayas realizado. El registro se sincroniza con tu cuenta cuando hay conexión.</p><div id="prayerChecklist"></div><div class="progress"><i id="dailyProgress"></i></div><p id="dailySummary" class="muted"></p></div>
+      <button class="back" data-go="home">← Inicio</button><div class="card"><button class="btn" type="button" data-go="monthly">🗓️ Tabla de rezos mensual</button></div><div class="card"><h3>🕌 Mis rezos de hoy</h3><p class="muted">Marca las oraciones que hayas realizado. El registro se sincroniza con tu cuenta cuando hay conexión.</p><div id="prayerChecklist"></div><div class="progress"><i id="dailyProgress"></i></div><p id="dailySummary" class="muted"></p></div>
     </section>
 
     <section id="podiums" class="view">
@@ -392,13 +387,22 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 (() => {
   const frame = document.querySelector('#monthly iframe');
   const selector = document.getElementById('language');
-  const sendLanguage = () => {
+  const sendConfig = () => {
     const language = selector?.value || localStorage.getItem('alsunnah_language') || 'es';
-    frame?.contentWindow?.postMessage({type:'als-set-language',language},location.origin);
+    const city = document.getElementById('city')?.value || 'Valdepeñas';
+    const lat = Number(document.getElementById('lat')?.value);
+    const lon = Number(document.getElementById('lon')?.value);
+    const method = document.getElementById('method')?.value || '3';
+    frame?.contentWindow?.postMessage({type:'als-monthly-config',language,city,country:'Spain',lat,lon,method},location.origin);
   };
-  frame?.addEventListener('load',sendLanguage);
-  selector?.addEventListener('change',sendLanguage);
-  window.addEventListener('als:language-changed',sendLanguage);
+  frame?.addEventListener('load',sendConfig);
+  selector?.addEventListener('change',sendConfig);
+  ['city','lat','lon','method'].forEach(id => document.getElementById(id)?.addEventListener('change',sendConfig));
+  window.addEventListener('als:language-changed',sendConfig);
+  window.addEventListener('als:prayer-times-updated',sendConfig);
+  document.addEventListener('click',event => {
+    if(event.target.closest('[data-go="monthly"]')) sendConfig();
+  });
 })();
 </script>
 
