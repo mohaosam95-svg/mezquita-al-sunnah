@@ -55,10 +55,14 @@ async function refresh(){
  const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio").order("first_name");
  const list=$("alsrList");list.replaceChildren();
  if(error){list.append(el("p","alsr-status","No se pudieron cargar los recitadores."));console.error(error);return}
- const {data:roleRows, error:roleError}=await ctx.c.from("community_member_roles").select("user_id,role_slug").eq("role_slug","recitador");\n if(roleError){list.append(el("p","alsr-status","No se pudieron cargar los roles de recitador."));console.error(roleError);return}\n const reciterIds=new Set((roleRows||[]).map(r=>r.user_id));\n const reciters=(people||[]).filter(p=>reciterIds.has(p.id));\n const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
+ const {data:roleRows, error:roleError}=await ctx.c.from("community_member_roles").select("user_id,role_slug").eq("role_slug","recitador");
+ if(roleError){list.append(el("p","alsr-status","No se pudieron cargar los roles de recitador."));console.error(roleError);return}
+ const reciterIds=new Set((roleRows||[]).map(r=>r.user_id));
+ const reciters=(people||[]).filter(p=>reciterIds.has(p.id));
+ const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
  if(mError)console.error(mError);
- if(!people?.length)list.append(el("p","alsr-status","Todavía no hay recitadores. El administrador principal puede asignar el rol en Gestión de roles."));
- (people||[]).forEach(p=>{
+ if(!reciters.length)list.append(el("p","alsr-status","Todavía no hay recitadores."));
+ reciters.forEach(p=>{
   const card=el("article","alsr-card");
   const person=el("div","alsr-person");
   let avatar;
