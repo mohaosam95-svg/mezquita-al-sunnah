@@ -17,7 +17,7 @@ Deno.serve(async req=>{
    const admin=createClient(url,service);
    const {data:profile,error:pe}=await admin.from("profiles").select("role").eq("id",user.id).maybeSingle();if(pe)throw pe;
    if(profile?.role!=="superadmin"&&user.app_metadata?.role!=="superadmin")return out({error:"Solo la cuenta principal puede consultar la configuración de almacenamiento."},403,origin);
-   const rawKey=Deno.env.get("GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY")||"";
+   const {data:rawKey,error:keyError}=await admin.rpc("get_google_drive_encryption_key");if(keyError)throw keyError;
    let encryptionKeyValid=false;try{encryptionKeyValid=atob(rawKey).length===32}catch(_){}
    const config={
     client_id:!!Deno.env.get("GOOGLE_DRIVE_CLIENT_ID"),
@@ -43,7 +43,7 @@ Deno.serve(async req=>{
   if(profile?.role!=="superadmin"&&user.app_metadata?.role!=="superadmin")return out({error:"Solo la cuenta principal puede conectar el almacenamiento."},403,origin);
   const slot=Number((await req.json()).slot);if(!Number.isInteger(slot)||slot<1||slot>4)return out({error:"Cuenta no válida."},400,origin);
   const clientId=Deno.env.get("GOOGLE_DRIVE_CLIENT_ID"),redirect=Deno.env.get("GOOGLE_DRIVE_REDIRECT_URI");
-  if(Deno.env.get("GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY")===EXPOSED_KEY)return out({error:"La clave de cifrado anterior se compartió en el chat. Cámbiala en los secretos de Supabase antes de conectar cuentas."},503,origin);
+  const {data:encryptionKey,error:encryptionError}=await admin.rpc("get_google_drive_encryption_key");if(encryptionError||typeof encryptionKey!=="string")return out({error:"No se pudo recuperar la clave segura de cifrado desde Supabase Vault."},503,origin);if(encryptionKey===EXPOSED_KEY)return out({error:"La clave de cifrado anterior no es segura. Rótala antes de conectar cuentas."},503,origin);
   if(!clientId||!redirect)return out({error:"Falta configurar GOOGLE_DRIVE_CLIENT_ID y GOOGLE_DRIVE_REDIRECT_URI en los secretos de Supabase."},503,origin);
   const bytes=crypto.getRandomValues(new Uint8Array(32)),state=btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
   const {error:ie}=await admin.from("google_drive_oauth_states").insert({state,user_id:user.id,provider:providers[slot-1],expires_at:new Date(Date.now()+600000).toISOString()});if(ie)throw ie;
