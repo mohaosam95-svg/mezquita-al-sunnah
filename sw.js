@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v106";
+const CACHE = "masjid-al-sunnah-shell-v107";
 const FILES = [
   "./",
   "./index.html",
@@ -43,7 +43,7 @@ const FILES = [
   "./adhkar-preferences.js?v=20261218-layout2",
   "./comunidad-contenido.js?v=20261218-event-recipients1",
   "./community-polls.js?v=20261218-poll-attachments1",
-  "./notification-preferences.js?v=20261218-language-preferences4",
+  "./notification-preferences.js?v=20261219-accents1",
   "./settings-switches.js?v=20261218-ios1"
 ];
 
