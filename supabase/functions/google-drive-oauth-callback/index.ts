@@ -11,6 +11,7 @@ Deno.serve(async req=>{
   if(u.searchParams.has("error"))return go("error",undefined,"Google canceló o rechazó el acceso.");
   if(!code||!state)return new Response("Faltan parámetros OAuth.",{status:400});
   const admin=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const {data:raw,error:keyError}=await admin.rpc("get_google_drive_encryption_key");if(keyError||typeof raw!=="string")throw new Error("No se pudo recuperar la clave segura de cifrado desde Supabase Vault.");if(raw===EXPOSED_KEY)throw new Error("La clave de cifrado de Drive no es segura. Rótala antes de conectar cuentas.");
   const {data:st,error:se}=await admin.from("google_drive_oauth_states").select("provider,expires_at,consumed_at").eq("state",state).maybeSingle();
   if(se||!st||st.consumed_at||Date.parse(st.expires_at)<Date.now())return new Response("Estado OAuth no válido o caducado. Inicia de nuevo desde el panel.",{status:400});
   const {data:claimed,error:ce}=await admin.from("google_drive_oauth_states").update({consumed_at:new Date().toISOString()}).eq("state",state).is("consumed_at",null).select("provider").maybeSingle();
@@ -23,7 +24,7 @@ Deno.serve(async req=>{
   const [ur,ar]=await Promise.all([fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers}),fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress),storageQuota(limit,usage)",{headers})]);
   const info=await ur.json(),about=await ar.json();if(!ur.ok)throw new Error("No se pudo identificar la cuenta Google.");if(!ar.ok)throw new Error("No se pudo consultar la cuota Drive: "+(about.error?.message||"error API"));
   const accountEmail=String(info.email||about.user?.emailAddress||"").trim().toLowerCase();if(accountEmail==="mohaosam95@gmail.com")throw new Error("Esta cuenta está excluida del almacenamiento. Elige otra cuenta Google.");
-  const raw=Deno.env.get("GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY");if(!raw)throw new Error("Falta GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY en los secretos de Supabase.");if(raw===EXPOSED_KEY)throw new Error("La clave de cifrado anterior se compartió en el chat. Cámbiala en Supabase antes de conectar cuentas.");
+  
   const kb=dec(raw);if(kb.length!==32)throw new Error("La clave de cifrado debe ser Base64 de 32 bytes.");
   const key=await crypto.subtle.importKey("raw",kb,{name:"AES-GCM"},false,["encrypt"]),iv=crypto.getRandomValues(new Uint8Array(12));
   const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(token.refresh_token));
