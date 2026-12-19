@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),db=()=>window.mezquitaSupabase;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString("es-ES"):"—";
 const dayKey=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(d)};
-const state={user:null,root:false,members:[],visits:[],logs:[],access:[],devices:[],notices:[],deliveries:[],prayers:[],quran:[],quranSessions:[],tasbih:[],adhkar:[],errors:[],panelAccess:[],filtered:null};
+const state={user:null,root:false,members:[],visits:[],logs:[],access:[],devices:[],notices:[],deliveries:[],prayers:[],quran:[],quranSessions:[],tasbih:[],adhkar:[],errors:[],panelAccess:[],serviceHealth:[],filtered:null};
 function metric(label,value){const d=document.createElement("div");d.className="metric";d.innerHTML="<b>"+esc(value)+"</b><span>"+esc(label)+"</span>";return d}
 function memberName(m){return [m.first_name,m.last_name].filter(Boolean).join(" ")||m.display_name||"Miembro"}
 function count(rows){return rows.length}
@@ -52,7 +52,7 @@ function render(){
  $("prayer-notifications").innerHTML=state.prayerDeliveries.filter(x=>between(x.scheduled_at,from,to)).slice(0,100).map(x=>'<div class="row"><b>'+esc(x.prayer_name)+' · '+esc(x.alert_type)+'</b><div class="muted">'+date(x.scheduled_at)+' · '+esc(x.status)+' · '+(x.sent_at?"Aceptado: "+date(x.sent_at):esc(x.error||"Sin confirmación"))+'</div></div>').join("")||"No hay recordatorios en este periodo.";
  const errs=state.errors.filter(x=>between(x.created_at,from,to));
  const stale=state.devices.filter(x=>x.enabled&&(!x.last_seen_at||Date.now()-new Date(x.last_seen_at).getTime()>45*86400000)).length;
- $("alerts").innerHTML=(errs.length?errs.slice(0,50).map(x=>'<div class="row"><b>⚠ '+esc(x.event_type)+'</b><div>'+esc(x.message)+'</div><div class="muted">'+date(x.created_at)+' · '+esc(x.source_file||"")+'</div></div>').join(""):'<div class="row">No hay errores de navegador registrados en el periodo.</div>')+'<div class="row">'+(stale?'⚠ ':'✓ ')+'Dispositivos push activos sin actividad reciente (más de 45 días): '+stale+'</div><div class="muted">La disponibilidad de las funciones de servidor no tiene aún un monitor de latido independiente; esta sección muestra errores reportados por la aplicación y señales de dispositivos.</div>';
+ const serviceAlerts=state.serviceHealth.map(s=>{const stale=!s.last_run_at||Date.now()-new Date(s.last_run_at).getTime()>3*60*1000;const bad=!s.is_active||stale||s.last_status!=="succeeded";return '<div class="row">'+(bad?"⚠ ":"✓ ")+esc(s.job_name)+' · '+(s.is_active?"Activo":"DESACTIVADO")+' · Última ejecución: '+date(s.last_run_at)+' · Estado: '+esc(s.last_status||"Sin ejecuciones")+(s.last_message?" · "+esc(s.last_message):"")+"</div>" }).join("");\n $("alerts").innerHTML=serviceAlerts+(errs.length?errs.slice(0,50).map(x=>'<div class="row"><b>⚠ '+esc(x.event_type)+'</b><div>'+esc(x.message)+'</div><div class="muted">'+date(x.created_at)+' · '+esc(x.source_file||"")+'</div></div>').join(""):'<div class="row">No hay errores de navegador registrados en el periodo.</div>')+'<div class="row">'+(stale?'⚠ ':'✓ ')+'Dispositivos push activos sin actividad reciente (más de 45 días): '+stale+'</div><div class="muted">La disponibilidad de las funciones de servidor no tiene aún un monitor de latido independiente; esta sección muestra errores reportados por la aplicación y señales de dispositivos.</div>';
 }
 async function start(){
  const status=$("status"),client=db();if(!client){status.textContent="No se pudo iniciar la conexión.";return}
@@ -80,7 +80,7 @@ async function start(){
    ["errors",client.from("client_error_reports").select("id,user_id,created_at,event_type,message,source_file,line_number").order("created_at",{ascending:false}).limit(1000)],
    ["panelAccess",client.from("admin_panel_access").select("user_id,enabled,created_at").eq("enabled",true)]
   ];
-  const results=await Promise.all(requests.map(x=>x[1]));
+  const results=await Promise.all(requests.map(x=>x[1]));\n  const health=await client.rpc("get_private_stats_service_health");if(health.error){console.warn("Estado de servicios:",health.error.message);state.serviceHealth=[]}else state.serviceHealth=health.data||[];
   for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(requests[i][0]+": "+results[i].error.message);state[requests[i][0]]=results[i].data||[]}
   $("member-filter").addEventListener("input",render);
   $("apply-filter").onclick=render;
