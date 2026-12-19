@@ -270,6 +270,11 @@
     } catch { return true; }
   }
 
+  function locationPermissionGuided() {
+    try { return localStorage.getItem("als_location_permission_guided_v1") === "1"; }
+    catch { return false; }
+  }
+
   function setAutoStatus(text, error = false) {
     autoStatus.textContent = text;
     autoStatus.style.color = error ? "#a43b35" : "#496452";
@@ -301,8 +306,41 @@
     return null;
   }
 
+  window.alsRequestLocationPermission = function() {
+    return new Promise(resolve => {
+      if (!navigator.geolocation) {
+        const error = "Este dispositivo no ofrece servicios de ubicación.";
+        setAutoStatus(error, true);
+        resolve({ ok:false, error });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          try { localStorage.setItem("als_location_permission_guided_v1", "1"); } catch {}
+          setAutoStatus("Permiso de ubicación concedido. La aplicación solo comprobará la asistencia en la franja de oración correspondiente.");
+          window.dispatchEvent(new CustomEvent("als:location-permission-guided"));
+          void checkAutomaticAttendance();
+          resolve({ ok:true });
+        },
+        error => {
+          const message = error.code === 1
+            ? "No se concedió el permiso de ubicación. Puedes activarlo en los ajustes del dispositivo."
+            : error.code === 2 ? "No se pudo determinar la ubicación. Inténtalo en un lugar abierto."
+            : "El GPS tardó demasiado. Vuelve a intentarlo.";
+          setAutoStatus(message, true);
+          resolve({ ok:false, error:message });
+        },
+        { enableHighAccuracy:true, timeout:15000, maximumAge:0 }
+      );
+    });
+  };
+
   async function checkAutomaticAttendance() {
     if (!autoEnabled() || document.visibilityState !== "visible" || !navigator.geolocation || !db) return;
+    if (!locationPermissionGuided()) {
+      setAutoStatus("La asistencia automática está preparada. Concede el permiso desde el asistente inicial o al activar esta opción.");
+      return;
+    }
     let user;
     try { user = await getUser(); } catch { return; }
     const active = currentPrayerWindow();
@@ -394,7 +432,8 @@
     if (autoToggle.checked) {
       const active = currentPrayerWindow();
       if (active) autoAttempted.delete(active.key);
-      void checkAutomaticAttendance();
+      if (!locationPermissionGuided()) void window.alsRequestLocationPermission();
+      else void checkAutomaticAttendance();
     }
   });
 
