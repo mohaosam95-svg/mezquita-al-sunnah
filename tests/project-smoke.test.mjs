@@ -483,8 +483,9 @@ test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
 
 test("La biblioteca reconoce el rol comunitario recitador", () => {
   const source = read("recitadores.js");
-  assert.match(source, /\.in\("role",\["recitador","reciter"\]\)/);
-  assert.match(source, /recitador:"Recitador"/);
+  assert.match(source, /from\("community_member_roles"\)/);
+  assert.match(source, /\.eq\("role_slug","recitador"\)/);
+  assert.match(source, /filter\(p=>reciterIds\.has\(p\.id\)\)/);
 });
 
 
@@ -527,7 +528,7 @@ test("el superadministrador puede editar su rol comunitario sin perder el acceso
 
 test("la tarjeta de cada recitador muestra su fotografía de perfil y no depende del directorio de miembros", () => {
   const source = read("recitadores.js");
-  assert.match(source, /select\("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio,role"\)/);
+  assert.match(source, /select\("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio"\)/);
   assert.match(source, /avatar\.src=p\.avatar_url/);
   assert.match(source, /alsr-avatar-fallback/);
   assert.doesNotMatch(source, /querySelector\("\.member-directory"\)/);
@@ -664,8 +665,10 @@ test("los avisos programados usan su destino, y publicaciones/eventos muestran a
 test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () => {
   const roles = read("roles-insignias.js");
   const reciters = read("recitadores.js");
-  assert.match(roles, /canonicalRole\(memberRow\.role\) !== canonicalRole\(removeRole\.value\)/);
-  assert.match(reciters, /\.in\("role",\["recitador","reciter"\]\)/);
+  assert.match(roles, /\.from\("community_member_roles"\)/);
+  assert.match(roles, /filter\(x => x !== wanted\)/);
+  assert.match(roles, /admin_set_member_roles/);
+  assert.match(reciters, /\.eq\("role_slug","recitador"\)/);
 });
 
 test("la elección de género se oculta después de guardarse y el rol recitador tiene etiqueta canónica",()=>{const auth=read("auth-mezquita.js");assert.match(auth,/if \(profile\.gender === "unspecified"\)/);assert.match(auth,/profile\.gender === "male" \|\| profile\.gender === "female"/);assert.match(auth,/recitador: "Recitador"/);});
