@@ -257,7 +257,7 @@
   const autoStatus = $("gpsAutoStatus");
   const AUTO_KEY = "als_auto_adhan_attendance_v1";
   // Limita los intentos por franja y reintenta errores transitorios sin consultar
-  // continuamente la ubicación. La base de datos sigue siendo la autoridad ant duplicados.
+  // continuamente la ubicación. La base de datos sigue siendo la autoridad contra duplicados.
   const autoAttempted = new Map();
   const AUTO_MAX_ATTEMPTS = 18;
   const AUTO_RETRY_MS = 90_000;
