@@ -50,12 +50,12 @@ function build(section){
 async function refresh(){
  const section=$("reciters")||$("community");if(!section)return;
  const ctx=await context();if(!ctx)return;build(section);
- $("alsrUploadPanel").hidden=!ctx.admin;$("alsrRolesPanel").hidden=!ctx.root;
+ $("alsrUploadPanel").hidden=!ctx.admin;$("alsrRolesPanel").hidden=!ctx.admin;
  $("alsrForm").onsubmit=e=>upload(ctx,e);
- const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio,role").in("role",["recitador","reciter"]).order("first_name");
+ const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio").order("first_name");
  const list=$("alsrList");list.replaceChildren();
  if(error){list.append(el("p","alsr-status","No se pudieron cargar los recitadores."));console.error(error);return}
- const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
+ const {data:roleRows, error:roleError}=await ctx.c.from("community_member_roles").select("user_id,role_slug").eq("role_slug","recitador");\n if(roleError){list.append(el("p","alsr-status","No se pudieron cargar los roles de recitador."));console.error(roleError);return}\n const reciterIds=new Set((roleRows||[]).map(r=>r.user_id));\n const reciters=(people||[]).filter(p=>reciterIds.has(p.id));\n const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
  if(mError)console.error(mError);
  if(!people?.length)list.append(el("p","alsr-status","Todavía no hay recitadores. El administrador principal puede asignar el rol en Gestión de roles."));
  (people||[]).forEach(p=>{
@@ -82,21 +82,31 @@ async function refresh(){
   });list.append(card);
  });
  const select=$("alsrReciter");select.replaceChildren();
- (people||[]).forEach(p=>{const o=el("option","",name(p));o.value=p.id;select.append(o)});
+ reciters.forEach(p=>{const o=el("option","",name(p));o.value=p.id;select.append(o)});
  await loadRoles(ctx);
 }
 async function loadRoles(ctx){
- const box=$("alsrRoles");if(!ctx.root)return;
- const {data,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,role").order("first_name");box.replaceChildren();
- if(error){box.textContent="No se pudieron cargar los miembros.";return}
- const roles=["member","reciter","recitador","imam","teacher","volunteer","admin"],labels={member:"Miembro",reciter:"Recitador",recitador:"Recitador",imam:"Imam",teacher:"Profesor",volunteer:"Voluntario",admin:"Administrador"};
- (data||[]).filter(p=>p.id!==ctx.u.id).forEach(p=>{
-  const row=el("div","alsr-role-row");row.append(el("span","",name(p)));
-  const select=el("select");roles.forEach(r=>{const o=el("option","",labels[r]);o.value=r;select.append(o)});select.value=p.role||"member";
-  const save=el("button","alsr-btn","Guardar");save.type="button";const status=el("small","alsr-status","");
-  save.onclick=async()=>{save.disabled=true;status.textContent="Guardando...";const {error}=await ctx.c.rpc("admin_set_member_role",{p_user_id:p.id,p_role:select.value});save.disabled=false;if(error){status.textContent="Error: "+error.message;return}status.textContent="Rol actualizado.";await refresh()};
-  row.append(select,save,status);box.append(row);
- });
+ const box=$("alsrRoles");if(!ctx.admin)return;
+ Promise.all([
+  ctx.c.from("profiles").select("id,first_name,last_name,display_name,role").order("first_name"),
+  ctx.c.from("community_member_roles").select("user_id,role_slug"),
+  ctx.c.from("community_roles").select("slug,name").order("name")
+ ]).then(([mr,ar,cr])=>{
+  box.replaceChildren();
+  if(mr.error||ar.error||cr.error){box.textContent="No se pudieron cargar los miembros y roles.";return}
+  const options=[{slug:"recitador",name:"Recitador"},{slug:"imam",name:"Imam"},{slug:"teacher",name:"Profesor"},{slug:"volunteer",name:"Voluntario"},...(cr.data||[])];
+  const assigned=new Map();(ar.data||[]).forEach(r=>{if(!assigned.has(r.user_id))assigned.set(r.user_id,new Set());assigned.get(r.user_id).add(r.role_slug)});
+  (mr.data||[]).forEach(p=>{
+   const isRoot=p.id===ctx.u.id&&ctx.root,row=el("div","alsr-role-row");row.style.cssText="display:block;padding:12px 0";
+   row.append(el("strong","",name(p)+(p.role==="admin"||p.role==="superadmin"?" · Administrador":"")));
+   const checks=el("div");checks.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0";
+   const selected=assigned.get(p.id)||new Set();
+   options.forEach(r=>{const label=el("label");label.style.cssText="display:flex;align-items:center;gap:5px;font-weight:500";const input=el("input");input.type="checkbox";input.value=r.slug;input.checked=selected.has(r.slug);label.append(input,document.createTextNode(r.name));checks.append(label)});
+   const save=el("button","alsr-btn","Guardar roles");save.type="button";const status=el("small","alsr-status","");
+   save.onclick=async()=>{save.disabled=true;status.textContent="Guardando...";const chosen=[...checks.querySelectorAll("input:checked")].map(x=>x.value);const {error}=await ctx.c.rpc(isRoot?"admin_set_superadmin_own_community_roles":"admin_set_member_roles",isRoot?{p_roles:chosen}:{p_user_id:p.id,p_roles:chosen});save.disabled=false;if(error){status.textContent="Error: "+error.message;return}status.textContent="Roles actualizados.";await refresh()};
+   row.append(checks,save,status);box.append(row);
+  });
+ }).catch(e=>{box.textContent="Error: "+e.message});
 }
 async function upload(ctx,e){
  e.preventDefault();const status=$("alsrStatus"),form=$("alsrForm"),btn=form.querySelector("button[type=submit]");
