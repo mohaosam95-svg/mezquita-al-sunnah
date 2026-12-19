@@ -1061,3 +1061,19 @@ test("el panel de almacenamiento contempla dos cuentas personales independientes
   assert.match(migration, /google_secondary_file_id/);
   assert.doesNotMatch(html, /OneDrive empresarial/);
 });
+
+test("el panel trata cuatro Google Drive como un almacenamiento lógico repartido, sin duplicar archivos", () => {
+  const html = read("estadisticas-privadas.html");
+  const panel = read("panel-estadisticas.js");
+  const migration = read("supabase/migrations/20261219210000_four_drive_storage_pool.sql");
+  for (let i=1;i<=4;i++) assert.match(html,new RegExp("Google Drive "+i));
+  assert.match(html,/conjunto lógico de almacenamiento/);
+  assert.match(panel,/google_drive_1/);
+  assert.match(panel,/google_drive_4/);
+  assert.match(panel,/Capacidad conjunta conocida/);
+  assert.match(panel,/Espacio libre conjunto/);
+  assert.match(panel,/assigned_provider/);
+  assert.match(panel,/Cada archivo se asigna a una sola cuenta/);
+  assert.match(migration,/google_drive_4/);
+  assert.match(migration,/assigned_provider/);
+});
