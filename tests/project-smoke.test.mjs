@@ -799,6 +799,17 @@ test("los ajustes dependientes solo aparecen cuando su opción principal está a
   assert.match(prayerSettings,/node\.hidden=!active/);
   assert.match(adhkar,/sizeWrap\.hidden = prefs\.show_arabic === false/);
   assert.match(notification,/upsert\(\{user_id:data\.user\.id/);
+  assert.match(notification,/use_accents:true/);
+  assert.match(notification,/alsNotifAccents/);
+  assert.match(notification,/Spanish accent marks/);
+  const push=read("supabase/functions/push-notifications/index.ts");
+  const reminders=read("supabase/functions/prayer-reminders/index.ts");
+  const migration=read("supabase/migrations/20261219130000_notification_accent_preference.sql");
+  assert.match(push,/applyAccentPreference/);
+  assert.match(push,/pref\?\.use_accents !== false/);
+  assert.match(reminders,/use_accents,prayer_reminders/);
+  assert.match(reminders,/applyAccentPreference/);
+  assert.match(migration,/add column if not exists use_accents boolean not null default true/);
 });
 
 test("las imágenes del foro se optimizan antes de aplicar el máximo del almacenamiento",()=>{
