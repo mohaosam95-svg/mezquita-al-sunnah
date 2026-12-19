@@ -181,7 +181,14 @@
       ['ar.minshawi', 'Mohamed Al-Minshawi']
     ]);
     reciter.value = localStorage.getItem('als_mushaf_reciter') || 'ar.alafasy';
-    reciter.addEventListener('change', () => localStorage.setItem('als_mushaf_reciter', reciter.value));
+    reciter.addEventListener('change', () => {
+      window.ALS_MUSHAF_AUDIO?.setReciter(reciter.value);
+    });
+
+    const stopAudio = make('button', '■ Detener reproducción', 'als-mushaf-action');
+    stopAudio.type = 'button';
+    stopAudio.addEventListener('click', () => window.ALS_MUSHAF_AUDIO?.stop());
+    panel.appendChild(stopAudio);
 
     const nav = make('section', undefined, 'als-mushaf-section');
     nav.appendChild(make('h3', 'Navegar por el Mushaf'));
