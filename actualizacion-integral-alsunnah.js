@@ -1309,7 +1309,6 @@
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent || /^(SCRIPT|STYLE|TEXTAREA)$/i.test(parent.tagName)) continue;
-      if (parent.dataset.alsAutoTranslated === "1") continue;
 
       const previous = originals.get(node);
       const source = previous && node.nodeValue === previous.rendered
@@ -1320,10 +1319,8 @@
       if (translated) {
         const rendered = source.replace(key, translated);
         if (node.nodeValue !== rendered) node.nodeValue = rendered;
-        parent.dataset.alsDictionaryTranslated = lang;
         originals.set(node, {source, rendered});
       } else {
-        if (parent.dataset.alsDictionaryTranslated === lang) delete parent.dataset.alsDictionaryTranslated;
         originals.set(node, {source, rendered:source});
       }
     }
@@ -1377,8 +1374,8 @@
     localStorage.setItem("als_mushaf_language", lang);
     localStorage.setItem("als_idioma", lang);
     document.querySelectorAll(".als-language").forEach(s => s.value = lang);
-    translatePage();
     window.dispatchEvent(new CustomEvent("als:language-changed"));
+    translatePage();
 
     const client = window.mezquitaSupabase;
     if (!client) {
@@ -1484,8 +1481,8 @@
     }
 
     ensureLanguages();
-    translatePage();
     window.dispatchEvent(new CustomEvent("als:language-changed"));
+    translatePage();
   }
 
   function navigate(id) {
