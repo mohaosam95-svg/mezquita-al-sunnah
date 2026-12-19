@@ -27,7 +27,6 @@
     .g-title{text-align:center;color:#174c32;font-size:23px;font-weight:800}
     .g-arabic{font-family:serif;font-size:29px;text-align:center;direction:rtl;line-height:2}
     .g-muted{text-align:center;color:#718075;font-size:13px}
-    .g-tap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:176px;height:176px;margin:22px auto 8px;border:8px solid #d5b65c;border-radius:50%;background:radial-gradient(circle at 35% 25%,#24734c,#0a4d2c 72%);color:#fff;box-shadow:0 8px 22px #0a4d2c30,inset 0 0 0 2px #ffffff35;cursor:pointer;touch-action:manipulation}.g-tap:active{transform:scale(.97)}
     .g-count{font-size:48px;font-weight:850;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}.g-counter-label{font-size:10px;letter-spacing:.6px;color:#f5e8c4;text-align:center;padding:0 10px}
     .g-main-btn{background:#0a4d2c;color:white;border:0;border-radius:14px;padding:14px 18px;font-weight:700;width:100%;margin-top:8px}
     .g-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -78,102 +77,6 @@
       if (status) status.textContent = "No se pudo registrar esta repetición.";
     }
     return Promise.resolve(accepted);
-  }
-
-  function tasbihScreen() {
-    const section = $("tasbih");
-    if (!section) return;
-
-    section.innerHTML = `
-      <button class="back" data-go="home">← Inicio</button>
-      <div class="g-panel">
-        <div class="g-title">📿 Tasbih Al-Sunnah</div>
-        <div class="g-arabic" id="gDhikrArabic">${dhikr}</div>
-        <p class="g-muted" id="gDhikrMeaning">Glorificado sea Allah</p>
-        <div class="g-row"><span>Total acumulado</span><strong id="gTotal">${total}</strong></div>
-        <div class="g-row"><span>Esta vuelta</span><strong id="gRound">${count}</strong></div>
-        <label>Objetivo</label>
-        <select class="g-field" id="gGoal">
-          <option value="33">33 repeticiones</option>
-          <option value="34">34 repeticiones</option>
-          <option value="100" selected>100 repeticiones</option>
-          <option value="custom">Personalizado</option>
-        </select>
-        <input class="g-field" id="gCustom" type="number" min="1" placeholder="Objetivo personalizado" hidden>
-        <div class="g-controls">
-          <button id="gUndo">↶ Deshacer</button>
-          <button id="gReset">↻ Reiniciar</button>
-          <button id="gVibrate">📳 Vibración</button>
-        </div>
-        <label>Selecciona el dhikr</label>
-        <select class="g-field" id="gDhikr">
-          <option value="سُبْحَانَ اللَّهِ|Glorificado sea Allah">سُبْحَانَ اللَّهِ — Subhan Allah</option>
-          <option value="الْحَمْدُ لِلَّهِ|Alabado sea Allah">الْحَمْدُ لِلَّهِ — Alhamdulillah</option>
-          <option value="اللَّهُ أَكْبَرُ|Allah es el más grande">اللَّهُ أَكْبَرُ — Allahu Akbar</option>
-          <option value="أَسْتَغْفِرُ اللَّهَ|Pido perdón a Allah">أَسْتَغْفِرُ اللَّهَ — Astaghfirullah</option>
-          <option value="لَا إِلَٰهَ إِلَّا اللَّهُ|No hay divinidad excepto Allah">لَا إِلَٰهَ إِلَّا اللَّهُ — La ilaha illa Allah</option>
-          <option value="لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ|No hay fuerza ni poder sino en Allah">لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ</option>
-        </select>
-        <button class="g-tap" id="gTap" type="button" aria-label="Tocar el contador circular del Tasbih para contar">
-          <span class="g-count" id="gCount">${count}</span>
-          <span class="g-counter-label">TOCA PARA CONTAR</span>
-        </button>
-        <p class="g-status" id="gTasbihStatus" aria-live="polite">Los recuentos se guardan en este dispositivo y se sincronizan al iniciar sesión.</p>
-      </div>`;
-
-    const update = () => {
-      $("gCount").textContent = count;
-      $("gRound").textContent = count;
-      $("gTotal").textContent = total;
-      local.set("tasbih_count", count);
-      local.set("tasbih_total", total);
-    };
-
-    $("gTap").onclick = () => {
-      count++; total++;
-      local.set("tasbih_count", count);
-      local.set("tasbih_total", total);
-      if (vibration && navigator.vibrate) navigator.vibrate(25);
-      if (count === goal && navigator.vibrate) navigator.vibrate([100,50,100]);
-      syncTasbih(1);
-      update();
-    };
-    $("gUndo").onclick = () => {
-      if (count > 0) {
-        count--; total = Math.max(0,total-1);
-        syncTasbih(-1); update();
-      }
-    };
-    $("gReset").onclick = () => {
-      if (confirm("¿Reiniciar el contador de esta vuelta?")) {
-        const removed = count;
-        count = 0;
-        if (removed) {
-          total = Math.max(0,total-removed);
-          // La función RPC admite decrementos de una repetición.
-          for (let i=0;i<removed;i++) syncTasbih(-1);
-        }
-        update();
-      }
-    };
-    $("gVibrate").onclick = () => {
-      vibration = !vibration;
-      $("gVibrate").textContent = vibration ? "📳 Vibración" : "🔕 Sin vibración";
-    };
-    $("gGoal").onchange = e => {
-      $("gCustom").hidden = e.target.value !== "custom";
-      goal = e.target.value === "custom" ? Math.max(1,Number($("gCustom").value)||100) : Number(e.target.value);
-      update();
-    };
-    $("gCustom").onchange = e => { goal = Math.max(1,Number(e.target.value)||100); update(); };
-    $("gDhikr").onchange = e => {
-      const [arabic,meaning] = e.target.value.split("|");
-      dhikr = arabic;
-      $("gDhikrArabic").textContent = arabic;
-      $("gDhikrMeaning").textContent = meaning;
-      count = 0; local.set("tasbih_count",0); update();
-    };
-    update();
   }
 
   /* ---------------- REZOS ---------------- */
