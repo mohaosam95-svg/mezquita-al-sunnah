@@ -232,6 +232,47 @@
         margin: 12px 0;
       }
 
+      /* Cada categoría se abre como una pantalla independiente, sin obligar
+         al usuario a buscar el contenido más abajo en la página de ajustes. */
+      #als-settings-categories .als-settings-detail.active {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: block;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        background: var(--bg, #f3f6f3);
+        padding: max(14px, env(safe-area-inset-top)) 14px
+          calc(24px + env(safe-area-inset-bottom));
+      }
+
+      #als-settings-categories .als-back {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 10px 15px;
+        margin: 0 0 12px;
+        border: 1px solid var(--line, #dce5dd);
+        border-radius: 12px;
+        background: var(--card, #fff);
+        color: var(--green, #0a4d2c);
+        box-shadow: 0 2px 8px #123b1e12;
+      }
+
+      body.als-settings-open {
+        overflow: hidden;
+      }
+
+      #als-settings-categories .als-detail-title {
+        font-size: 21px;
+        margin: 8px 0 6px;
+      }
+
       @media (max-width: 480px) {
         #als-settings-categories .als-settings-nav {
           grid-template-columns: 1fr;
@@ -249,7 +290,7 @@
     const detail = create("div");
     detail.className = "als-settings-detail";
 
-    const back = create("button", "← Volver a los 7 ajustes", "btn secondary als-back");
+    const back = create("button", "← Atrás", "btn secondary als-back");
     back.type = "button";
     detail.append(back);
 
@@ -257,6 +298,7 @@
 
     function showHome() {
       detail.classList.remove("active");
+      document.body.classList.remove("als-settings-open");
       nav.hidden = false;
 
       Object.values(panels).forEach(panel => {
@@ -300,6 +342,7 @@
       if (!panel) return;
 
       nav.hidden = true;
+      document.body.classList.add("als-settings-open");
 
       Object.values(panels).forEach(item => {
         item.classList.remove("active");
