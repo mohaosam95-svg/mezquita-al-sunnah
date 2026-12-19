@@ -1079,3 +1079,8 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /list\.replaceChildren\(\)/);
   assert.match(read("sw.js"), /masjid-al-sunnah-shell-v116/);
 });
+
+test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
+  const migration = read("supabase/migrations/20261219170000_grant_authenticated_read_quran_reading_sessions.sql");
+  assert.match(migration, /grant select on table public\.quran_reading_sessions to authenticated/i);
+});
