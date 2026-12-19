@@ -43,7 +43,22 @@
       "Valdepeñas":"Valdepeñas",
       "Tabla de rezos mensual":"Monthly prayer timetable",
       "Consulta el calendario del mes Hijri actual, cambia su diseño y descárgalo en PDF o imagen.":"View the current Hijri month calendar, choose its design and download it as a PDF or image.",
-      "Abrir tabla mensual":"Open monthly timetable"
+      "Abrir tabla mensual":"Open monthly timetable",
+      "＋ Crear cuenta de miembro":"＋ Create member account",
+      "Nombre en árabe (opcional)":"Arabic name (optional)",
+      "Descripción del miembro (opcional)":"Member description (optional)",
+      "Contraseña inicial (mínimo 10 caracteres)":"Initial password (at least 10 characters)",
+      "La cuenta quedará confirmada y podrá iniciar sesión con el correo y la contraseña que configures.":"The account will be confirmed and can sign in with the email and password you set.",
+      "Crear cuenta":"Create account","Cargar miembros":"Load members",
+      "Guardar cambios del miembro":"Save member changes",
+      "Nueva contraseña (opcional)":"New password (optional)",
+      "Bienvenido a Masjid Al-Sunnah":"Welcome to Masjid Al-Sunnah",
+      "Notificaciones":"Notifications","Activar notificaciones":"Enable notifications",
+      "Permitir ubicación para asistencia":"Allow location for attendance",
+      "Instalar en la pantalla de inicio":"Install on home screen",
+      "Finalizar configuración":"Finish setup","Ahora no":"Not now",
+      "Revisar permisos y configuración inicial":"Review permissions and initial setup",
+      "Imam":"Imam","Profesor":"Teacher"
     },
     ar: {
       "Masjid Al-Sunnah":"مسجد السنة","Mezquita Al-Sunnah":"مسجد السنة",
@@ -74,7 +89,22 @@
       "Selecciona el idioma de la aplicación":"اختر لغة التطبيق",
       "Tabla de rezos mensual":"جدول الصلوات الشهري",
       "Consulta el calendario del mes Hijri actual, cambia su diseño y descárgalo en PDF o imagen.":"اطّلع على تقويم الشهر الهجري الحالي، واختر التصميم وحمّله بصيغة PDF أو صورة.",
-      "Abrir tabla mensual":"فتح الجدول الشهري"
+      "Abrir tabla mensual":"فتح الجدول الشهري",
+      "＋ Crear cuenta de miembro":"＋ إنشاء حساب عضو",
+      "Nombre en árabe (opcional)":"الاسم بالعربية (اختياري)",
+      "Descripción del miembro (opcional)":"وصف العضو (اختياري)",
+      "Contraseña inicial (mínimo 10 caracteres)":"كلمة المرور الأولية (10 أحرف على الأقل)",
+      "La cuenta quedará confirmada y podrá iniciar sesión con el correo y la contraseña que configures.":"سيتم تأكيد الحساب ويمكنه تسجيل الدخول بالبريد وكلمة المرور التي تحددها.",
+      "Crear cuenta":"إنشاء حساب","Cargar miembros":"تحميل الأعضاء",
+      "Guardar cambios del miembro":"حفظ تغييرات العضو",
+      "Nueva contraseña (opcional)":"كلمة مرور جديدة (اختياري)",
+      "Bienvenido a Masjid Al-Sunnah":"مرحبًا بك في مسجد السنة",
+      "Notificaciones":"الإشعارات","Activar notificaciones":"تفعيل الإشعارات",
+      "Permitir ubicación para asistencia":"السماح بالموقع لتسجيل الحضور",
+      "Instalar en la pantalla de inicio":"التثبيت على الشاشة الرئيسية",
+      "Finalizar configuración":"إنهاء الإعداد","Ahora no":"ليس الآن",
+      "Revisar permisos y configuración inicial":"مراجعة الأذونات والإعداد الأولي",
+      "Imam":"إمام","Profesor":"أستاذ"
     }
   };
   if (typeof window.alsRefreshTranslations === "function") window.alsRefreshTranslations();
