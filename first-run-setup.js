@@ -27,8 +27,8 @@
     panel = null;
   }
 
-  function render(user) {
-    if (!user?.id || panel || localStorage.getItem(DONE_KEY) === user.id) return;
+  function render(user, force = false) {
+    if (!user?.id || panel || (!force && localStorage.getItem(DONE_KEY) === user.id)) return;
     currentUserId = user.id;
     panel = document.createElement("div");
     panel.id = "als-first-run-setup";
@@ -128,15 +128,30 @@
     window.dispatchEvent(new CustomEvent("als:language-changed"));
   }
 
-  async function check() {
+  async function check(force = false) {
     const client = window.mezquitaSupabase;
     if (!client?.auth?.getUser) return;
     try {
       const {data,error} = await client.auth.getUser();
       if (error || !data?.user) return;
-      render(data.user);
+      render(data.user, force);
     } catch {}
   }
+
+  function ensureReopenButton() {
+    const host = $("settingsAccountCard") || $("settings");
+    if (!host || $("als-reopen-first-run-setup")) return;
+    const button = document.createElement("button");
+    button.id = "als-reopen-first-run-setup";
+    button.type = "button";
+    button.textContent = "Revisar permisos y configuración inicial";
+    button.style.cssText = "width:100%;padding:11px;border:1px solid #cbd9ce;border-radius:10px;background:#edf4ee;color:#0a4d2c;font-weight:700;margin:8px 0";
+    button.addEventListener("click",()=>void check(true));
+    host.append(button);
+  }
+
+  document.addEventListener("DOMContentLoaded",ensureReopenButton,{once:true});
+  window.addEventListener("load",ensureReopenButton,{once:true});
 
   const client = window.mezquitaSupabase;
   client?.auth?.onAuthStateChange((event,session)=>{
