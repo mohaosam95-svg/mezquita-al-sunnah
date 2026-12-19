@@ -36,7 +36,7 @@
 
     const preAlert = $("preAlert")?.checked !== false;
     const onTimeAlert = $("onTimeAlert")?.checked !== false;
-    const voice = ["mishary_dubai", "ahmad_alnafees", "hafiz_mustafa", "mishary_alafasy", "mansour_zahrani", "silent"].includes($("voice")?.value)
+    const voice = ["mishary_dubai", "ahmad_alnafees", "hafiz_mustafa", "mishary_alafasy", "mansour_zahrani", "ahmed_al_imadi", "majed_al_hamathani", "mokhtar_hadj_slimane", "nasser_al_qatami", "aaqib_azeez", "silent"].includes($("voice")?.value)
       ? $("voice").value : "mishary_dubai";
 
     return {
@@ -92,7 +92,7 @@
     if ($("voice")) {
       const legacyVoice = { official: "mishary_dubai", voice1: "ahmad_alnafees", voice2: "hafiz_mustafa" };
       const savedVoice = legacyVoice[row.voice] || row.voice;
-      $("voice").value = ["mishary_dubai", "ahmad_alnafees", "hafiz_mustafa", "mishary_alafasy", "mansour_zahrani", "silent"].includes(savedVoice)
+      $("voice").value = ["mishary_dubai", "ahmad_alnafees", "hafiz_mustafa", "mishary_alafasy", "mansour_zahrani", "ahmed_al_imadi", "majed_al_hamathani", "mokhtar_hadj_slimane", "nasser_al_qatami", "aaqib_azeez", "silent"].includes(savedVoice)
         ? savedVoice : "mishary_dubai";
     }
 
