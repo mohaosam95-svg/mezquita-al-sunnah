@@ -22,6 +22,10 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -34,6 +38,7 @@ public final class PrayerAlarmScheduler {
     private static final String KEY_VOICE = "voice";
     private static final String KEY_METHOD = "method";
     private static final String KEY_SCHOOL = "school";
+    private static final String KEY_WIDGET_SCHEDULE = "widget_prayer_schedule";
     private static final int REFRESH_REQUEST_CODE = 990001;
     private static final String[] PRAYERS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
@@ -213,6 +218,7 @@ public final class PrayerAlarmScheduler {
                 }
             }
             int count = 0;
+            List<JSONObject> widgetItems = new ArrayList<>();
             for (int i = 0; i < days.length(); i++) {
                 JSONObject day = days.getJSONObject(i);
                 JSONObject gregorian = day.getJSONObject("date").getJSONObject("gregorian");
@@ -231,8 +237,25 @@ public final class PrayerAlarmScheduler {
                     if (triggerAt > System.currentTimeMillis() + 5000L) {
                         schedulePrayer(context, date, prayer, triggerAt);
                         count++;
+                        if (YearMonth.from(date).equals(YearMonth.from(LocalDate.now()))) {
+                            JSONObject item = new JSONObject();
+                            item.put("name", PRAYERS[prayer]);
+                            item.put("time", time.toString().substring(0, 5));
+                            item.put("epoch", triggerAt);
+                            widgetItems.add(item);
+                        }
                     }
                 }
+            }
+            if (YearMonth.from(LocalDate.now()).equals(month)) {
+                Collections.sort(widgetItems, Comparator.comparingLong(item -> item.optLong("epoch")));
+                JSONArray widgetSchedule = new JSONArray();
+                for (int i = 0; i < Math.min(5, widgetItems.size()); i++) {
+                    widgetSchedule.put(widgetItems.get(i));
+                }
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(KEY_WIDGET_SCHEDULE, widgetSchedule.toString()).apply();
+                PrayerWidgetProvider.refreshAll(context);
             }
             return count;
         } finally {
