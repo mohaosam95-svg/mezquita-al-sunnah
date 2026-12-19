@@ -607,8 +607,8 @@ test("la identidad Masjid Al-Sunnah usa el emblema de arcos y el selector de idi
   const icon = read("icon.svg");
   assert.match(html, /<h1>Masjid Al-Sunnah<\/h1>/);
   assert.match(html, /id="language" class="header-language als-language"/);
-  assert.match(html, /src="logo-alsunnah\.svg" alt="Emblema de Masjid Al-Sunnah"/);
-  assert.match(auth, /src="logo-alsunnah\.svg" alt="Emblema de Masjid Al-Sunnah"/);
+  assert.match(html, /src="foto-mezquita-google.svg" alt="Fotografía de Masjid Al-Sunnah"/);
+  assert.match(auth, /src="foto-mezquita-google.svg" alt="Fotografía de Masjid Al-Sunnah"/);
   assert.match(manifest, /"name": "Masjid Al-Sunnah"/);
   assert.match(icon, /viewBox="0 0 512 512"/);
   assert.doesNotMatch(icon, /الجمعية|السنة/);
