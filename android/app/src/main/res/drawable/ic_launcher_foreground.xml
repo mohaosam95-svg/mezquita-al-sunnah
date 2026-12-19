@@ -1,19 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="512"
-    android:viewportHeight="512">
-    <path
-        android:fillColor="#D9AD36"
-        android:pathData="M205,38 C205,95 226,133 256,133 C286,133 307,95 307,38 C307,103 285,148 256,148 C227,148 205,103 205,38Z" />
-    <path
-        android:fillColor="#17834A"
-        android:pathData="M78,407 C95,225 190,182 256,182 C322,182 417,225 434,407 C402,278 334,230 256,230 C178,230 110,278 78,407Z" />
-    <path
-        android:fillColor="#647F91"
-        android:pathData="M132,407 C148,270 207,235 256,235 C305,235 364,270 380,407 C350,315 309,285 256,285 C203,285 162,315 132,407Z" />
-    <path
-        android:fillColor="#647F91"
-        android:pathData="M184,407 C196,328 226,305 256,305 C286,305 316,328 328,407 C306,355 284,338 256,338 C228,338 206,355 184,407Z" />
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="fill"
+    android:src="@drawable/logo_alsunnah" />
