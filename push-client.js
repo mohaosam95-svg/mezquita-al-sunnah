@@ -220,5 +220,6 @@
   setTimeout(() => void syncExistingSubscription(), 900);
 
   // Reemplaza el antiguo comportamiento basado solo en temporizadores.
-  window.activateAlsPush = activatePush;\n  button.onclick = activatePush;
+  window.activateAlsPush = activatePush;
+  button.onclick = activatePush;
 })();
