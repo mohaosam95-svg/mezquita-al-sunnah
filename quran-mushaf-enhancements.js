@@ -66,41 +66,31 @@
     Object.assign(overlay.style, {
       position: 'absolute', inset: '0', zIndex: '5', pointerEvents: 'none'
     });
-    const lines = new Map();
-    words.forEach(word => {
-      const key = Math.round(word.box[1] / 8);
-      if (!lines.has(key)) lines.set(key, []);
-      lines.get(key).push(word);
+    const x0 = Math.min(...words.map(w => w.box[0]));
+    const y0 = Math.min(...words.map(w => w.box[1]));
+    const x1 = Math.max(...words.map(w => w.box[2]));
+    const y1 = Math.max(...words.map(w => w.box[3]));
+    const rect = make('div');
+    Object.assign(rect.style, {
+      position: 'absolute',
+      left: (canvas.offsetLeft + x0 * sx - 3) + 'px',
+      top: (canvas.offsetTop + y0 * sy - 3) + 'px',
+      width: ((x1 - x0) * sx + 6) + 'px',
+      height: ((y1 - y0) * sy + 6) + 'px',
+      border: '1.5px solid rgba(17,105,66,.72)',
+      borderRadius: '9px',
+      background: 'rgba(220,184,76,.18)',
+      boxShadow: '0 0 0 1px rgba(255,255,255,.18) inset'
     });
-    [...lines.values()].forEach((line, index) => {
-      const x0 = Math.min(...line.map(w => w.box[0]));
-      const y0 = Math.min(...line.map(w => w.box[1]));
-      const x1 = Math.max(...line.map(w => w.box[2]));
-      const y1 = Math.max(...line.map(w => w.box[3]));
-      const rect = make('div');
-      Object.assign(rect.style, {
-        position: 'absolute',
-        left: (canvas.offsetLeft + x0 * sx - 2) + 'px',
-        top: (canvas.offsetTop + y0 * sy - 2) + 'px',
-        width: ((x1 - x0) * sx + 4) + 'px',
-        height: ((y1 - y0) * sy + 4) + 'px',
-        border: '1.5px solid rgba(17,105,66,.72)',
-        borderRadius: '7px',
-        background: 'rgba(220,184,76,.22)',
-        boxShadow: '0 0 0 1px rgba(255,255,255,.22) inset'
-      });
-      if (index === 0) {
-        const label = make('span', 'Sura ' + surah + ' · Aleya ' + ayah);
-        Object.assign(label.style, {
-          position: 'absolute', right: '0', top: '-22px',
-          padding: '2px 7px', borderRadius: '6px 6px 0 0',
-          background: 'rgba(17,105,66,.78)', color: '#fff',
-          font: '600 11px system-ui', whiteSpace: 'nowrap'
-        });
-        rect.appendChild(label);
-      }
-      overlay.appendChild(rect);
+    const label = make('span', 'Sura ' + surah + ' · Aleya ' + ayah);
+    Object.assign(label.style, {
+      position: 'absolute', right: '0', top: '-22px',
+      padding: '2px 7px', borderRadius: '6px 6px 0 0',
+      background: 'rgba(17,105,66,.78)', color: '#fff',
+      font: '600 11px system-ui', whiteSpace: 'nowrap'
     });
+    rect.appendChild(label);
+    overlay.appendChild(rect);
     page.appendChild(overlay);
   }
 
@@ -108,11 +98,12 @@
     const root = $('als-golden-reader');
     if (!root) return;
     let badge = $('als-golden-location');
+    const controls = $('als-golden-controls');
     if (!badge) {
       badge = make('div');
       badge.id = 'als-golden-location';
-      root.appendChild(badge);
     }
+    if (controls && badge.parentElement !== controls) controls.appendChild(badge);
     const words = detail.vector?.words || [];
     const first = words[0];
     const last = words[words.length - 1];
@@ -300,7 +291,8 @@
     header.appendChild(close);
     panel.appendChild(header);
     overlay.appendChild(panel);
-    document.body.appendChild(overlay);
+    const reader = $('als-golden-reader');
+    (reader || document.body).appendChild(overlay);
     overlay.addEventListener('click', event => {
       if (event.target === overlay) closeSettings();
     });
@@ -312,17 +304,18 @@
     const style = make('style');
     style.id = 'als-mushaf-enhancements-css';
     style.textContent = `
+      #als-golden-controls { z-index:10!important; }
       #als-golden-location {
-        position:absolute!important; top:12px!important; left:50%!important;
-        transform:translateX(-50%)!important; z-index:8!important;
-        max-width:calc(100% - 130px)!important; padding:6px 10px!important;
+        position:absolute!important; bottom:21px!important; left:50%!important;
+        transform:translateX(-50%)!important; z-index:21!important;
+        max-width:calc(100% - 150px)!important; padding:6px 10px!important;
         border:1px solid rgba(226,202,133,.48)!important; border-radius:9px!important;
-        background:rgba(20,45,31,.58)!important; color:#fff!important;
+        background:rgba(20,45,31,.78)!important; color:#fff!important;
         font:600 11px/1.35 system-ui,sans-serif!important; text-align:center!important;
         pointer-events:none!important; backdrop-filter:blur(3px);
       }
       .als-mushaf-overlay {
-        position:fixed; inset:0; z-index:2147483646; display:flex;
+        position:absolute; inset:0; z-index:100; display:flex;
         align-items:center; justify-content:center; padding:14px;
         background:rgba(0,0,0,.52); backdrop-filter:blur(2px);
       }
