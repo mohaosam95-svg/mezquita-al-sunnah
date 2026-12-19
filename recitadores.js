@@ -75,7 +75,7 @@ async function refresh(){
   const identity=el("div");
   const hasImam=p.communityRoles?.includes("imam"),hasTeacher=p.communityRoles?.includes("teacher");
   identity.append(el("strong","",(hasImam||hasTeacher?"Sr. ":"")+name(p)));
-  if(p.display_name_ar||hasImam||hasTeacher)identity.append(el("div","muted",(hasImam?"الإمام ":hasTeacher?"الأستاذ ":"")+(p.display_name_ar||"")));
+  if(p.display_name_ar||hasImam||hasTeacher){const arabic=el("div","muted arabic-text",(hasImam?"الإمام ":hasTeacher?"الأستاذ ":"")+(p.display_name_ar||""));identity.append(arabic);}
   person.append(avatar,identity);card.append(person);
   if(p.bio)card.append(el("p","muted",p.bio));
   const items=(media||[]).filter(m=>m.reciter_id===p.id);
