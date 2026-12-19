@@ -197,6 +197,10 @@
 
     const img = photo(member.avatar_url,nameOf(member));
     img.classList.add("pv-member-avatar");
+    if (member.avatar_url) {
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click",event=>{event.stopPropagation();if(window.openAlsMemberPhoto)window.openAlsMemberPhoto(member.avatar_url);});
+    }
 
     const info = document.createElement("div");
     info.className = "pv-member-info";
@@ -240,7 +244,12 @@
       card.className = "pv-winner "+item.cls;
 
       if (item.member) {
-        card.appendChild(photo(item.member.avatar_url,nameOf(item.member)));
+        const winnerPhoto = photo(item.member.avatar_url,nameOf(item.member));
+        if (item.member.avatar_url) {
+          winnerPhoto.style.cursor = "zoom-in";
+          winnerPhoto.addEventListener("click",event=>{event.stopPropagation();if(window.openAlsMemberPhoto)window.openAlsMemberPhoto(item.member.avatar_url);});
+        }
+        card.appendChild(winnerPhoto);
         const medal = document.createElement("div");
         medal.className = "pv-medal";
         medal.textContent = item.medal;
