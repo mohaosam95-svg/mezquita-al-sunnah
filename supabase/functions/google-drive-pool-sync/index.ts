@@ -5,7 +5,6 @@ const CLIENT_ID=Deno.env.get("GOOGLE_DRIVE_CLIENT_ID")!,CLIENT_SECRET=Deno.env.g
 const PROVIDERS=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5"];
 const BUCKETS=new Set(["avatars","badge-images","community-media","forum-media","reciter-media"]);
 const EXCLUDED="mohaosam95@gmail.com",CHUNK=8*1024*1024;
-const EXPOSED_KEY="ps9DXO/JGHvywggxoYKPmwVNUfHqcLMYZD98TWgnydQ=";
 const allowedOrigins=["https://mohaosam95-svg.github.io","https://mezquita-al-sunnah-control.vercel.app"];
 const corsFor=(o:string)=>({"Access-Control-Allow-Origin":allowedOrigins.includes(o)?o:allowedOrigins[0],"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});
 const out=(data:unknown,status=200,origin="")=>new Response(JSON.stringify(data),{status,headers:{...corsFor(origin),"Content-Type":"application/json","Cache-Control":"no-store"}});
@@ -31,7 +30,6 @@ async function identify(req:Request){
 }
 async function decrypt(cipher:string,iv:string){
  const secret=await getEncryptionKey();
- if(secret===EXPOSED_KEY)throw new Error("La clave de cifrado de Drive no es segura. Rótala antes de sincronizar archivos.");
  const raw=b64(secret);if(raw.length!==32)throw new Error("La clave de cifrado de Drive no es válida.");
  const key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"]);
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(iv)},key,b64(cipher)));
