@@ -281,7 +281,6 @@
     <meta name="google-site-verification" content="Ha15I06AZdq2RsLOhaxQc572Auy9k_UjbTEWIpzEDY4" />
 </head>
 <body>
-  <div style="max-width:820px;margin:0 auto 12px"><a href="./" style="color:#0a4d2c;font-weight:700;text-decoration:none">← Volver a Masjid Al-Sunnah</a></div>
   <div id="pantalla-carga">
     <div class="carga-contenido">
       <div class="logo-carga">🕌</div>
@@ -308,7 +307,7 @@
       <div><label>Ciudad (Español)</label><input type="text" id="in-ciu" value="Valdepeñas"></div>
       <div><label>Ciudad (Árabe)</label><input type="text" id="in-ciu-ar" value="فالديبيناس" dir="rtl"></div>
       <div><label>País (en inglés)</label><input type="text" id="in-pais" value="Spain"></div>
-      <div><label>Mes y Año</label><input type="month" id="in-mes" value="2026-12"></div>
+      <div><label id="label-mes">Mes de referencia</label><input type="month" id="in-mes" value="2026-12"></div>
       <div><label>Método de cálculo</label>
         <select id="in-met">
           <option value="3">Liga Mundial Islámica (España)</option>
@@ -383,15 +382,15 @@
       <table>
         <thead>
           <tr>
-            <th id="th-mes">ديسمبر</th>
-            <th id="th-hijri">جمادى الآخرة</th>
-            <th>اليوم</th>
-            <th>الفجر</th>
-            <th>الشروق</th>
-            <th>الظهر</th>
-            <th>العصر</th>
-            <th>المغرب</th>
-            <th>العشاء</th>
+            <th id="th-mes">Mes islámico</th>
+            <th id="th-hijri">Día hijri</th>
+            <th id="th-weekday">Día de la semana</th>
+            <th id="th-fajr">Fajr</th>
+            <th id="th-sunrise">Shuruk</th>
+            <th id="th-dhuhr">Dhuhr</th>
+            <th id="th-asr">Asr</th>
+            <th id="th-maghrib">Maghrib</th>
+            <th id="th-isha">Isha</th>
           </tr>
         </thead>
         <tbody id="tbody-rezos"></tbody>
@@ -401,7 +400,7 @@
 
   
   <script>
-    let idiomaActual = localStorage.getItem('idioma-rezos') || 'es';
+    let idiomaActual = localStorage.getItem('alsunnah_language') || localStorage.getItem('idioma-rezos') || 'es';
 
     const traducciones = {
       es: {
@@ -524,6 +523,38 @@
       ciudadEs: 'المدينة بالإسبانية',
       ciudadAr: 'المدينة بالعربية',
       pais: 'الدولة',
+      mes: 'الشهر المرجعي',
+      metodo: 'طريقة الحساب',
+      estilo: 'التصميم المرئي (12 تصميماً)',
+      gps: '📍 تحديد الموقع',
+      actualizar: '🔄 تحديث الجدول',
+      pdf: '📥 تحميل PDF بحجم A4',
+      png: '🖼️ تحميل صورة PNG',
+      estiloOk: '✅ تم تطبيق التصميم بنجاح',
+      sinGps: '❌ المتصفح لا يدعم تحديد الموقع',
+      gpsCargando: '⏳ جارٍ تحديد موقعك...',
+      ciudadError: '❌ تعذر الحصول على اسم المدينة',
+      permiso: '❌ يرجى السماح باستخدام الموقع',
+      calculando: '⏳ جارٍ حساب أوقات الصلاة...',
+      actualizado: '✅ تم تحديث الجدول بنجاح',
+      noHorarios: '❌ لم يتم العثور على الأوقات. تحقق من المدينة والإنترنت.',
+      archivoAndroid: '✅ الملف جاهز. استخدم قائمة أندرويد للحفظ أو المشاركة.',
+      archivoListo: '✅ الملف جاهز.',
+      tituloArchivo: 'جدول أوقات الصلاة A4',
+      carga: 'جارٍ إعداد جدول الصلاة...',
+      pdfCarga: 'جارٍ إعداد ملف PDF...',
+      pngCarga: 'جارٍ إعداد صورة PNG...',
+      errorPdf: '❌ تعذر حفظ ملف PDF: ',
+      errorPng: '❌ تعذر حفظ صورة PNG: ',
+      noComponente: 'تعذر تحميل المكوّن: ',
+      titulo: 'فاعل الصلاة',
+      configuracion: 'إعداد جدول أوقات الصلاة الشهري',
+      contacto: 'للتواصل:',
+      tituloEs: 'العنوان بالإسبانية',
+      tituloAr: 'العنوان بالعربية',
+      ciudadEs: 'المدينة بالإسبانية',
+      ciudadAr: 'المدينة بالعربية',
+      pais: 'الدولة',
       mes: 'الشهر والسنة',
       metodo: 'طريقة الحساب',
       estilo: 'التصميم المرئي (12 تصميماً)',
@@ -581,8 +612,12 @@
       document.title = t.titulo;
 
       document.getElementById('titulo-aplicacion').textContent = t.titulo;
+      const languageLabel = document.querySelector('label[for="selector-idioma"]');
+      if (languageLabel) languageLabel.textContent = idiomaActual === 'ar' ? '🌐 اللغة' : idiomaActual === 'en' ? '🌐 Language' : '🌐 Idioma / Language';
 
       document.getElementById('texto-contacto').textContent = t.contacto;
+      document.documentElement.dir = idiomaActual === 'ar' ? 'rtl' : 'ltr';
+      document.body.dir = idiomaActual === 'ar' ? 'rtl' : 'ltr';
 
       const labels = document.querySelectorAll('.grid-form label');
       const nombres = ['tituloEs', 'tituloAr', 'ciudadEs', 'ciudadAr', 'pais', 'mes', 'metodo', 'estilo'];
@@ -607,16 +642,19 @@
 
       document.getElementById('carga-titulo').textContent = t.carga;
       document.getElementById('carga-traduccion').textContent =
-        idiomaActual === 'en'
-          ? 'In the name of Allah, in Him we trust.'
-          : 'En el nombre de Allah, en Él confiamos.';
+        idiomaActual === 'en' ? 'In the name of Allah, in Him we trust.' :
+        idiomaActual === 'ar' ? 'بِسْمِ اللَّهِ، عَلَيْهِ تَوَكَّلْنَا' :
+        'En el nombre de Allah, en Él confiamos.';
+      const labelMes = document.getElementById('label-mes');
+      if (labelMes) labelMes.textContent = MESES_GREGORIANOS[idiomaActual] || MESES_GREGORIANOS.es;
     }
 
     window.aplicarIdioma = aplicarIdioma;
 
     function cambiarIdioma(idioma) {
-      idiomaActual = idioma === 'en' ? 'en' : 'es';
+      idiomaActual = ['es', 'en', 'ar'].includes(idioma) ? idioma : 'es';
       localStorage.setItem('idioma-rezos', idiomaActual);
+      localStorage.setItem('alsunnah_language', idiomaActual);
       aplicarIdioma();
     }
 
@@ -633,10 +671,22 @@
     aplicarIdioma();
 
 
-    const MESES_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-    const MESES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const DIAS_AR = { Sunday:'الأحد', Monday:'الإثنين', Tuesday:'الثلاثاء', Wednesday:'الأربعاء', Thursday:'الخميس', Friday:'الجمعة', Saturday:'السبت' };
+    const MESES_HIJRI = {
+      es: ['Muharram','Safar','Rabi al-awwal','Rabi al-thani','Yumada al-ula','Yumada al-akhira','Rayab','Sha‘ban','Ramadán','Shawwal','Dhu al-qa‘da','Dhu al-hiyya'],
+      en: ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab','Sha‘ban','Ramadan','Shawwal','Dhu al-Qi‘dah','Dhu al-Hijjah'],
+      ar: ['مُحَرَّم','صَفَر','رَبِيع الأَوَّل','رَبِيع الآخِر','جُمَادَى الأُولَى','جُمَادَى الآخِرَة','رَجَب','شَعْبَان','رَمَضَان','شَوَّال','ذُو القَعْدَة','ذُو الحِجَّة']
+    };
+    const DIAS = {
+      es: {Sunday:'domingo',Monday:'lunes',Tuesday:'martes',Wednesday:'miércoles',Thursday:'jueves',Friday:'viernes',Saturday:'sábado'},
+      en: {Sunday:'Sunday',Monday:'Monday',Tuesday:'Tuesday',Wednesday:'Wednesday',Thursday:'Thursday',Friday:'Friday',Saturday:'Saturday'},
+      ar: {Sunday:'الأحد',Monday:'الإثنين',Tuesday:'الثلاثاء',Wednesday:'الأربعاء',Thursday:'الخميس',Friday:'الجمعة',Saturday:'السبت'}
+    };
+    const MESES_GREGORIANOS = { es:'Mes de referencia', en:'Reference month', ar:'الشهر المرجعي' };
+    const CABECERAS = {
+      es: ['Mes islámico','Día hijri','Día de la semana','Fajr','Shuruk','Dhuhr','Asr','Maghrib','Isha'],
+      en: ['Islamic month','Hijri day','Weekday','Fajr','Shuruq','Dhuhr','Asr','Maghrib','Isha'],
+      ar: ['الشهر الهجري','اليوم الهجري','يوم الأسبوع','الفجر','الشروق','الظهر','العصر','المغرب','العشاء']
+    };
 
     function mostrarAviso(texto, tipo = 'ok') {
       const box = document.getElementById('aviso-estado');
@@ -707,36 +757,37 @@
         const json = await res.json();
         const dias = json.data;
 
-        const indiceMes = Number(mes) - 1;
-        const mesGregAr = (idiomaActual === 'ar' ? MESES_AR :
-          idiomaActual === 'en' ? MESES_EN : MESES_ES)[indiceMes];
-        document.getElementById('th-mes').textContent = mesGregAr;
-
         const hijriInicio = dias[0].date.hijri;
         const hijriFin = dias[dias.length - 1].date.hijri;
-        document.getElementById('th-hijri').textContent = hijriInicio.month.ar;
+        const mesesIncluidos = [];
+        for (const dia of dias) {
+          const h = dia.date.hijri;
+          const clave = h.year + '-' + h.month.number;
+          if (!mesesIncluidos.some(item => item.clave === clave)) {
+            mesesIncluidos.push({clave, numero:Number(h.month.number), año:String(h.year)});
+          }
+        }
+        const nombreMes = numero => (MESES_HIJRI[idiomaActual] || MESES_HIJRI.es)[numero - 1] || '';
+        const tituloHijri = mesesIncluidos.map(item => nombreMes(item.numero) + ' ' + item.año + ' هـ').join(' – ');
+        document.getElementById('out-sub').textContent =
+          (idiomaActual === 'ar' ? 'مواقيت الصلاة · ' : idiomaActual === 'en' ? 'Prayer times · ' : 'Horarios de oración · ') + tituloHijri;
 
-        const tituloHijri = hijriInicio.month.ar === hijriFin.month.ar
-          ? `${hijriInicio.month.ar} ${hijriFin.year} هـ`
-          : `${hijriInicio.month.ar}، ${hijriFin.month.ar} ${hijriFin.year} هـ`;
-        const subtitulo = idiomaActual === 'ar'
-          ? `أوقات الصلاة ${tituloHijri} | ${mesGregAr} ${anio}`
-          : idiomaActual === 'en'
-            ? `Prayer times ${tituloHijri} | ${mesGregAr} ${anio}`
-            : `Horarios de oración ${tituloHijri} | ${mesGregAr} ${anio}`;
-        document.getElementById('out-sub').textContent = subtitulo;
+        const th = CABECERAS[idiomaActual] || CABECERAS.es;
+        ['th-mes','th-hijri','th-weekday','th-fajr','th-sunrise','th-dhuhr','th-asr','th-maghrib','th-isha'].forEach((id,i) => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = th[i];
+        });
 
         document.getElementById('tbody-rezos').innerHTML = dias.map(d => {
-          const gDia = Number(d.date.gregorian.day);
-          const hDia = Number(d.date.hijri.day);
+          const h = d.date.hijri;
+          const hDia = Number(h.day);
           const diaSemEn = d.date.gregorian.weekday.en;
           const esViernes = diaSemEn === 'Friday';
-          const celdaHijri = hDia === 1 ? `<td class="mes-nuevo">${d.date.hijri.month.ar}</td>` : `<td>${hDia}</td>`;
-
+          const mesHijri = nombreMes(Number(h.month.number));
           return `<tr class="${esViernes ? 'viernes' : ''}">
-            <td>${gDia}</td>
-            ${celdaHijri}
-            <td>${DIAS_AR[diaSemEn] || diaSemEn}</td>
+            <td class="mes-nuevo">${mesHijri}</td>
+            <td>${hDia}</td>
+            <td>${(DIAS[idiomaActual] || DIAS.es)[diaSemEn] || diaSemEn}</td>
             <td>${f12(d.timings.Fajr)}</td>
             <td>${f12(d.timings.Sunrise)}</td>
             <td>${f12(d.timings.Dhuhr)}</td>
@@ -979,6 +1030,19 @@
 
         const selector = document.getElementById('selector-idioma');
         if (selector) selector.value = idioma;
+        const header = document.querySelector('.panel h2');
+        if (header) header.innerHTML = '<span class="logo-mezquita">🕌</span> <span id="titulo-aplicacion">فاعل الصلاة</span>';
+        const contacto = document.getElementById('texto-contacto');
+        if (contacto) contacto.textContent = idioma === 'ar' ? 'للتواصل:' : idioma === 'en' ? 'Contact:' : 'Contacto:';
+        const labelsLanguage = document.querySelector('label[for="selector-idioma"]');
+        if (labelsLanguage) labelsLanguage.textContent = idioma === 'ar' ? '🌐 اللغة' : idioma === 'en' ? '🌐 Language' : '🌐 Idioma / Language';
+        const tablaHeaders = CABECERAS[idioma] || CABECERAS.es;
+        ['th-mes','th-hijri','th-weekday','th-fajr','th-sunrise','th-dhuhr','th-asr','th-maghrib','th-isha'].forEach((id,i) => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = tablaHeaders[i];
+        });
+        const labelMes = document.getElementById('label-mes');
+        if (labelMes) labelMes.textContent = MESES_GREGORIANOS[idioma] || MESES_GREGORIANOS.es;
     };
 
     window.cambiarIdioma = function (idioma) {
@@ -1255,6 +1319,62 @@
   }
 
   traducirEditor();
+})();
+</script>
+
+
+<script id="tabla-complete-translations">
+(() => {
+  const dict = {
+    en: {
+      "Título Español":"Title in Spanish","Título Árabe":"Title in Arabic","Ciudad (Español)":"City (Spanish)","Ciudad (Árabe)":"City (Arabic)","País (en inglés)":"Country (in English)","Método de cálculo":"Calculation method","Estilo visual (12 diseños)":"Visual style (12 designs)",
+      "Subir y recortar logo":"Upload and crop logo","🖼️ Subir y recortar logo":"🖼️ Upload and crop logo","🗑️ Quitar logo":"🗑️ Remove logo","Recortar logo":"Crop logo","Arrastra la imagen y ajusta el zoom para elegir el espacio.":"Drag the image and adjust the zoom to choose the area.","Ampliar o reducir":"Zoom in or out","Aplicar":"Apply","Cancelar":"Cancel","Elegir otra imagen":"Choose another image",
+      "Configura tu Tabla Mensual de Rezos (Formato A4)":"Configure your Monthly Prayer Timetable (A4)","Contacto:":"Contact:","🌐 Idioma / Language":"🌐 Language","Día de la semana":"Weekday","Cargando calendario...":"Loading calendar...",
+      "Liga Mundial Islámica (España)":"Muslim World League (Spain)","Autoridad Egipcia":"Egyptian General Authority",
+      "Título en español":"Title in Spanish","Título en árabe":"Title in Arabic","Ciudad en español":"City in Spanish","Ciudad en árabe":"City in Arabic"
+    },
+    ar: {
+      "Título Español":"العنوان بالإسبانية","Título Árabe":"العنوان بالعربية","Ciudad (Español)":"المدينة بالإسبانية","Ciudad (Árabe)":"المدينة بالعربية","País (en inglés)":"الدولة","Método de cálculo":"طريقة الحساب","Estilo visual (12 diseños)":"التصميم المرئي (12 تصميماً)",
+      "🖼️ Subir y recortar logo":"🖼️ رفع الشعار واقتصاصه","🗑️ Quitar logo":"🗑️ إزالة الشعار","Recortar logo":"اقتصاص الشعار","Arrastra la imagen y ajusta el zoom para elegir el espacio.":"حرّك الصورة واضبط التكبير لاختيار الجزء المطلوب.","Ampliar o reducir":"تكبير أو تصغير","Aplicar":"تطبيق","Cancelar":"إلغاء","Elegir otra imagen":"اختيار صورة أخرى",
+      "Configura tu Tabla Mensual de Rezos (Formato A4)":"إعداد جدول أوقات الصلاة الشهري (A4)","Contacto:":"للتواصل:","🌐 Idioma / Language":"🌐 اللغة","Día de la semana":"يوم الأسبوع","Cargando calendario...":"جارٍ تحميل التقويم...",
+      "Liga Mundial Islámica (España)":"رابطة العالم الإسلامي (إسبانيا)","ISNA":"الجمعية الإسلامية لأمريكا الشمالية","Umm Al-Qura":"أم القرى","Autoridad Egipcia":"الهيئة المصرية العامة",
+      "Título en español":"العنوان بالإسبانية","Título en árabe":"العنوان بالعربية","Ciudad en español":"المدينة بالإسبانية","Ciudad en árabe":"المدينة بالعربية"
+    }
+  };
+  const originals = new WeakMap();
+  function applyStaticTranslations() {
+    const lang = idiomaActual;
+    const map = dict[lang] || {};
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || p.closest('#tbody-rezos,#out-sub,#aviso-estado,#out-es,#out-ar,input,textarea,script,style')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes=[];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node=>{
+      if(!originals.has(node)) originals.set(node,node.nodeValue);
+      const original=originals.get(node);
+      const trimmed=original.trim();
+      const translated=map[trimmed];
+      if(translated) node.nodeValue=original.replace(trimmed,translated);
+      else if(lang==='es') node.nodeValue=original;
+    });
+    document.querySelectorAll('#in-met option').forEach((option,i)=>{
+      const labels={en:['Muslim World League (Spain)','ISNA','Umm Al-Qura','Egyptian General Authority'],ar:['رابطة العالم الإسلامي (إسبانيا)','الجمعية الإسلامية لأمريكا الشمالية','أم القرى','الهيئة المصرية العامة']};
+      if(lang==='es') option.textContent=['Liga Mundial Islámica (España)','ISNA','Umm Al-Qura','Autoridad Egipcia'][i];
+      else option.textContent=labels[lang]?.[i] || option.textContent;
+    });
+    const title=document.getElementById('titulo-aplicacion');
+    if(title) title.textContent='فاعل الصلاة';
+  }
+  window.addEventListener('als-table-language',applyStaticTranslations);
+  const oldChange=window.cambiarIdioma;
+  window.cambiarIdioma=function(lang){oldChange(lang);applyStaticTranslations();};
+  window.addEventListener('DOMContentLoaded',applyStaticTranslations);
+  setTimeout(applyStaticTranslations,0);
 })();
 </script>
 
