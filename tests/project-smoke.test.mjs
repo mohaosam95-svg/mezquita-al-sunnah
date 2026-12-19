@@ -220,7 +220,7 @@ test("el foro no duplica avisos ni eventos y conserva su panel al moverse de sec
   assert.ok(!forum.includes("async function loadEvents"));
   assert.ok(language.includes('create("forum","💬 Foro de la comunidad"'));
   assert.ok(html.includes("comunidad-foro.js?v=20261220-member-titles2"));
-  assert.ok(sw.includes("./comunidad-foro.js?v=20261218-whatsapp-chat1"));
+  assert.ok(sw.includes("./comunidad-foro.js?v=20261220-member-titles2"));
   assert.match(sw, /const CACHE = "masjid-al-sunnah-shell-v[0-9]+";/);
 });
 
