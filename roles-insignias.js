@@ -161,7 +161,7 @@
         await refreshAll();
       });
 
-      const assignRoleBox = box(rolesView, "Asignar rol a un miembro");
+      const assignRoleBox = box(rolesView, "Añadir rol a un miembro");
       const assignMember = field(assignRoleBox, "Miembro", "select");
       const assignRole = field(assignRoleBox, "Rol", "select");
       button(assignRoleBox, "＋ Añadir rol", "", async () => {
