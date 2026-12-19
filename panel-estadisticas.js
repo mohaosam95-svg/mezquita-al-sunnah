@@ -23,6 +23,62 @@ function groupCounts(rows,field,mode){
  const entries=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);return {labels:entries.map(x=>mode==="day"?x[0].slice(5):x[0]),values:entries.map(x=>x[1])};
 }
 
+
+const chartColors=["#0a4d2c","#d6a52d","#3b82a0","#8a6bb8","#d97757","#5b8f72","#bd6b8c","#718096"];
+function chartCanvas(id,height=230){
+ const c=$(id);if(!c)return null;const w=Math.max(240,c.clientWidth||320),h=height,dpr=Math.min(2,window.devicePixelRatio||1);
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return {c,x,w,h};
+}
+function drawLineChart(id,labels,values){
+ const z=chartCanvas(id,230);if(!z)return;const {x,w,h}=z,left=38,right=12,top=18,bottom=34,plotW=w-left-right,plotH=h-top-bottom,max=Math.max(1,...values);
+ x.font="11px system-ui";x.strokeStyle="#e7eee8";x.fillStyle="#748178";x.lineWidth=1;
+ for(let i=0;i<5;i++){const y=top+plotH*i/4;x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke();x.fillText(String(Math.round(max*(4-i)/4)),4,y+4)}
+ if(!values.length){x.fillText("Todavía no hay datos",left+8,h/2);return}
+ const pts=values.map((v,i)=>({x:left+(values.length===1?plotW/2:i*plotW/(values.length-1)),y:top+plotH-(v/max)*plotH}));
+ const grad=x.createLinearGradient(0,top,0,h-bottom);grad.addColorStop(0,"#0a4d2c35");grad.addColorStop(1,"#0a4d2c00");
+ x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.lineTo(pts[pts.length-1].x,h-bottom);x.lineTo(pts[0].x,h-bottom);x.closePath();x.fillStyle=grad;x.fill();
+ x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.strokeStyle="#0a4d2c";x.lineWidth=2.5;x.stroke();
+ pts.forEach((p,i)=>{x.beginPath();x.arc(p.x,p.y,3.2,0,Math.PI*2);x.fillStyle="#0a4d2c";x.fill();if(labels.length<=14){x.fillStyle="#65746a";x.textAlign="center";x.fillText(labels[i],p.x,h-12)}});
+}
+function drawHorizontalBars(id,entries){
+ const z=chartCanvas(id,250);if(!z)return;const {x,w,h}=z;const rows=entries.slice(0,7),left=110,right=34,top=12,rowH=30,max=Math.max(1,...rows.map(v=>v.value));
+ x.font="11px system-ui";rows.forEach((r,i)=>{const y=top+i*rowH,bw=(w-left-right)*r.value/max;x.fillStyle="#68766d";x.textAlign="right";x.fillText(r.label.length>17?r.label.slice(0,16)+"…":r.label,left-9,y+15);x.fillStyle="#e8efe9";x.fillRect(left,y+3,w-left-right,13);x.fillStyle=chartColors[0];x.fillRect(left,y+3,bw,13);x.fillStyle="#405247";x.textAlign="left";x.fillText(String(r.value),Math.min(w-25,left+bw+6),y+15)});
+ if(!rows.length){x.fillStyle="#748178";x.textAlign="left";x.fillText("Todavía no hay datos",12,h/2)}
+}
+function drawDonutChart(id,legendId,entries){
+ const z=chartCanvas(id,230);if(!z)return;const {x,w,h}=z,rows=entries.filter(v=>v.value>0),total=rows.reduce((n,v)=>n+v.value,0),cx=w/2,cy=h/2,r=Math.min(82,h*.36),inner=r*.62;let angle=-Math.PI/2;
+ if(total){rows.forEach((v,i)=>{const next=angle+v.value/total*Math.PI*2;x.beginPath();x.arc(cx,cy,r,angle,next);x.arc(cx,cy,inner,next,angle,true);x.closePath();x.fillStyle=chartColors[i%chartColors.length];x.fill();angle=next})}
+ x.textAlign="center";x.fillStyle="#183326";x.font="bold 23px system-ui";x.fillText(String(total),cx,cy+4);x.fillStyle="#718076";x.font="11px system-ui";x.fillText("registros",cx,cy+21);
+ const legend=$(legendId);if(legend)legend.innerHTML=rows.map((v,i)=>'<span class="legend-item"><i class="legend-dot" style="background:'+chartColors[i%chartColors.length]+'"></i>'+esc(v.label)+' · '+v.value+'</span>').join("")||'<span class="muted">Sin datos en este periodo.</span>';
+}
+function renderTrafficCharts(from,to,p,q,t,a){
+ const access=filtered(state.access,"created_at",from,to),visits=filtered(state.visits,"visited_at",from,to),errors=filtered(state.errors,"created_at",from,to);
+ const active=new Set(access.map(x=>x.user_id).filter(Boolean));
+ const pages=new Map(),types=new Map(),hours=Array(24).fill(0);
+ access.forEach(x=>{
+  const path=String(x.page_path||"Inicio").split("?")[0].slice(0,90);pages.set(path,(pages.get(path)||0)+1);
+  const type=String(x.event_type||"Acceso").slice(0,50);types.set(type,(types.get(type)||0)+1);
+  const d=new Date(x.created_at);if(!Number.isNaN(d.getTime())){const hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",hour:"2-digit",hourCycle:"h23"}).format(d));if(hour>=0&&hour<24)hours[hour]++}
+ });
+ const daily=groupCounts(access,"created_at","day");
+ const errorTypes=new Map();errors.forEach(x=>{const k=String(x.event_type||"Error").slice(0,50);errorTypes.set(k,(errorTypes.get(k)||0)+1)});
+ $("traffic-metrics").replaceChildren(
+  metric("Accesos registrados",access.length.toLocaleString("es-ES")),
+  metric("Usuarios activos",active.size.toLocaleString("es-ES")),
+  metric("Páginas distintas",pages.size.toLocaleString("es-ES")),
+  metric("Visitas registradas",visits.length.toLocaleString("es-ES")),
+  metric("Errores registrados",errors.length.toLocaleString("es-ES"))
+ );
+ drawLineChart("chart-traffic",daily.labels,daily.values);
+ drawChart("chart-hours",hours.map((_,i)=>String(i).padStart(2,"0")+"h"),hours);
+ drawHorizontalBars("chart-pages",[...pages].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value));
+ drawDonutChart("chart-event-types","chart-event-types-legend",[...types].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,8));
+ drawDonutChart("chart-feature-types","chart-feature-types-legend",[
+  {label:"Rezos",value:p.length},{label:"Corán",value:q.length},{label:"Tasbih",value:t.length},{label:"Adhkar",value:a.length}
+ ]);
+ drawDonutChart("chart-error-types","chart-error-types-legend",[...errorTypes].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,8));
+}
+
 function formatBytes(value){const n=Math.max(0,Number(value)||0);if(n===0)return "0 B";const units=["B","KB","MB","GB","TB"];const i=Math.min(units.length-1,Math.floor(Math.log(n)/Math.log(1024)));return (n/Math.pow(1024,i)).toLocaleString("es-ES",{maximumFractionDigits:2})+" "+units[i]}
 function renderStorageDashboard(){
  const usage=state.storageUsage||{},connections=state.storageConnections||[],files=state.storageFiles||[];
@@ -85,6 +141,7 @@ function render(){
  const daily=groupCounts(p,"recorded_at","day"),weekly=groupCounts(p,"recorded_at","week"),monthly=groupCounts(p,"recorded_at","month");
  const memberTrend=groupCounts(filtered(state.members,"created_at",from,to),"created_at","month");drawChart("chart-members",memberTrend.labels,memberTrend.values);
  drawChart("chart-daily",daily.labels,daily.values);drawChart("chart-weekly",weekly.labels,weekly.values);drawChart("chart-monthly",monthly.labels,monthly.values);
+ renderTrafficCharts(from,to,p,q,t,a);
  const byNotice=new Map();deliveries.forEach(x=>{const k=x.notification_id||"manual";const arr=byNotice.get(k)||[];arr.push(x);byNotice.set(k,arr)});
  $("notifications").innerHTML=state.notices.map(n=>{const rows=byNotice.get(n.id)||[];const tally=s=>rows.filter(x=>x.status===s).length;return '<div class="row"><b>'+esc(n.title)+'</b><div class="muted">Programada: '+date(n.scheduled_at)+' · '+esc(n.repeat_rule||"Una vez")+' · '+(n.active?"Activa":"Pausada")+'</div><div class="muted">Aceptadas por Push: '+tally("sent")+' · Fallidos/sin dispositivo: '+(tally("failed")+tally("no_device"))+' · Omitidas: '+tally("skipped")+' · Pendientes: '+tally("pending")+'</div><div class="muted">'+(n.last_error?"Último error: "+esc(n.last_error):n.last_sent_at?"Último procesamiento: "+date(n.last_sent_at):"Pendiente de procesar")+'</div><div class="muted">Aceptado por el servicio Push no confirma recepción ni lectura en el móvil.</div></div>'}).join("")||"No hay notificaciones programadas.";
  const visitBy=new Map(),accessBy=new Map(),auditBy=new Map(),deviceBy=new Map();
