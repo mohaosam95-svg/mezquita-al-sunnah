@@ -40,7 +40,10 @@
       "Comunidad y miembros":"Community and members","Foro de la comunidad":"Community forum",
       "Avisos de la mezquita":"Mosque announcements","Próximos eventos":"Upcoming events",
       "Idioma / Language / اللغة":"Language","Selecciona el idioma de la aplicación":"Select the application language",
-      "Valdepeñas":"Valdepeñas"
+      "Valdepeñas":"Valdepeñas",
+      "Tabla de rezos mensual":"Monthly prayer timetable",
+      "Consulta el calendario del mes Hijri actual, cambia su diseño y descárgalo en PDF o imagen.":"View the current Hijri month calendar, choose its design and download it as a PDF or image.",
+      "Abrir tabla mensual":"Open monthly timetable"
     },
     ar: {
       "Masjid Al-Sunnah":"مسجد السنة","Mezquita Al-Sunnah":"مسجد السنة",
@@ -68,7 +71,10 @@
       "Mi cuenta":"حسابي","Cerrar sesión":"تسجيل الخروج","Comunidad y miembros":"المجتمع والأعضاء",
       "Foro de la comunidad":"منتدى المجتمع","Avisos de la mezquita":"إعلانات المسجد",
       "Próximos eventos":"الفعاليات القادمة","Idioma / Language / اللغة":"اللغة",
-      "Selecciona el idioma de la aplicación":"اختر لغة التطبيق"
+      "Selecciona el idioma de la aplicación":"اختر لغة التطبيق",
+      "Tabla de rezos mensual":"جدول الصلوات الشهري",
+      "Consulta el calendario del mes Hijri actual, cambia su diseño y descárgalo en PDF o imagen.":"اطّلع على تقويم الشهر الهجري الحالي، واختر التصميم وحمّله بصيغة PDF أو صورة.",
+      "Abrir tabla mensual":"فتح الجدول الشهري"
     }
   };
   if (typeof window.alsRefreshTranslations === "function") window.alsRefreshTranslations();
