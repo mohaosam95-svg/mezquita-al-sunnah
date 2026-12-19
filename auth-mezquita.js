@@ -921,6 +921,24 @@
       flushingClientErrors = false;
     }
   }
+  const accessLogSessionKey = "als_access_log_session_v1";
+  async function recordMemberAccess(session, eventType = "app_open") {
+    if (!session?.user?.id) return;
+    try {
+      const key = session.user.id + ":" + new Date().toISOString().slice(0, 10);
+      if (eventType === "app_open" && safeSessionGet(accessLogSessionKey) === key) return;
+      const { error } = await sb.from("member_access_logs").insert({
+        user_id: session.user.id,
+        event_type: eventType,
+        page_path: (location.pathname || "/").slice(0, 300),
+        session_key: safeSessionGet("als_access_session") || null
+      });
+      if (!error && eventType === "app_open") safeSessionSet(accessLogSessionKey, key);
+      if (error) console.warn("No se pudo registrar el acceso de la aplicación:", error.message);
+    } catch (error) {
+      console.warn("Registro de acceso:", error?.message || error);
+    }
+  }
   async function refreshSession(session) {
     if (session) {
       guestMode = false;
@@ -934,7 +952,10 @@
     applyGuestReadOnly();
     logout.hidden = !session;
     renderAccountSettings(session);
-    if (session) void flushClientErrorReports(session.user).catch(error => console.warn("Diagnóstico del navegador:", error));
+    if (session) {
+      void flushClientErrorReports(session.user).catch(error => console.warn("Diagnóstico del navegador:", error));
+      void recordMemberAccess(session, "app_open");
+    }
 
     if (guestMode && !session) {
       const community = document.getElementById("community");
@@ -957,8 +978,11 @@
     }
   }
 
-  sb.auth.onAuthStateChange((_event, session) => {
-    setTimeout(() => refreshSession(session), 0);
+  sb.auth.onAuthStateChange((event, session) => {
+    setTimeout(() => {
+      if (event === "SIGNED_IN") void recordMemberAccess(session, "login");
+      refreshSession(session);
+    }, 0);
   });
 
   // No bloquear toda la aplicación si la lectura inicial de sesión se queda pendiente.
