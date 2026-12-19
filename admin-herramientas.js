@@ -218,8 +218,9 @@
             (targetRole !== "admin" || ctx.superadmin);
           if (canEdit) {
             const edit = make("div", undefined, "als-member-edit");
-            const firstName = make("input"); firstName.value = user.first_name || ""; firstName.placeholder = "Nombre"; firstName.maxLength = 80;
-            const lastName = make("input"); lastName.value = user.last_name || ""; lastName.placeholder = "Apellidos"; lastName.maxLength = 100;
+            const legacyNameParts = String(user.display_name || "").trim().split(/\s+/).filter(Boolean);
+            const firstName = make("input"); firstName.value = user.first_name || legacyNameParts[0] || ""; firstName.placeholder = "Nombre"; firstName.maxLength = 80;
+            const lastName = make("input"); lastName.value = user.last_name || legacyNameParts.slice(1).join(" "); lastName.placeholder = "Apellidos"; lastName.maxLength = 100;
             const arabicName = make("input"); arabicName.value = user.display_name_ar || ""; arabicName.placeholder = "Nombre en árabe"; arabicName.maxLength = 120;
             const bio = make("textarea"); bio.value = user.bio || ""; bio.placeholder = "Descripción breve"; bio.maxLength = 1000;
             const memberEmail = make("input"); memberEmail.value = user.email || ""; memberEmail.type = "email"; memberEmail.placeholder = "Correo";
