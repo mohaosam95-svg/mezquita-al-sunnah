@@ -11,9 +11,14 @@
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  const isStandalone = () =>
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
+  const isStandalone = () => {
+    try {
+      return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+    } catch {
+      return window.navigator.standalone === true;
+    }
+  };
 
   function removeInstallUi() {
     installButton?.remove();
@@ -23,12 +28,13 @@
   }
 
   function ensureInstallUi() {
-    try { if (localStorage.getItem("als_pwa_installed_v1") === "1") { removeInstallUi(); return; } } catch {}
+    // Solo se oculta cuando el navegador confirma que esta ventana es la PWA instalada.
+    // Una confirmación manual o un dato de localStorage no demuestran que esté instalada.
     if (isStandalone()) {
-      try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
       removeInstallUi();
       return;
     }
+
     const hero = document.querySelector("#home .hero");
     if (!hero || installButton?.isConnected) return;
 
@@ -51,34 +57,34 @@
       }
 
       if (deferredPrompt) {
-        installButton.disabled = true;
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
+        const promptEvent = deferredPrompt;
         deferredPrompt = null;
-        if (choice?.outcome === "accepted") {
-          try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
-          removeInstallUi();
-        } else {
-          installStatus.textContent = "Puedes instalarla cuando quieras desde este botón.";
-          installButton.disabled = false;
+        installButton.disabled = true;
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice?.outcome === "accepted") {
+            if (installStatus?.isConnected) {
+              installStatus.textContent =
+                "Has aceptado la instalación. El botón desaparecerá cuando el navegador confirme que está instalada.";
+            }
+          } else if (installStatus?.isConnected) {
+            installStatus.textContent = "No se ha instalado. Puedes volver a intentarlo cuando quieras.";
+          }
+        } catch {
+          if (installStatus?.isConnected) {
+            installStatus.textContent = "No se pudo abrir la instalación. Prueba desde el menú del navegador.";
+          }
+        } finally {
+          if (installButton?.isConnected) installButton.disabled = false;
+          ensureInstallUi();
         }
         return;
       }
 
       if (isIOS()) {
         installStatus.textContent =
-          "En iPhone: pulsa Compartir en Safari y después «Añadir a pantalla de inicio». Luego pulsa «Añadir». Cuando termines, vuelve aquí y confirma la instalación.";
-        installStatus.querySelector("#als-ios-install-confirm")?.remove();
-        const confirm = document.createElement("button");
-        confirm.type = "button";
-        confirm.id = "als-ios-install-confirm";
-        confirm.textContent = "Ya la he instalado";
-        confirm.style.cssText = "display:block;margin-top:8px;padding:9px 12px;border:1px solid #e6c875;border-radius:9px;background:#f3d98c;color:#38280b;font:700 13px system-ui";
-        confirm.addEventListener("click", () => {
-          try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
-          removeInstallUi();
-        });
-        installStatus.append(confirm);
+          "Para instalarla en iPhone o iPad: abre esta página en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio». Después pulsa «Añadir». Al abrir la aplicación desde el nuevo icono, este botón ya no aparecerá.";
         return;
       }
 
@@ -97,13 +103,27 @@
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
-    try { localStorage.setItem("als_pwa_installed_v1", "1"); } catch {}
     removeInstallUi();
   });
 
-  window.matchMedia("(display-mode: standalone)").addEventListener?.("change", event => {
-    if (event.matches) removeInstallUi();
+  const displayMode = window.matchMedia?.("(display-mode: standalone)");
+  if (displayMode?.addEventListener) {
+    displayMode.addEventListener("change", event => {
+      if (event.matches) removeInstallUi();
+      else ensureInstallUi();
+    });
+  } else if (displayMode?.addListener) {
+    displayMode.addListener(event => {
+      if (event.matches) removeInstallUi();
+      else ensureInstallUi();
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) ensureInstallUi();
   });
+  window.addEventListener("pageshow", ensureInstallUi);
+  window.addEventListener("focus", ensureInstallUi);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", ensureInstallUi, { once: true });
