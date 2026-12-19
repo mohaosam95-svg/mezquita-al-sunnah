@@ -1191,3 +1191,50 @@ test("los nombres árabes de miembros se excluyen del traductor automático", ()
   assert.match(content, /arabic-text/);
   assert.match(forum, /arabic-text/);
 });
+
+
+test("la portada muestra la fecha Umm al-Qura en español y no permite traducir el nombre del mes", () => {
+  const html = read("index.html");
+  assert.match(html, /en-u-ca-islamic-umalqura-nu-latn/);
+  assert.match(html, /hijriMonths/);
+  assert.match(html, /Rajab:"rajab"/);
+  assert.match(html, /todayText"\)\.dataset\.noTranslate="true"/);
+  assert.match(html, /id="todayText" data-no-translate="true"/);
+});
+
+test("el directorio de miembros muestra fichas y permite ampliar sus fotografías", () => {
+  const html = read("index.html");
+  const directory = read("community-members.js");
+  const sw = read("sw.js");
+  assert.match(html, /id="alsMemberDirectorySearch"/);
+  assert.match(html, /class="member-directory"/);
+  assert.match(html, /community-members\.js\?v=20261220-profile1/);
+  assert.match(directory, /from\("profiles"\)\.select\("id,first_name,last_name,display_name,display_name_ar,bio,avatar_url,role,created_at"\)/);
+  assert.match(directory, /window\.openAlsMemberProfile=openProfile/);
+  assert.match(directory, /alsMemberPhotoLightbox/);
+  assert.match(sw, /community-members\.js\?v=20261220-profile1/);
+});
+
+test("las filas de ranking abren la ficha del miembro seleccionado", () => {
+  const podiums = read("podios-vistas.js");
+  assert.match(podiums, /window\.openAlsMemberProfile\(member\.id\)/);
+  assert.match(podiums, /window\.openAlsMemberProfile\(item\.member\.id\)/);
+  assert.match(podiums, /row\.setAttribute\("role","button"\)/);
+});
+
+test("la edición de miembros recupera nombres antiguos y crea el perfil si faltaba", () => {
+  const admin = read("admin-herramientas.js");
+  const edge = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(admin, /legacyNameParts = String\(user\.display_name/);
+  assert.match(edge, /profile\.display_name \|\| user\.user_metadata\?\.full_name/);
+  assert.match(edge, /targetProfile\?\.first_name \?\? legacyNameParts\[0\]/);
+  assert.match(edge, /\.upsert\(\{ id: userId, \.\.\.profilePatch \}, \{ onConflict: "id" \}\)/);
+  assert.match(edge, /targetIsRoot \|\| \(targetIsAdmin && !isRoot\)/);
+});
+
+test("Tasbih adapta el tamaño del contador al viewport y a la orientación", () => {
+  const html = read("index.html");
+  assert.match(html, /width:min\(72vw,32dvh,270px\)/);
+  assert.match(html, /@media\(orientation:landscape\)/);
+  assert.match(html, /max-height:calc\(100dvh - 66px - env\(safe-area-inset-bottom\)\)/);
+});
