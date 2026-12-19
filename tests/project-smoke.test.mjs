@@ -1256,3 +1256,10 @@ test("Push guía al usuario cuando Chrome bloquea el permiso y permite reintenta
   assert.match(sw, /masjid-al-sunnah-shell-v141/);
   assert.match(sw, /push-client\.js\?v=20261220-push-guided3/);
 });
+
+
+test("la publicación web excluye los proyectos nativos Android e iOS", () => {
+  const workflow = read(".github/workflows/pages.yml");
+  assert.match(workflow, /--exclude 'android\/'/);
+  assert.match(workflow, /--exclude 'ios\/'/);
+});
