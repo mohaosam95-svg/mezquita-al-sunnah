@@ -22,8 +22,40 @@ function groupCounts(rows,field,mode){
  const map=new Map();rows.forEach(x=>{const key=dayKey(x[field]);if(!key)return;let label=key;if(mode==="week"){const d=new Date(key+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));label=dayKey(d)}else if(mode==="month")label=key.slice(0,7);map.set(label,(map.get(label)||0)+1)});
  const entries=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);return {labels:entries.map(x=>mode==="day"?x[0].slice(5):x[0]),values:entries.map(x=>x[1])};
 }
+
+function formatBytes(value){const n=Math.max(0,Number(value)||0);if(n===0)return "0 B";const units=["B","KB","MB","GB","TB"];const i=Math.min(units.length-1,Math.floor(Math.log(n)/Math.log(1024)));return (n/Math.pow(1024,i)).toLocaleString("es-ES",{maximumFractionDigits:2})+" "+units[i]}
+function renderStorageDashboard(){
+ const usage=state.storageUsage||{},connections=state.storageConnections||[],files=state.storageFiles||[];
+ const google=connections.find(x=>x.provider==="google_drive"),microsoft=connections.find(x=>x.provider==="microsoft_sharepoint");
+ const card=(id,connection)=>{
+  const el=$(id);if(!el)return;
+  if(!connection||connection.status!=="connected"){
+   el.innerHTML='<b>Estado:</b> '+esc(connection?.status==="error"?"Error de conexión":connection?.status==="expired"?"Autorización caducada":"No conectado")+'<div class="muted">Capacidad, uso y espacio libre: disponibles tras autorizar el servicio.</div><div class="muted">Última sincronización: '+date(connection?.last_sync_at)+'</div>'+(connection?.last_error?'<div class="muted">Error: '+esc(connection.last_error)+'</div>':"");
+   return;
+  }
+  const total=connection.total_bytes==null?NaN:Number(connection.total_bytes),used=connection.used_bytes==null?NaN:Number(connection.used_bytes),free=connection.remaining_bytes==null?(Number.isFinite(total)&&Number.isFinite(used)?total-used:NaN):Number(connection.remaining_bytes);
+  const pct=Number.isFinite(total)&&total>0&&Number.isFinite(used)?Math.min(100,used/total*100):null;
+  el.innerHTML='<b>Estado:</b> Conectado<div class="muted">Cuenta: '+esc(connection.connected_account||"Cuenta autorizada")+'</div><div class="muted">Capacidad: '+(Number.isFinite(total)?formatBytes(total):"No disponible")+'</div><div class="muted">Ocupado: '+(Number.isFinite(used)?formatBytes(used):"No disponible")+'</div><div class="muted">Libre: '+(Number.isFinite(free)?formatBytes(free):"No disponible")+'</div><div class="muted">Uso: '+(pct===null?"No disponible":pct.toFixed(1)+"%")+'</div><div class="muted">Estado de cuota: '+esc(connection.quota_state||"Sin información")+'</div><div class="muted">Última sincronización: '+date(connection.last_sync_at)+'</div>'+(connection.site_url?'<div class="muted">Sitio: '+esc(connection.site_url)+'</div>':"");
+ };
+ const supa=$("storage-supabase-data");
+ if(supa)supa.innerHTML='<div class="muted">Base de datos ocupada: <b>'+formatBytes(usage.database_bytes)+'</b></div><div class="muted">Archivos Storage ocupados: <b>'+formatBytes(usage.storage_bytes)+'</b></div><div class="muted">Objetos almacenados: <b>'+Number(usage.storage_object_count||0).toLocaleString("es-ES")+'</b></div><div class="muted">Medido: '+date(usage.measured_at)+'</div><div class="muted">Límite del plan: consultar cuota contratada en Supabase.</div>';
+ card("storage-google-data",google);card("storage-microsoft-data",microsoft);
+ const totalFiles=files.length,googleDone=files.filter(x=>x.google_status==="uploaded").length,microsoftDone=files.filter(x=>x.microsoft_status==="uploaded").length,failed=files.filter(x=>x.google_status==="failed"||x.microsoft_status==="failed").length,pending=files.filter(x=>x.google_status==="pending"||x.microsoft_status==="pending").length;
+ $("storage-overview").replaceChildren(metric("Archivos bajo seguimiento",totalFiles),metric("Copias en Google Drive",googleDone),metric("Copias en OneDrive",microsoftDone),metric("Pendientes",pending),metric("Con errores",failed));
+ $("storage-sync-summary").textContent=totalFiles+" archivos registrados · "+googleDone+" copias confirmadas en Google · "+microsoftDone+" copias confirmadas en Microsoft · "+pending+" operaciones pendientes · "+failed+" con errores.";
+ const buckets=Array.isArray(usage.buckets)?usage.buckets:[];
+ $("storage-buckets").innerHTML=buckets.map(b=>'<div>'+esc(b.bucket_name)+': '+formatBytes(b.bytes)+' · '+Number(b.object_count||0)+' archivos</div>').join("")||"No hay buckets con archivos.";
+ $("storage-files").innerHTML=files.slice(0,30).map(f=>'<div class="muted">'+esc(f.file_name)+' · '+formatBytes(f.size_bytes)+' · Google: '+esc(f.google_status)+' · Microsoft: '+esc(f.microsoft_status)+' · '+date(f.last_synced_at||f.updated_at)+'</div>').join("")||"Todavía no hay archivos sincronizados.";
+ const alerts=[];
+ if(failed)alerts.push("Hay "+failed+" archivos con errores de copia.");
+ if(pending)alerts.push("Hay "+pending+" operaciones pendientes de completar.");
+ for(const [name,c] of [["Google Drive",google],["OneDrive",microsoft]])if(!c||c.status!=="connected")alerts.push(name+" todavía no está conectado.");
+ $("storage-alerts").innerHTML=alerts.map(x=>'<div>⚠ '+esc(x)+'</div>').join("")||"No hay alertas registradas.";
+}
+
 function render(){
  const from=$("date-from").value,to=$("date-to").value;
+ renderStorageDashboard();
  const v=filtered(state.visits,"visited_at",from,to),p=filtered(state.prayers,"recorded_at",from,to).filter(x=>x.completed!==false);
  const q=filtered(state.quranSessions,"recorded_at",from,to),t=filtered(state.tasbih,"created_at",from,to),a=filtered(state.adhkar,"updated_at",from,to);
  const deliveries=filtered(state.deliveries,"scheduled_for",from,to);
@@ -80,9 +112,12 @@ async function start(){
    ["tasbih",client.from("tasbih_actions").select("event_id,user_id,activity_date,delta,dhikr,created_at").order("created_at",{ascending:false}).limit(30000)],
    ["adhkar",client.from("adhkar_progress").select("user_id,category_id,item_id,count,completed,updated_at,progress_date").order("updated_at",{ascending:false}).limit(20000)],
    ["errors",client.from("client_error_reports").select("id,user_id,created_at,event_type,message,source_file,line_number").order("created_at",{ascending:false}).limit(1000)],
-   ["panelAccess",client.from("admin_panel_access").select("user_id,enabled,created_at").eq("enabled",true)]
+   ["panelAccess",client.from("admin_panel_access").select("user_id,enabled,created_at").eq("enabled",true)],
+   ["storageConnections",client.from("external_storage_connections").select("provider,status,connected_account,tenant_id,site_id,site_url,drive_id,total_bytes,used_bytes,remaining_bytes,quota_state,last_sync_at,last_error,connected_at,updated_at")],
+   ["storageFiles",client.from("storage_mirror_files").select("id,file_name,mime_type,size_bytes,google_status,microsoft_status,last_error,last_synced_at,updated_at,created_at").order("created_at",{ascending:false}).limit(1000)]
   ];
   const results=await Promise.all(requests.map(x=>x[1]));
+  const storage=await client.rpc("get_private_stats_storage_usage");if(storage.error)throw new Error("storageUsage: "+storage.error.message);state.storageUsage=storage.data||{};
   const health=await client.rpc("get_private_stats_service_health");if(health.error){console.warn("Estado de servicios:",health.error.message);state.serviceHealth=[]}else state.serviceHealth=health.data||[];
   for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(requests[i][0]+": "+results[i].error.message);state[requests[i][0]]=results[i].data||[]}
   $("member-filter").addEventListener("input",render);
