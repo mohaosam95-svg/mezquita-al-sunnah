@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261218-guest\d+/);
+  assert.match(html, /auth-mezquita\\.js\\?v=20261219-accesslogs1/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
@@ -882,7 +882,7 @@ test("las estadísticas están separadas de Ajustes y el panel privado usa permi
   const sw = read("sw.js");
   assert.doesNotMatch(html, /admin-audit-control\.js\?v=20261218-audit-control1/);
   assert.match(sw, /admin-audit-control\.js\?v=20261218-audit-control1/);
-  assert.match(privateHtml, /panel-estadisticas\\.js/);
+  assert.match(privateHtml, /panel-estadisticas\.js/);
   assert.match(panel, /admin_panel_access/);
   assert.match(panel, /member_access_logs/);
   assert.match(panel, /admin_notification_deliveries/);
