@@ -31,6 +31,26 @@
     catch {}
   }
 
+  function showProviderWarning() {
+    if (!document.body || document.getElementById("als-translation-provider-warning")) return;
+    const note = document.createElement("div");
+    note.id = "als-translation-provider-warning";
+    note.dataset.noTranslate = "1";
+    note.setAttribute("role","status");
+    note.style.cssText = "position:fixed;z-index:1000002;left:12px;right:12px;bottom:88px;max-width:680px;margin:auto;padding:13px 15px;border-radius:12px;background:#fff2d6;color:#62470e;box-shadow:0 6px 24px #0003;font:13px/1.45 system-ui,sans-serif";
+    const text = document.createElement("span");
+    text.textContent = "La traducción automática no está configurada. Añade GOOGLE_TRANSLATE_API_KEY en los secretos de Supabase para traducir también los textos que no están en el diccionario.";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "×";
+    close.setAttribute("aria-label","Cerrar aviso");
+    close.style.cssText = "float:right;border:0;background:transparent;color:inherit;font-size:20px;margin-left:10px";
+    close.addEventListener("click",()=>note.remove());
+    note.append(close,text);
+    document.body.append(note);
+    window.dispatchEvent(new CustomEvent("als:translation-provider-unavailable"));
+  }
+
   async function translateTexts(values, language = targetLanguage()) {
     const texts = (Array.isArray(values) ? values : [values]).map(value=>String(value ?? ""));
     if (!texts.length || language === "es") return texts;
@@ -67,8 +87,10 @@
           item.indices.forEach(index=>output[index]=value);
         });
       }catch(error){
-        if(error?.context?.status===503 || /TRANSLATION_PROVIDER_NOT_CONFIGURED|GOOGLE_TRANSLATE_API_KEY/i.test(error?.message||""))
+        if(error?.context?.status===503 || /TRANSLATION_PROVIDER_NOT_CONFIGURED|GOOGLE_TRANSLATE_API_KEY/i.test(error?.message||"")) {
           providerUnavailable=true;
+          showProviderWarning();
+        }
         console.warn("Traducción automática no disponible; se conserva el texto original.",error?.message||error);
         batch.forEach(([key,item])=>item.indices.forEach(index=>output[index]=item.value));
       }
