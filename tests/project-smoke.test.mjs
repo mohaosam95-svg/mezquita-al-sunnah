@@ -1078,7 +1078,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v129/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v130/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1179,4 +1179,15 @@ test("los textos nuevos de permisos y administración tienen traducción árabe 
   assert.match(translations, /"Crear cuenta":"إنشاء حساب"/);
   assert.match(translations, /"Activar notificaciones":"تفعيل الإشعارات"/);
   assert.match(translations, /"Create account"/);
+});
+
+test("los nombres árabes de miembros se excluyen del traductor automático", () => {
+  const auth = read("auth-mezquita.js");
+  const reciters = read("recitadores.js");
+  const content = read("comunidad-contenido.js");
+  const forum = read("comunidad-foro.js");
+  assert.match(auth, /arabic-text/);
+  assert.match(reciters, /arabic-text/);
+  assert.match(content, /arabic-text/);
+  assert.match(forum, /arabic-text/);
 });
