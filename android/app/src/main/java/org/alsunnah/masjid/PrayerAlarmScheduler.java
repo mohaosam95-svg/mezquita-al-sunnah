@@ -250,7 +250,7 @@ public final class PrayerAlarmScheduler {
             if (YearMonth.from(LocalDate.now()).equals(month)) {
                 Collections.sort(widgetItems, Comparator.comparingLong(item -> item.optLong("epoch")));
                 JSONArray widgetSchedule = new JSONArray();
-                for (int i = 0; i < Math.min(5, widgetItems.size()); i++) {
+                for (int i = 0; i < widgetItems.size(); i++) {
                     widgetSchedule.put(widgetItems.get(i));
                 }
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
