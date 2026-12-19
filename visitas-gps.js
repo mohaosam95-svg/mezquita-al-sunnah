@@ -391,7 +391,11 @@
   autoToggle.addEventListener("change", () => {
     try { localStorage.setItem(AUTO_KEY, autoToggle.checked ? "1" : "0"); } catch {}
     setAutoStatus(autoToggle.checked ? "Asistencia automática activada." : "Asistencia automática desactivada.");
-    if (autoToggle.checked) void checkAutomaticAttendance();
+    if (autoToggle.checked) {
+      const active = currentPrayerWindow();
+      if (active) autoAttempted.delete(active.key);
+      void checkAutomaticAttendance();
+    }
   });
 
   function startAutomaticAttendance() {
