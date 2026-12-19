@@ -780,9 +780,6 @@
         const res = await fetch(url);
         if (!res.ok) throw new Error('Ciudad no encontrada');
         const json = await res.json();
-        if (json.code !== 200 || !Array.isArray(json.data) || json.data.length === 0) {
-          throw new Error(json.status?.message || 'La API no devolvió días para el mes islámico seleccionado.');
-        }
         const dias = json.data;
 
         const hijriInicio = dias[0].date.hijri;
@@ -826,8 +823,7 @@
 
         if (notificar) mostrarAviso(tr('actualizado') + ` (${nombreMes(Number(mes))} ${anio} هـ)`, 'ok');
       } catch (e) {
-        console.error('No se pudo generar la tabla del mes Hijri:', e);
-        mostrarAviso(tr('noHorarios') + (e?.message ? ' ' + e.message : ''), 'error');
+        mostrarAviso(tr('noHorarios'), 'error');
       }
     }
 
@@ -954,27 +950,12 @@
       }
     }
 
-    function fechaHijriActualMadrid() {
-      const opciones = { timeZone:'Europe/Madrid', year:'numeric', month:'numeric', day:'numeric' };
-      let partes;
-      try {
-        partes = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', opciones).formatToParts(new Date());
-      } catch (_) {
-        partes = new Intl.DateTimeFormat('en-u-ca-islamic-nu-latn', opciones).formatToParts(new Date());
-      }
-      const valores = Object.fromEntries(partes.map(p => [p.type, p.value]));
-      const año = Number.parseInt(String(valores.year || '').replace(/[^0-9]/g,''), 10);
-      const mes = Number.parseInt(String(valores.month || '').replace(/[^0-9]/g,''), 10);
-      const dia = Number.parseInt(String(valores.day || '').replace(/[^0-9]/g,''), 10);
-      if (!Number.isInteger(año) || año < 1300 || año > 1600 || !Number.isInteger(mes) || mes < 1 || mes > 12) {
-        throw new Error('El navegador no pudo determinar el mes islámico actual.');
-      }
-      return { año, mes, dia };
-    }
-
     function inicializarSelectorHijri() {
-      const actual = fechaHijriActualMadrid();
-      document.getElementById('in-anio-hijri').value = String(actual.año);
+      const fecha = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {year:'numeric', month:'numeric'}).formatToParts(new Date());
+      const partes = Object.fromEntries(fecha.map(p => [p.type,p.value]));
+      const añoActual = Number(partes.year) || 1448;
+      const mesActual = Number(partes.month) || 1;
+      document.getElementById('in-anio-hijri').value = String(añoActual);
       const selector = document.getElementById('in-mes-hijri');
       selector.innerHTML = '';
       for (let numero=1; numero<=12; numero++) {
@@ -983,8 +964,7 @@
         option.textContent = nombreMes(numero);
         selector.appendChild(option);
       }
-      selector.value = String(actual.mes);
-      selector.dataset.currentHijriMonth = 'true';
+      selector.value = String(mesActual);
     }
 
     // Registrar explícitamente las funciones para los botones de Android.
@@ -1470,7 +1450,6 @@ window.addEventListener('message', event => {
     if (Number.isFinite(cfg.lat) && Number.isFinite(cfg.lon) && cfg.city === 'Mi ubicación') {
       document.getElementById('in-ciu').value = cfg.lat.toFixed(5) + ',' + cfg.lon.toFixed(5);
     }
-    if (cfg.resetHijriCurrent === true) inicializarSelectorHijri();
     window.generarTabla(false);
   }
 });
