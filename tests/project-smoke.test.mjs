@@ -922,7 +922,10 @@ test("el Tasbih conserva el contador circular original y lo baja debajo de las o
   const html = read("index.html");
   const golden = read("mejoras-golden.js");
   assert.match(html, /class="tasbih-ring" id="countBtn"/);
-  assert.match(html, /margin:auto auto 0/);
+  assert.match(html, /width:min\(78vw,290px,35dvh\)/);
+  assert.match(html, /margin:8px auto 0/);
+  assert.match(html, /body\.tasbih-active,html:has\(body\.tasbih-active\)\{overflow:hidden!important/);
+  assert.match(html, /classList\.toggle\("tasbih-mode",id==="tasbih"\)/);
   assert.match(html, /id="countBtn"/);
   assert.doesNotMatch(golden, /g-bead-string|g-bead-marker/);
   assert.doesNotMatch(golden, /tasbihScreen|g-bead-string|g-bead-marker/);
