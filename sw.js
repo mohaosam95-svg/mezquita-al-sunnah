@@ -1,7 +1,9 @@
-const CACHE = "masjid-al-sunnah-shell-v76";
+const CACHE = "masjid-al-sunnah-shell-v77";
 const FILES = [
   "./",
   "./index.html",
+  "./estadisticas-privadas.html",
+  "./panel-estadisticas.js?v=20261219-private1",
   "./pwa-install.js?v=20261219-install4",
   "./manifest.json",
   "./icon.svg",
