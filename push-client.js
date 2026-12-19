@@ -142,16 +142,26 @@
       if (!sb || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
       const { data, error } = await sb.auth.getSession();
       if (error || !data?.session) return;
+      if (!("Notification" in window)) return;
+      if (isIOS() && !window.matchMedia("(display-mode: standalone)").matches && !navigator.standalone) {
+        button.textContent = "Añadir a pantalla de inicio para activar avisos";
+        say("En iPhone, instala primero la aplicación desde Safari: Compartir → Añadir a pantalla de inicio.");
+        return;
+      }
       const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription && Notification.permission === "granted") {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeVapidKey(VAPID_PUBLIC_KEY)
+        });
+      }
       if (!subscription) {
         button.textContent = "Activar notificaciones en este dispositivo";
         if (Notification.permission === "denied") {
-          say("Las notificaciones están bloqueadas en Android para esta web. Permítelas en Ajustes del sitio y vuelve aquí.", true);
-        } else if (Notification.permission === "granted") {
-          say("El permiso está concedido, pero este dispositivo aún no está registrado. Pulsa «Activar notificaciones en este dispositivo».");
+          say("Las notificaciones están bloqueadas para esta web. Permítelas en los ajustes del navegador o del dispositivo.", true);
         } else {
-          say("Este dispositivo todavía no está registrado. Pulsa «Activar notificaciones en este dispositivo» y acepta el permiso.");
+          say("Al activar los avisos una vez, este dispositivo quedará registrado y se sincronizará automáticamente en los próximos accesos.");
         }
         return;
       }
@@ -210,5 +220,5 @@
   setTimeout(() => void syncExistingSubscription(), 900);
 
   // Reemplaza el antiguo comportamiento basado solo en temporizadores.
-  button.onclick = activatePush;
+  window.activateAlsPush = activatePush;\n  button.onclick = activatePush;
 })();
