@@ -170,7 +170,7 @@
       const hasImam=author.communityRoles?.includes("imam"),hasTeacher=author.communityRoles?.includes("teacher");
       const authorName=([author.first_name,author.last_name].filter(Boolean).join(" ")||author.display_name||"Miembro");
       authorText.append(el("strong","",(hasImam||hasTeacher?"Sr. ":"")+authorName));
-      if(author.display_name_ar||hasImam||hasTeacher)authorText.append(el("small","",(hasImam?"الإمام ":hasTeacher?"الأستاذ ":"")+(author.display_name_ar||"")));
+      if(author.display_name_ar||hasImam||hasTeacher)authorText.append(el("small","als-chat-arabic arabic-text",(hasImam?"الإمام ":hasTeacher?"الأستاذ ":"")+(author.display_name_ar||"")));
       const role=author.role==="admin"||author.role==="superadmin"?"Administrador":hasImam?"Imam":hasTeacher?"Profesor":author.role==="reciter"||author.role==="recitador"?"Recitador":"Miembro";
       authorText.append(el("small","",t(role)));identity.append(authorText);
       const meta=el("div","als-meta");meta.append(identity,el("time","",new Date(post.created_at).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})));
