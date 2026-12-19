@@ -63,26 +63,18 @@
         );
       }
 
+      // Solicita el permiso antes de cualquier operación asíncrona para conservar
+      // el gesto explícito del usuario, requisito de Safari/iOS y navegadores modernos.
+      let permission = Notification.permission;
+      if (permission !== "granted") permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("No se concedió permiso para las notificaciones.");
+
       const sb = window.mezquitaSupabase;
       if (!sb) throw new Error("No se ha podido conectar con Supabase.");
-
       const { data, error: sessionError } = await sb.auth.getSession();
       if (sessionError) throw sessionError;
-
       const session = data && data.session;
-      if (!session) {
-        throw new Error("Inicia sesión antes de activar las notificaciones.");
-      }
-
-      let permission = Notification.permission;
-
-      if (permission !== "granted") {
-        permission = await Notification.requestPermission();
-      }
-
-      if (permission !== "granted") {
-        throw new Error("No se concedió permiso para las notificaciones.");
-      }
+      if (!session) throw new Error("Inicia sesión antes de activar las notificaciones.");
 
       const registration = await navigator.serviceWorker.ready;
       let subscription = await registration.pushManager.getSubscription();
