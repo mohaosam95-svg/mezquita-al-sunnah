@@ -7,7 +7,9 @@
 <div id="dashboard" hidden>
 <section class="card"><h3>Resumen</h3><div id="metrics" class="grid"></div></section>
 <section class="card"><h3>Historial de notificaciones</h3><p class="muted">El estado de aceptación del servidor no equivale a entrega confirmada al dispositivo. Los recuentos por destinatario aparecerán cuando esté activa la trazabilidad de entrega.</p><div id="notifications"></div></section>
-<section class="card"><h3>Miembros y actividad</h3><input id="member-filter" placeholder="Buscar miembro…"><div id="members"></div></section>
+<section class="card"><h3>Miembros y actividad</h3><p class="muted">Solo la cuenta principal puede conceder o retirar acceso a este panel. Se permiten como máximo dos cuentas adicionales.</p><input id="member-filter" placeholder="Buscar miembro…"><div id="members"></div></section>
+<section class="card"><h3>Accesos recientes</h3><p class="muted">Registra aperturas de la aplicación e inicios de sesión posteriores a la activación del registro. No reconstruye visitas anteriores.</p><div id="access-history"></div></section>
+<section class="card"><h3>Recordatorios de oración</h3><div id="prayer-notifications"></div></section>
 <section class="card"><h3>Actividad registrada</h3><p class="muted">Muestra acciones que el sistema haya auditado; no representa todos los inicios de sesión ni todas las pantallas visitadas.</p><div id="activity"></div></section>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth-mezquita.js?v=20261218-guest10"></script><script src="panel-estadisticas.js?v=20261219-private1"></script></body></html>
