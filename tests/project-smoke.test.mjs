@@ -1077,7 +1077,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v131/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v132/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1131,7 +1131,7 @@ test("los miembros imam y profesor reciben tratamientos respetuosos en español 
 test("la PWA mantiene todos sus scripts locales precargados y los iconos para Android e iPhone", () => {
   const html = read("index.html");
   const sw = read("sw.js");
-  const manifest = read("manifest.json");
+  const manifest = JSON.parse(read("manifest.json"));
   const files = JSON.parse(sw.slice(sw.indexOf("[", sw.indexOf("const FILES = ")), sw.indexOf("];", sw.indexOf("const FILES = ")) + 1));
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)]
     .map(item => item[1])
