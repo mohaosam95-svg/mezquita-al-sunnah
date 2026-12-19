@@ -484,7 +484,7 @@ test("La asistencia GPS espera una sesión antes de consultar Supabase", () => {
 test("La biblioteca reconoce el rol comunitario recitador", () => {
   const source = read("recitadores.js");
   assert.match(source, /from\("community_member_roles"\)/);
-  assert.match(source, /\.eq\("role_slug","recitador"\)/);
+  assert.match(source, /\.in\("role_slug",\["recitador","imam","teacher"\]\)/);\n  assert.match(source, /filter\(r=>r.role_slug==="recitador"\)/);
   assert.match(source, /filter\(p=>reciterIds\.has\(p\.id\)\)/);
 });
 
@@ -669,7 +669,7 @@ test("la retirada de Recitador acepta alias antiguos sin confundir el rol", () =
   assert.match(roles, /\.from\("community_member_roles"\)/);
   assert.match(roles, /filter\(x => x !== wanted\)/);
   assert.match(roles, /admin_set_member_roles/);
-  assert.match(reciters, /\.eq\("role_slug","recitador"\)/);
+  assert.match(reciters, /\.in\("role_slug",\["recitador","imam","teacher"\]\)/);
 });
 
 test("la elección de género se oculta después de guardarse y el rol recitador tiene etiqueta canónica",()=>{const auth=read("auth-mezquita.js");assert.match(auth,/if \(profile\.gender === "unspecified"\)/);assert.match(auth,/profile\.gender === "male" \|\| profile\.gender === "female"/);assert.match(auth,/recitador: "Recitador"/);});
