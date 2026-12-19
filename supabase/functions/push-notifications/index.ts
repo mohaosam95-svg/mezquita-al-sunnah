@@ -393,48 +393,146 @@ Deno.serve(async (req: Request) => {
     return reply(400, { error: "La URL debe ser relativa o HTTPS." });
   }
 
-  let query = adminClient.from("push_devices")
-    .select("id,user_id,endpoint,subscription,device_language")
-    .eq("enabled", true)
-    .not("endpoint", "is", null)
-    .not("subscription", "is", null);
-
   const hasTargetList = Array.isArray(body.user_ids) && body.user_ids.length > 0;
   const ids = validIds(body.user_ids);
   if (hasTargetList && ids.length === 0) {
     return reply(400, { error: "No hay destinatarios válidos." });
   }
-  if (ids.length > 0) query = query.in("user_id", ids);
 
-  const { data: devices, error: devicesError } = await query;
+  let userIds = ids;
+  if (userIds.length === 0) {
+    const { data: profiles, error: profilesError } = await adminClient
+      .from("profiles").select("id").order("id");
+    if (profilesError) return reply(500, { error: "No se pudieron consultar los destinatarios." });
+    userIds = (profiles || []).map((profile: { id: string }) => profile.id);
+  }
+  if (userIds.length === 0) {
+    return reply(200, { ok: true, recipients: 0, sent: 0, failed: 0, noDevice: 0, skipped: 0, message: "No hay miembros destinatarios." });
+  }
+
+  const scheduledFor = new Date().toISOString();
+  const { data: historyNotification, error: historyError } = await adminClient
+    .from("admin_notifications")
+    .insert({
+      title,
+      body: message,
+      scheduled_at: scheduledFor,
+      repeat_rule: "once",
+      active: false,
+      created_by: caller.id,
+      audience: ids.length > 0 ? "selected" : "all",
+      target_user_ids: ids,
+      target_url: targetUrl,
+      last_sent_at: scheduledFor,
+    })
+    .select("id")
+    .single();
+  if (historyError || !historyNotification) {
+    console.error("Could not create immediate notification history", historyError);
+    return reply(500, { error: "No se pudo guardar el historial de la notificación." });
+  }
+
+  const deliveryRows = userIds.map(userId => ({
+    notification_id: historyNotification.id,
+    user_id: userId,
+    title,
+    body: message,
+    scheduled_for: scheduledFor,
+    status: "pending",
+  }));
+  const { error: insertDeliveriesError } = await adminClient
+    .from("admin_notification_deliveries")
+    .insert(deliveryRows);
+  if (insertDeliveriesError) {
+    console.error("Could not create immediate notification deliveries", insertDeliveriesError);
+    await adminClient.from("admin_notifications").update({ last_error: "No se pudo crear el detalle de destinatarios." }).eq("id", historyNotification.id);
+    return reply(500, { error: "No se pudo guardar el historial de destinatarios." });
+  }
+
+  const { preferences, appLanguages } = await getUserNotificationSettings(adminClient, userIds);
+  const { data: devices, error: devicesError } = await adminClient
+    .from("push_devices")
+    .select("id,user_id,endpoint,subscription,device_language")
+    .eq("enabled", true)
+    .not("endpoint", "is", null)
+    .not("subscription", "is", null)
+    .in("user_id", userIds);
   if (devicesError) return reply(500, { error: "No se pudieron consultar los dispositivos." });
 
-  const userIds = [...new Set((devices || []).map((device: Device) => device.user_id))];
-  const { preferences, appLanguages } = userIds.length
-    ? await getUserNotificationSettings(adminClient, userIds)
-    : { preferences: new Map<string, NotificationPreference>(), appLanguages: new Map<string, string>() };
+  const devicesByUser = new Map<string, Device[]>();
+  for (const device of (devices || []) as Device[]) {
+    const list = devicesByUser.get(device.user_id) || [];
+    list.push(device);
+    devicesByUser.set(device.user_id, list);
+  }
+
   const category = notificationCategory(targetUrl);
-  const outcomes = await Promise.all((devices || []).map(async (device: Device) => {
-    const pref = preferences.get(device.user_id);
-    if (!categoryEnabled(pref, category)) return "skipped" as const;
-    const language = resolveLanguage(pref, appLanguages.get(device.user_id), device.device_language);
-    const payload = await localizedPayload(title, message, targetUrl, "alsunnah-" + crypto.randomUUID(), language, pref?.use_accents !== false);
-    return sendToDevice(adminClient, device, payload);
-  }));
-  const sent = outcomes.filter(x => x === "sent").length;
-  const expired = outcomes.filter(x => x === "expired").length;
-  const failed = outcomes.filter(x => x === "failed").length;
-  const skipped = outcomes.filter(x => x === "skipped").length;
+  let sent = 0;
+  let failed = 0;
+  let noDevice = 0;
+  let skipped = 0;
+  for (const userId of userIds) {
+    const pref = preferences.get(userId);
+    let status: "sent" | "failed" | "no_device" | "skipped" = "pending";
+    let errorText: string | null = null;
+    if (!categoryEnabled(pref, category)) {
+      status = "skipped";
+      errorText = "El miembro ha desactivado esta categoría de notificaciones.";
+      skipped++;
+    } else {
+      const userDevices = devicesByUser.get(userId) || [];
+      if (userDevices.length === 0) {
+        status = "no_device";
+        errorText = "El usuario no tiene un dispositivo suscrito.";
+        noDevice++;
+      } else {
+        const outcomes = await Promise.all(userDevices.map(async device => {
+          const language = resolveLanguage(pref, appLanguages.get(userId), device.device_language);
+          const payload = await localizedPayload(title, message, targetUrl, "alsunnah-" + historyNotification.id, language, pref?.use_accents !== false);
+          return sendToDevice(adminClient, device, payload);
+        }));
+        if (outcomes.includes("sent")) {
+          status = "sent";
+          sent++;
+        } else if (outcomes.includes("failed")) {
+          status = "failed";
+          errorText = "Falló el envío a todos los dispositivos disponibles.";
+          failed++;
+        } else {
+          status = "no_device";
+          errorText = "Las suscripciones del usuario han caducado.";
+          noDevice++;
+        }
+      }
+    }
+    const { error: updateError } = await adminClient
+      .from("admin_notification_deliveries")
+      .update({ status, error: errorText, sent_at: status === "sent" ? new Date().toISOString() : null })
+      .eq("notification_id", historyNotification.id)
+      .eq("user_id", userId)
+      .eq("scheduled_for", scheduledFor);
+    if (updateError) {
+      console.error("Could not update notification delivery history", userId, updateError);
+      failed++;
+    }
+  }
+
+  const summaryError = failed ? "Uno o más destinatarios no recibieron una aceptación del servicio Push." : null;
+  await adminClient.from("admin_notifications")
+    .update({ last_sent_at: new Date().toISOString(), last_error: summaryError, updated_at: new Date().toISOString() })
+    .eq("id", historyNotification.id);
 
   return reply(200, {
     ok: true,
+    notification_id: historyNotification.id,
+    recipients: userIds.length,
     devices: (devices || []).length,
     sent,
-    expired,
     failed,
+    noDevice,
     skipped,
     message: sent
-      ? "Notificaciones enviadas a los dispositivos suscritos."
-      : "No hay dispositivos suscritos que puedan recibir esta notificación.",
+      ? "Envío procesado y guardado en el historial por destinatario."
+      : "Envío procesado; consulta el historial para ver los destinatarios y sus estados.",
   });
 });
