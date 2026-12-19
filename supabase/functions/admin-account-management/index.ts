@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
     if (error) console.error("No se pudo guardar el registro de auditoría:", error.message);
   }
 
-  let body: { action?: string; user_id?: string; redirect_to?: string };
+  let body: { action?: string; user_id?: string; redirect_to?: string; email?: string; password?: string; first_name?: string; last_name?: string; display_name_ar?: string };
   try { body = await req.json(); }
   catch { return reply(400, { error: "Solicitud no válida." }); }
 
@@ -69,24 +69,142 @@ Deno.serve(async (req: Request) => {
       const batch = data.users || [];
       const ids = batch.map(user => user.id);
       const { data: profiles, error: profilesError } = await adminClient
-        .from("profiles").select("id,role").in("id", ids);
+        .from("profiles").select("id,role,first_name,last_name,display_name,display_name_ar").in("id", ids);
       if (profilesError) {
         await writeAudit("admin_list_accounts", null, "failed", "profile_roles_failed");
         return reply(500, { error: "No se pudieron cargar los roles de las cuentas." });
       }
-      const roleById = new Map((profiles || []).map(profile => [profile.id, profile.role]));
-      users.push(...batch.map(user => ({
-        id: user.id,
-        email: user.email || "",
-        created_at: user.created_at,
-        last_sign_in_at: user.last_sign_in_at || null,
-        email_confirmed_at: user.email_confirmed_at || null,
-        role: roleById.get(user.id) || user.app_metadata?.role || "member",
-      })));
+      const profileById = new Map((profiles || []).map(profile => [profile.id, profile]));
+      users.push(...batch.map(user => {
+        const profile = profileById.get(user.id) || {};
+        return {
+          id: user.id,
+          email: user.email || "",
+          created_at: user.created_at,
+          last_sign_in_at: user.last_sign_in_at || null,
+          email_confirmed_at: user.email_confirmed_at || null,
+          role: profile.role || user.app_metadata?.role || "member",
+          first_name: profile.first_name || "",
+          last_name: profile.last_name || "",
+          display_name: profile.display_name || "",
+          display_name_ar: profile.display_name_ar || "",
+        };
+      }));
       if (batch.length < 1000) break;
     }
     await writeAudit("admin_list_accounts", null, "success");
     return reply(200, { users });
+  }
+
+  if (body.action === "create_user") {
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    const firstName = String(body.first_name || "").trim().slice(0, 80);
+    const lastName = String(body.last_name || "").trim().slice(0, 100);
+    const displayNameAr = String(body.display_name_ar || "").trim().slice(0, 120);
+    const fullName = [firstName, lastName].filter(Boolean).join(" ");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !firstName || password.length < 10) {
+      await writeAudit("admin_create_account", null, "failed", "invalid_input");
+      return reply(400, { error: "Indica un correo válido, nombre y contraseña de al menos 10 caracteres." });
+    }
+    const { data: created, error: createError } = await adminClient.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name: fullName, display_name_ar: displayNameAr },
+    });
+    if (createError || !created.user) {
+      await writeAudit("admin_create_account", null, "failed", "auth_create_failed");
+      return reply(400, { error: "No se pudo crear la cuenta: " + (createError?.message || "respuesta incompleta.") });
+    }
+    const { error: profileUpdateError } = await adminClient.from("profiles").upsert({
+      id: created.user.id,
+      first_name: firstName,
+      last_name: lastName || null,
+      display_name: fullName,
+      display_name_ar: displayNameAr || null,
+      role: "member",
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "id" });
+    if (profileUpdateError) {
+      await adminClient.auth.admin.deleteUser(created.user.id);
+      await writeAudit("admin_create_account", created.user.id, "failed", "profile_creation_failed");
+      return reply(500, { error: "Se creó la cuenta pero no se pudo guardar el perfil; se ha revertido la creación. " + profileUpdateError.message });
+    }
+    await writeAudit("admin_create_account", created.user.id, "success");
+    return reply(200, { ok: true, user_id: created.user.id, message: "Cuenta creada. La contraseña inicial ya está configurada y el usuario puede iniciar sesión." });
+  }
+
+  if (body.action === "update_member") {
+    const userId = String(body.user_id || "");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+      await writeAudit("admin_update_member", null, "failed", "invalid_target_id");
+      return reply(400, { error: "Miembro no válido." });
+    }
+    const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(userId);
+    if (targetError || !target.user) {
+      await writeAudit("admin_update_member", userId, "failed", "target_not_found");
+      return reply(404, { error: "No se encontró la cuenta del miembro." });
+    }
+    const { data: targetProfile, error: targetProfileError } = await adminClient
+      .from("profiles").select("role,first_name,last_name,display_name,display_name_ar").eq("id", userId).maybeSingle();
+    if (targetProfileError || !targetProfile) {
+      await writeAudit("admin_update_member", userId, "failed", "profile_lookup_failed");
+      return reply(500, { error: "No se pudo cargar el perfil del miembro." });
+    }
+    const targetIsRoot = target.user.app_metadata?.role === "superadmin" || targetProfile.role === "superadmin";
+    const targetIsAdmin = targetIsRoot || targetProfile.role === "admin";
+    if (targetIsRoot || (targetIsAdmin && !isRoot)) {
+      await writeAudit("admin_update_member", userId, "failed", targetIsRoot ? "protected_superadmin" : "protected_admin");
+      return reply(403, { error: "Esta cuenta está protegida. Solo el administrador principal puede editar cuentas de otros administradores y la cuenta principal no se puede modificar desde aquí." });
+    }
+
+    const firstName = String(body.first_name ?? targetProfile.first_name ?? "").trim().slice(0, 80);
+    const lastName = String(body.last_name ?? targetProfile.last_name ?? "").trim().slice(0, 100);
+    const displayNameAr = String(body.display_name_ar ?? targetProfile.display_name_ar ?? "").trim().slice(0, 120);
+    const fullName = [firstName, lastName].filter(Boolean).join(" ");
+    const email = body.email === undefined ? "" : String(body.email).trim().toLowerCase();
+    const password = String(body.password || "");
+    if (!firstName || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || (password && password.length < 10)) {
+      await writeAudit("admin_update_member", userId, "failed", "invalid_input");
+      return reply(400, { error: "El nombre es obligatorio, el correo debe ser válido y la contraseña nueva debe tener al menos 10 caracteres." });
+    }
+
+    const profilePatch = {
+      first_name: firstName,
+      last_name: lastName || null,
+      display_name: fullName,
+      display_name_ar: displayNameAr || null,
+      updated_at: new Date().toISOString(),
+    };
+    const { error: profileUpdateError } = await adminClient.from("profiles")
+      .update(profilePatch).eq("id", userId);
+    if (profileUpdateError) {
+      await writeAudit("admin_update_member", userId, "failed", "profile_update_failed");
+      return reply(500, { error: "No se pudieron guardar los datos del perfil: " + profileUpdateError.message });
+    }
+
+    const authPatch: Record<string, unknown> = {};
+    if (email && email !== (target.user.email || "").toLowerCase()) {
+      authPatch.email = email;
+      authPatch.email_confirm = true;
+    }
+    if (password) authPatch.password = password;
+    if (Object.keys(authPatch).length) {
+      const { error: authUpdateError } = await adminClient.auth.admin.updateUserById(userId, authPatch);
+      if (authUpdateError) {
+        await adminClient.from("profiles").update({
+          first_name: targetProfile.first_name,
+          last_name: targetProfile.last_name,
+          display_name: targetProfile.display_name,
+          display_name_ar: targetProfile.display_name_ar,
+        }).eq("id", userId);
+        await writeAudit("admin_update_member", userId, "failed", "auth_update_failed");
+        return reply(400, { error: "Los datos de acceso no se pudieron actualizar. Se han restaurado los datos anteriores del perfil: " + authUpdateError.message });
+      }
+    }
+    await writeAudit("admin_update_member", userId, "success");
+    return reply(200, { ok: true, message: "Datos del miembro actualizados correctamente." });
   }
 
   if (body.action === "send_password_reset") {
