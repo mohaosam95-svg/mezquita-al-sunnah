@@ -747,7 +747,7 @@
     info.append(strong, role);
 
     if (profile.display_name_ar || hasImamTitle || hasTeacherTitle) {
-      const arabic = document.createElement("small");
+      const arabic = document.createElement("small");\n      arabic.className = "arabic-text";
       const arabicTitle = hasImamTitle ? "الإمام " : hasTeacherTitle ? "الأستاذ " : "";
       arabic.textContent = arabicTitle + (profile.display_name_ar || "");
       info.appendChild(arabic);
