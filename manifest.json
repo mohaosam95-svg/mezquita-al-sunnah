@@ -11,6 +11,7 @@
   "lang": "es",
   "icons": [
     {"src":"logo-alsunnah.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"},
+    {"src":"splash-icon.svg","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"},
     {"src":"logo-alsunnah.jpg","sizes":"1332x1000","type":"image/jpeg","purpose":"any"}
   ]
 }
