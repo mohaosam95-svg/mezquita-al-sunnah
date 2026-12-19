@@ -234,7 +234,12 @@
 
       /* Cada categoría se abre como una pantalla independiente, sin obligar
          al usuario a buscar el contenido más abajo en la página de ajustes. */
+      #als-settings-categories .als-settings-detail {
+        display: none;
+      }
+
       #als-settings-categories .als-settings-detail.active {
+        display: block;
         position: fixed;
         inset: 0;
         z-index: 10000;
