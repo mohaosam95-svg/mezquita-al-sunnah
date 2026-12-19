@@ -1,5 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#f3f6f3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Emblema de la mezquita Al-Sunnah">
   <path d="M205 38 C205 95 226 133 256 133 C286 133 307 95 307 38 C307 103 285 148 256 148 C227 148 205 103 205 38Z" fill="#d9ad36"/>
   <path d="M78 407 C95 225 190 182 256 182 C322 182 417 225 434 407 C402 278 334 230 256 230 C178 230 110 278 78 407Z" fill="#17834a"/>
   <path d="M132 407 C148 270 207 235 256 235 C305 235 364 270 380 407 C350 315 309 285 256 285 C203 285 162 315 132 407Z" fill="#647f91"/>
