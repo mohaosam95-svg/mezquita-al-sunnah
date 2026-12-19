@@ -184,7 +184,7 @@ Deno.serve(async (req: Request) => {
       return reply(500, { error: "No se pudieron guardar los datos del perfil: " + profileUpdateError.message });
     }
 
-    const authPatch: Record<string, unknown> = {};
+    const authPatch: { email?: string; email_confirm?: boolean; password?: string } = {};
     if (email && email !== (target.user.email || "").toLowerCase()) {
       authPatch.email = email;
       authPatch.email_confirm = true;
