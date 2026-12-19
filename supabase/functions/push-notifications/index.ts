@@ -22,6 +22,7 @@ type Device = {
 type NotificationPreference = {
   language_mode?: "app" | "device" | "custom";
   language?: "es" | "en" | "ar";
+  use_accents?: boolean;
   prayer_reminders?: boolean;
   announcements?: boolean;
   events?: boolean;
@@ -78,12 +79,17 @@ async function translateNotificationText(value: string, target: "es" | "en" | "a
   }
 }
 
-async function localizedPayload(title: string, body: string, url: string, tag: string, language: "es" | "en" | "ar") {
+function applyAccentPreference(value: string, language: "es" | "en" | "ar", useAccents: boolean) {
+  if (language !== "es" || useAccents) return value;
+  return value.replace(/[áéíóúÁÉÍÓÚüÜ]/g, character => ({á:"a",é:"e",í:"i",ó:"o",ú:"u",Á:"A",É:"E",Í:"I",Ó:"O",Ú:"U",ü:"u",Ü:"U"}[character] || character));
+}
+
+async function localizedPayload(title: string, body: string, url: string, tag: string, language: "es" | "en" | "ar", useAccents = true) {
   const [localizedTitle, localizedBody] = await Promise.all([
     translateNotificationText(title, language),
     translateNotificationText(body, language),
   ]);
-  return JSON.stringify({ title: localizedTitle, body: localizedBody, url, tag });
+  return JSON.stringify({ title: applyAccentPreference(localizedTitle, language, useAccents), body: applyAccentPreference(localizedBody, language, useAccents), url, tag });
 }
 
 async function getUserNotificationSettings(adminClient: ReturnType<typeof createClient>, userIds: string[]) {
@@ -253,6 +259,7 @@ async function processDueNotifications(adminClient: ReturnType<typeof createClie
             targetUrl,
             "alsunnah-" + notification.id + "-" + scheduledFor,
             language,
+            pref?.use_accents !== false,
           );
           return sendToDevice(adminClient, device, payload);
         }));
@@ -411,7 +418,7 @@ Deno.serve(async (req: Request) => {
     const pref = preferences.get(device.user_id);
     if (!categoryEnabled(pref, category)) return "skipped" as const;
     const language = resolveLanguage(pref, appLanguages.get(device.user_id), device.device_language);
-    const payload = await localizedPayload(title, message, targetUrl, "alsunnah-" + crypto.randomUUID(), language);
+    const payload = await localizedPayload(title, message, targetUrl, "alsunnah-" + crypto.randomUUID(), language, pref?.use_accents !== false);
     return sendToDevice(adminClient, device, payload);
   }));
   const sent = outcomes.filter(x => x === "sent").length;
