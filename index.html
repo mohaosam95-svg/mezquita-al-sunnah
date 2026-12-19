@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <meta name="description" content="Masjid Al-Sunnah: prayer, Quran, adhkar, tasbih and community.">
   <title>Masjid Al-Sunnah | مسجد السنة</title>
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json?v=20261219-brand4">
   <style>
     :root{--green:#0a4d2c;--green2:#176b43;--gold:#e6c875;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#66736a;--line:#e1e8e2;--red:#a43b35}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -25,14 +25,14 @@
     @media(min-width:600px){.prayers{grid-template-columns:repeat(6,1fr)}}
 
     /* Tasbih circular inspired-by-modern-Quran-apps design */
-    .tasbih-panel{background:radial-gradient(circle at 50% 0%,#1b7147 0,#0a4d2c 55%,#06351f 100%);color:#fff;border:1px solid #d5b65d;padding:20px;overflow:hidden}
+    .tasbih-panel{background:radial-gradient(circle at 50% 0%,#1b7147 0,#0a4d2c 55%,#06351f 100%);color:#fff;border:1px solid #d5b65d;padding:20px;overflow:hidden;min-height:calc(100dvh - 142px - env(safe-area-inset-bottom));display:flex;flex-direction:column}
     .tasbih-panel h3{color:#fff;text-align:center;font-size:21px;margin-bottom:5px}
     .tasbih-subtitle{text-align:center;color:#e6d9ae;font-size:13px;margin:0 0 16px}
-    .tasbih-ring{--progress:0%;width:min(78vw,290px);aspect-ratio:1;border-radius:50%;margin:42px auto 18px;padding:12px;background:conic-gradient(var(--gold) var(--progress),#ffffff24 0);box-shadow:0 0 0 1px #e6c87555,0 12px 35px #001c10aa;transition:background .2s}
-    .tasbih-core{height:100%;width:100%;border-radius:50%;background:radial-gradient(circle at 40% 28%,#1b6542,#07351f 75%);border:1px solid #ffffff35;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-    .tasbih-count{font-size:clamp(58px,16vw,82px);font-weight:850;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 14px #0006}
-    .tasbih-count-label{color:#e6d9ae;font-size:12px;margin-top:8px;letter-spacing:1.5px;text-transform:uppercase}
-    .tasbih-tap{width:100%;border:1px solid #f4df9b;background:linear-gradient(135deg,#f3d98c,#c69c3d);color:#38280b;border-radius:15px;padding:16px;font-weight:850;font-size:18px;box-shadow:0 5px 0 #87651f,0 10px 20px #001b0f66;transition:transform .08s,filter .15s}
+    .tasbih-ring{--progress:0%;display:grid;place-items:center;flex:none;width:min(68vw,250px);aspect-ratio:1;border:0;border-radius:50%;margin:auto auto 0;padding:11px;background:conic-gradient(var(--gold) var(--progress),#ffffff35 0);box-shadow:0 0 0 1px #e6c87555,0 12px 35px #001c10aa;transition:background .2s;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .tasbih-core{height:100%;width:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff 0,#f5f7f3 72%,#e8eee8 100%);border:1px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 2px 8px #183d2b18}
+    .tasbih-count{font-size:clamp(58px,16vw,82px);font-weight:850;line-height:1;font-variant-numeric:tabular-nums;color:#0a4d2c;text-shadow:none}
+    .tasbih-count-label{color:#647568;font-size:12px;margin-top:8px;letter-spacing:1.5px;text-transform:uppercase}
+    .tasbih-ring:active{transform:scale(.97)}.tasbih-panel .tasbih-meta{margin-top:14px}.tasbih-panel .progress{margin-bottom:12px}.tasbih-panel .actions{margin:8px 0 12px!important}
     .tasbih-tap:active{transform:translateY(4px);box-shadow:0 1px 0 #87651f}
     .tasbih-meta{display:flex;justify-content:space-between;gap:8px;color:#f2e7c6;font-size:13px;margin:0 2px 9px}
     .tasbih-panel .progress{background:#ffffff2b;height:8px}
@@ -160,11 +160,10 @@
         <select class="field" id="dhikr"><option>Subhan Allah</option><option>Alhamdulillah</option><option>Allahu Akbar</option><option>Astaghfirullah</option><option>La ilaha illa Allah</option></select>
         <label for="goal">Objetivo de repeticiones</label><select class="field" id="goal"><option value="33">33 repeticiones</option><option value="34">34 repeticiones</option><option value="100">100 repeticiones</option><option value="custom">Personalizado</option></select>
         <input class="field hidden" id="customGoal" type="number" min="1" max="100000" placeholder="Escribe tu objetivo">
-        <div class="tasbih-ring" id="tasbihRing" style="--progress:0%"><div class="tasbih-core"><div class="tasbih-count" id="tasbihCount">0</div><div class="tasbih-count-label">repeticiones</div></div></div>
+        <div class="actions" style="margin-top:8px;justify-content:center"><button class="btn secondary" id="undoBtn">↶ Deshacer</button><button class="btn danger" id="resetTasbih">↻ Reiniciar</button></div>
+        <div class="tasbih-ring" id="tasbihRing" style="--progress:0%"><div class="tasbih-core"><div class="tasbih-count" id="tasbihCount">0</div><div class="tasbih-count-label">TOCA PARA CONTAR</div></div></div>
         <div class="tasbih-meta"><span id="tasbihStatus">0 de 33</span><span id="tasbihPercent">0%</span></div>
         <div class="progress"><i id="tasbihProgress"></i></div>
-        <button class="tasbih-tap" id="countBtn" style="margin-top:18px">＋ TOCAR PARA CONTAR</button>
-        <div class="actions" style="margin-top:16px;justify-content:center"><button class="btn secondary" id="undoBtn">↶ Deshacer</button><button class="btn danger" id="resetTasbih">↻ Reiniciar</button></div>
         <p class="small" style="text-align:center;color:#e6d9ae;margin:15px 0 0">El contador se guarda localmente y se sincroniza con tu cuenta cuando hay conexión.</p>
       </div>
     </section>
