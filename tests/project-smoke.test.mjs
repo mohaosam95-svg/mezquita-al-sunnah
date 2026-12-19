@@ -1077,10 +1077,73 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v116/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v120/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
   const migration = read("supabase/migrations/20261219170000_grant_authenticated_read_quran_reading_sessions.sql");
   assert.match(migration, /grant select on table public\.quran_reading_sessions to authenticated/i);
+});
+
+test("la interfaz árabe usa traducción automática, dirección RTL y color legible para el contador anterior", () => {
+  const html = read("index.html");
+  const dynamic = read("dynamic-translation.js");
+  const language = read("actualizacion-integral-alsunnah.js");
+  assert.match(html, /#sincePrevious\{color:#f8e6a8/);
+  assert.match(html, /html\[dir="rtl"\] body\{direction:rtl/);
+  assert.match(dynamic, /functions\.invoke\("translate-content"/);
+  assert.match(dynamic, /scanTextNodes/);
+  assert.match(language, /new CustomEvent\("als:language-changed"\)/);
+});
+
+test("el asistente inicial guía permisos y permite reabrirlos sin solicitar permisos automáticamente", () => {
+  const setup = read("first-run-setup.js");
+  const push = read("push-client.js");
+  const gps = read("visitas-gps.js");
+  assert.match(setup, /activateAlsPush/);
+  assert.match(setup, /alsRequestLocationPermission/);
+  assert.match(setup, /Revisar permisos y configuración inicial/);
+  assert.match(push, /Notification\.permission === "granted"/);
+  assert.match(push, /window\.activateAlsPush = activatePush/);
+  assert.match(gps, /als_location_permission_guided_v1/);
+});
+
+test("los administradores pueden crear cuentas y editar perfiles sin poder modificar la cuenta root", () => {
+  const ui = read("admin-herramientas.js");
+  const edge = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(ui, /als-create-member-form/);
+  assert.match(ui, /update_member/);
+  assert.match(edge, /body\.action === "create_user"/);
+  assert.match(edge, /body\.action === "update_member"/);
+  assert.match(edge, /email_confirm: true/);
+  assert.match(edge, /targetIsRoot/);
+  assert.match(edge, /password\.length < 10/);
+});
+
+test("los miembros imam y profesor reciben tratamientos respetuosos en español y árabe", () => {
+  const auth = read("auth-mezquita.js");
+  assert.match(auth, /"Sr\. "/);
+  assert.match(auth, /"الإمام "/);
+  assert.match(auth, /"الأستاذ "/);
+  assert.match(auth, /community_member_roles/);
+});
+
+test("la PWA mantiene todos sus scripts locales precargados y los iconos para Android e iPhone", () => {
+  const html = read("index.html");
+  const sw = read("sw.js");
+  const manifest = read("manifest.json");
+  const files = JSON.parse(sw.slice(sw.indexOf("[", sw.indexOf("const FILES = ")), sw.indexOf("];", sw.indexOf("const FILES = ")) + 1));
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)]
+    .map(item => item[1])
+    .filter(src => !/^(https?:)?\/\//i.test(src) && !src.startsWith("data:"));
+  for (const src of scripts) assert.ok(files.includes("./" + src), "Falta precargar: " + src);
+  assert.match(manifest, /icon-192\.png/);
+  assert.match(manifest, /icon-512\.png/);
+  assert.match(html, /apple-touch-icon" href="icon-192\.png"/);
+});
+
+test("la RPC de asistencia GPS solo puede ejecutarse con sesión autenticada", () => {
+  const migration = read("supabase/migrations/20261220120000_restrict_adhan_attendance_rpc.sql");
+  assert.match(migration, /revoke all .* from public, anon/i);
+  assert.match(migration, /to authenticated/i);
 });
