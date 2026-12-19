@@ -13,14 +13,14 @@
   "lang": "es",
   "icons": [
     {
-      "src": "splash-icon.svg",
-      "sizes": "512x512",
+      "src": "logo-alsunnah.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "logo-alsunnah.svg",
-      "sizes": "any",
+      "src": "splash-icon.svg",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
     }
