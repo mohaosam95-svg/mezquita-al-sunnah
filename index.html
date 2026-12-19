@@ -147,7 +147,6 @@
 </script>
 
 <style id="als-mobile-layout-fixes">
-  .monthly-iframe{display:block;width:100%;height:calc(100dvh - 150px);min-height:380px;max-height:900px;border:0;border-radius:12px;background:#e2e8f0}
   .app.tasbih-mode .tasbih-panel{min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .app.tasbih-mode .tasbih-ring{width:min(70vw,250px,30dvh);max-width:100%;margin:4px auto;padding:9px}
   .app.tasbih-mode .tasbih-count{font-size:clamp(46px,14vw,72px)}
@@ -167,7 +166,6 @@
   @media(max-width:480px){
     .app.tasbih-mode{padding-left:10px;padding-right:10px}
     .app.tasbih-mode .tasbih-panel{padding:9px 11px}
-    .monthly-iframe{height:calc(100dvh - 135px);min-height:340px}
     #adhkar .g-dua{gap:4px}
   }
 </style>
@@ -211,7 +209,7 @@
 
     <section id="monthly" class="view">
       <button class="back" data-go="prayers">← Volver a Rezos</button>
-      <iframe class="monthly-iframe" title="Tabla mensual de rezos" src="./tabla-mensual.html?v=20261220-mobilefix1" loading="lazy"></iframe>
+      <iframe title="Tabla mensual de rezos" src="./tabla-mensual.html?v=20261219-simple1" loading="lazy" style="display:block;width:100%;height:calc(100vh - 150px);min-height:760px;border:0;border-radius:12px;background:#e2e8f0"></iframe>
     </section>
     <section id="tasbih" class="view">
       <button class="back" data-go="home">← Inicio</button><div class="card tasbih-panel">
@@ -444,13 +442,13 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 (() => {
   const frame = document.querySelector('#monthly iframe');
   const selector = document.getElementById('language');
-  const sendConfig = (resetHijriCurrent = false) => {
+  const sendConfig = () => {
     const language = selector?.value || localStorage.getItem('alsunnah_language') || 'es';
     const city = document.getElementById('city')?.value || 'Valdepeñas';
     const lat = Number(document.getElementById('lat')?.value);
     const lon = Number(document.getElementById('lon')?.value);
     const method = document.getElementById('method')?.value || '3';
-    frame?.contentWindow?.postMessage({type:'als-monthly-config',language,city,country:'Spain',lat,lon,method,resetHijriCurrent},location.origin);
+    frame?.contentWindow?.postMessage({type:'als-monthly-config',language,city,country:'Spain',lat,lon,method},location.origin);
   };
   frame?.addEventListener('load',sendConfig);
   selector?.addEventListener('change',sendConfig);
@@ -458,7 +456,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener('als:language-changed',sendConfig);
   window.addEventListener('als:prayer-times-updated',sendConfig);
   document.addEventListener('click',event => {
-    if(event.target.closest('[data-go="monthly"]')) sendConfig(true);
+    if(event.target.closest('[data-go="monthly"]')) sendConfig();
   });
 })();
 </script>
