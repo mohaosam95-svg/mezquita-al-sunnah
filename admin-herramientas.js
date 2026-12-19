@@ -69,7 +69,17 @@
       <h3>🛠️ Administración de cuentas y avisos</h3>
       <div class="als-admin-section">
         <h4>👥 Cuentas de miembros</h4>
-        <p>Consulta los correos y envía enlaces seguros para cambiar contraseñas.</p>
+        <p>Consulta, crea y edita cuentas de miembros. Las cuentas nuevas se crean como miembros normales.</p>
+        <form id="als-create-member-form" class="als-create-member-form">
+          <h5>＋ Crear cuenta de miembro</h5>
+          <label>Nombre</label><input id="als-create-first-name" maxlength="80" required placeholder="Nombre">
+          <label>Apellidos</label><input id="als-create-last-name" maxlength="100" placeholder="Apellidos">
+          <label>Nombre en árabe (opcional)</label><input id="als-create-arabic-name" maxlength="120" placeholder="الاسم">
+          <label>Correo electrónico</label><input id="als-create-email" type="email" required autocomplete="off" placeholder="correo@ejemplo.com">
+          <label>Contraseña inicial (mínimo 10 caracteres)</label><input id="als-create-password" type="password" minlength="10" required autocomplete="new-password" placeholder="Contraseña inicial">
+          <button type="submit" id="als-create-member-submit">Crear cuenta</button>
+          <p class="muted">La cuenta quedará confirmada y podrá iniciar sesión con el correo y la contraseña que configures.</p>
+        </form>
         <button type="button" id="als-load-accounts">Cargar miembros</button>
         <div id="als-accounts-status" role="status"></div>
         <div id="als-accounts-list"></div>
@@ -143,6 +153,9 @@
       #als-admin-tools .als-admin-section{margin:18px 0}
       #als-admin-tools .als-row{padding:10px;margin:8px 0;border:1px solid #dce5dd;border-radius:10px}
       #als-admin-tools label{display:block;margin-top:8px}
+      #als-admin-tools .als-create-member-form{padding:12px;border:1px solid #dce5dd;border-radius:12px;background:#f8fbf8;margin:12px 0}
+      #als-admin-tools .als-member-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:5px}
+      #als-admin-tools .als-member-edit input{min-width:0}
     `;
     document.head.append(style);
     settings.append(panel);
@@ -153,6 +166,33 @@
       if (error || !data.session) throw Error("La sesión ha caducado. Vuelve a iniciar sesión.");
       return data.session.access_token;
     };
+
+    const createMemberForm = $("als-create-member-form");
+    createMemberForm?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = $("als-create-member-submit");
+      const payload = {
+        first_name:$("als-create-first-name").value.trim(),
+        last_name:$("als-create-last-name").value.trim(),
+        display_name_ar:$("als-create-arabic-name").value.trim(),
+        email:$("als-create-email").value.trim(),
+        password:$("als-create-password").value
+      };
+      if (!payload.first_name || !payload.email || payload.password.length < 10) {
+        status("als-accounts-status").textContent = "Completa nombre, correo y una contraseña de al menos 10 caracteres.";
+        return;
+      }
+      submit.disabled = true;
+      status("als-accounts-status").textContent = "Creando cuenta…";
+      try {
+        const result = await accountRequest(await getToken(),"create_user",payload);
+        status("als-accounts-status").textContent = result.message || "Cuenta creada correctamente.";
+        createMemberForm.reset();
+        await loadAccounts();
+      } catch (error) {
+        status("als-accounts-status").textContent = error.message;
+      } finally { submit.disabled = false; }
+    });
 
     async function loadAccounts() {
       const box = $("als-accounts-list");
@@ -171,6 +211,44 @@
           const row = make("div", undefined, "als-row");
           const email = make("strong", user.email || "Sin correo");
           const info = make("p", "Creada: " + (user.created_at ? new Date(user.created_at).toLocaleDateString() : "—"));
+          const targetRole = String(user.role || "member").toLowerCase();
+          const canEdit = user.id !== ctx.user.id && targetRole !== "superadmin" &&
+            (targetRole !== "admin" || ctx.superadmin);
+          if (canEdit) {
+            const edit = make("div", undefined, "als-member-edit");
+            const firstName = make("input"); firstName.value = user.first_name || ""; firstName.placeholder = "Nombre"; firstName.maxLength = 80;
+            const lastName = make("input"); lastName.value = user.last_name || ""; lastName.placeholder = "Apellidos"; lastName.maxLength = 100;
+            const arabicName = make("input"); arabicName.value = user.display_name_ar || ""; arabicName.placeholder = "Nombre en árabe"; arabicName.maxLength = 120;
+            const memberEmail = make("input"); memberEmail.value = user.email || ""; memberEmail.type = "email"; memberEmail.placeholder = "Correo";
+            const newPassword = make("input"); newPassword.type = "password"; newPassword.placeholder = "Nueva contraseña (opcional)"; newPassword.minLength = 10; newPassword.autocomplete = "new-password";
+            edit.append(firstName,lastName,arabicName,memberEmail,newPassword);
+            const saveMember = make("button", "Guardar cambios del miembro");
+            saveMember.onclick = async () => {
+              if (!firstName.value.trim()) { msg.textContent = "El nombre es obligatorio."; return; }
+              if (newPassword.value && newPassword.value.length < 10) { msg.textContent = "La nueva contraseña debe tener al menos 10 caracteres."; return; }
+              saveMember.disabled = true;
+              try {
+                const result = await accountRequest(await getToken(), "update_member", {
+                  user_id:user.id,
+                  first_name:firstName.value.trim(),
+                  last_name:lastName.value.trim(),
+                  display_name_ar:arabicName.value.trim(),
+                  email:memberEmail.value.trim(),
+                  password:newPassword.value
+                });
+                msg.textContent = result.message || "Miembro actualizado.";
+                await loadAccounts();
+              } catch (error) {
+                msg.textContent = error.message;
+                saveMember.disabled = false;
+              }
+            };
+            row.append(email,info,edit,saveMember);
+          } else {
+            row.append(email,info);
+            if (targetRole === "superadmin") row.append(make("p","Cuenta protegida del administrador principal."));
+            else if (targetRole === "admin") row.append(make("p","Solo el administrador principal puede editar esta cuenta."));
+          }
           const reset = make("button", "Enviar cambio de contraseña");
           reset.onclick = async () => {
             reset.disabled = true;
@@ -186,9 +264,8 @@
               reset.disabled = false;
             }
           };
-          row.append(email, info, reset);
+          if (canEdit) row.append(reset);
 
-          const targetRole = String(user.role || "member").toLowerCase();
           const canDelete = user.id !== ctx.user.id &&
             targetRole !== "superadmin" &&
             (targetRole !== "admin" || ctx.superadmin);
