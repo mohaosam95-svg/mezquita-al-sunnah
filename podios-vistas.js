@@ -201,7 +201,8 @@
     const info = document.createElement("div");
     info.className = "pv-member-info";
     const name = document.createElement("strong");
-    name.textContent = nameOf(member);\n    if (localStorage.getItem("alsunnah_language") === "ar") name.classList.add("arabic-text");
+    name.textContent = nameOf(member);
+    if (localStorage.getItem("alsunnah_language") === "ar") name.classList.add("arabic-text");
     const detail = document.createElement("small");
     detail.textContent = index===0 ? "Primer puesto" :
       index===1 ? "Segundo puesto" :
