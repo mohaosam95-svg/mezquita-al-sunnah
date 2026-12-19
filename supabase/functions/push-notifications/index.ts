@@ -386,7 +386,7 @@ Deno.serve(async (req: Request) => {
   const title = String(body.title || "").trim();
   const message = String(body.message || "").trim();
   const targetUrl = String(body.url || "/").trim();
-  if (title.length < 1 || title.length > 100 || message.length < 1 || message.length > 1200) {
+  if (title.length < 2 || title.length > 100 || message.length < 1 || message.length > 1200) {
     return reply(400, { error: "El título (1-100) o el mensaje (1-1200) no son válidos." });
   }
   if (!targetUrl.startsWith("/") && !targetUrl.startsWith("https://")) {
@@ -473,7 +473,7 @@ Deno.serve(async (req: Request) => {
   let skipped = 0;
   for (const userId of userIds) {
     const pref = preferences.get(userId);
-    let status: "sent" | "failed" | "no_device" | "skipped" = "pending";
+    let status: "pending" | "sent" | "failed" | "no_device" | "skipped" = "pending";
     let errorText: string | null = null;
     if (!categoryEnabled(pref, category)) {
       status = "skipped";
