@@ -1,0 +1,40 @@
+name: MasjidAlSunnah
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  MasjidAlSunnah:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.alsunnah.masjid.ios
+        PRODUCT_NAME: Masjid Al-Sunnah
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/MasjidAlSunnah.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - target: MasjidAlSunnahWidget
+        embed: true
+  MasjidAlSunnahWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WidgetExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.alsunnah.masjid.ios.widget
+        PRODUCT_NAME: MasjidAlSunnahWidget
+        INFOPLIST_FILE: WidgetExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: WidgetExtension/PrayerWidget.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
