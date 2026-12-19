@@ -147,7 +147,7 @@
   gate.id = "masjid-auth-gate";
   gate.innerHTML = `
     <div class="auth-card">
-      <img class="auth-logo" src="https://yt3.googleusercontent.com/lkyE5sw5Uj8j1OniKNUxyJ85ztvho20t25STKnQAfLUOHnWC2cuWq85cW6jvPdsndrVFXtQZLJg=s900-c-k-c0x00ffffff-no-rj" alt="Fotografía de Masjid Al-Sunnah" width="112" height="112">
+      <img class="auth-logo" src="logo-alsunnah.jpg" alt="Logotipo de Masjid Al-Sunnah" width="112" height="112">
       <h2>Masjid Al-Sunnah</h2>
       <p class="auth-welcome">Bienvenido a nuestra comunidad</p>
       <p class="auth-intro">Un espacio para la oración, el Corán, los adhkar y la vida de nuestra comunidad en Valdepeñas.</p>
