@@ -1030,6 +1030,8 @@ test("el reproductor del adhan no fuerza CORS en los audios normales y dispone d
 });
 
 
+test("el panel privado incluye gráficas de tráfico, horarios, páginas, tipos y errores", () => { const html=read("estadisticas-privadas.html"); const panel=read("panel-estadisticas.js"); for(const id of ["traffic-dashboard","traffic-metrics","chart-traffic","chart-hours","chart-pages","chart-event-types","chart-feature-types","chart-error-types"]) assert.match(html,new RegExp("id=\""+id+"\"")); for(const fn of ["drawLineChart","drawHorizontalBars","drawDonutChart","renderTrafficCharts"]) assert.match(panel,new RegExp(fn)); assert.match(panel,/Usuarios activos/); assert.match(panel,/Europe\/Madrid/); assert.match(panel,/Páginas distintas/); });
+
 test("el panel privado incluye métricas y seguimiento de almacenamiento externo", () => {
   const html = read("estadisticas-privadas.html");
   const panel = read("panel-estadisticas.js");
