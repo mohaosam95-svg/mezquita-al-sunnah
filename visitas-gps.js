@@ -256,7 +256,11 @@
   const autoToggle = $("gpsAutoAttendance");
   const autoStatus = $("gpsAutoStatus");
   const AUTO_KEY = "als_auto_adhan_attendance_v1";
-  const autoAttempted = new Set();
+  // Limita los intentos por franja y reintenta errores transitorios sin consultar
+  // continuamente la ubicación. La base de datos sigue siendo la autoridad ant duplicados.
+  const autoAttempted = new Map();
+  const AUTO_MAX_ATTEMPTS = 18;
+  const AUTO_RETRY_MS = 90_000;
   let autoTimer = null;
 
   function autoEnabled() {
@@ -271,13 +275,23 @@
     autoStatus.style.color = error ? "#a43b35" : "#496452";
   }
 
+  function scheduleAutoRetry(active, state, text, error = true) {
+    state.nextAt = Date.now() + AUTO_RETRY_MS;
+    autoAttempted.set(active.key, state);
+    if (state.attempts >= AUTO_MAX_ATTEMPTS) {
+      setAutoStatus(text + " Se han agotado los intentos de esta franja.", error);
+      return;
+    }
+    setAutoStatus(text + " Volveremos a intentarlo mientras siga abierta esta franja.", error);
+  }
+
   function currentPrayerWindow() {
     const times = window.ALS_PRAYER_TIMES || {};
     const names = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
     const now = new Date();
     const dateKey = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
     for (const prayer of names) {
-      const match = String(times[prayer] || "").match(/(\\d{1,2}):(\\d{2})/);
+      const match = String(times[prayer] || "").match(/(\d{1,2}):(\d{2})/);
       if (!match) continue;
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(match[1]), Number(match[2]), 0, 0);
       if (now >= at && now <= new Date(at.getTime() + 30 * 60_000)) {
@@ -294,29 +308,48 @@
     const active = currentPrayerWindow();
     if (!active) return;
 
+    const state = autoAttempted.get(active.key) || {
+      attempts: 0,
+      nextAt: 0,
+      completed: false,
+      blocked: false
+    };
+    if (state.completed || state.blocked) return;
+    if (state.attempts >= AUTO_MAX_ATTEMPTS) {
+      setAutoStatus("No quedan más intentos automáticos para " + active.prayer + " en esta franja.", true);
+      return;
+    }
+    if (Date.now() < state.nextAt) return;
+
     try {
       const sessionKey = "adhan:" + active.dateKey + ":" + active.prayer;
       const { data: existing, error: existingError } = await db.from("visits")
         .select("id").eq("user_id", user.id).eq("session_key", sessionKey).maybeSingle();
       if (existingError) throw existingError;
       if (existing) {
-        autoAttempted.add(active.key);
+        state.completed = true;
+        autoAttempted.set(active.key, state);
         setAutoStatus("Asistencia de " + active.prayer + " ya registrada. No volveremos a consultar tu ubicación en esta franja.");
         return;
       }
     } catch (error) {
       console.warn("No se pudo comprobar la asistencia automática:", error);
+      scheduleAutoRetry(active, state, "No se pudo comprobar si la asistencia ya estaba registrada.");
       return;
     }
 
-    if (autoAttempted.has(active.key)) return;
-    autoAttempted.add(active.key);
-    setAutoStatus("Comprobando ubicación para la asistencia de " + active.prayer + "…");
+    state.attempts += 1;
+    state.nextAt = Date.now() + AUTO_RETRY_MS;
+    autoAttempted.set(active.key, state);
+    setAutoStatus("Comprobando ubicación para " + active.prayer + " (intento " +
+      state.attempts + " de " + AUTO_MAX_ATTEMPTS + ")…");
 
     navigator.geolocation.getCurrentPosition(async position => {
       try {
         const coords = position.coords;
-        if (coords.accuracy > 50) throw new Error("La precisión GPS no es suficiente (" + Math.round(coords.accuracy) + " m).");
+        if (coords.accuracy > 50) {
+          throw new Error("La precisión GPS no es suficiente (" + Math.round(coords.accuracy) + " m).");
+        }
         const { data, error } = await db.rpc("register_adhan_attendance", {
           p_prayer: active.prayer,
           p_prayer_at: active.at.toISOString(),
@@ -325,24 +358,32 @@
           p_accuracy_m: coords.accuracy
         });
         if (error) throw error;
-        if (data?.success) {
-          setAutoStatus("¡Asistencia de " + active.prayer + " registrada! No consultaremos tu ubicación de nuevo durante esta franja.");
-          await refreshAll();
-        } else if (data?.already_registered) {
-          setAutoStatus("La asistencia de " + active.prayer + " ya estaba registrada. No volveremos a consultar tu ubicación.");
-        } else {
-          setAutoStatus("No se pudo confirmar la asistencia automática.");
+        if (data?.success || data?.already_registered) {
+          state.completed = true;
+          autoAttempted.set(active.key, state);
+          setAutoStatus(data?.success
+            ? "¡Asistencia de " + active.prayer + " registrada! No consultaremos tu ubicación de nuevo durante esta franja."
+            : "La asistencia de " + active.prayer + " ya estaba registrada. No volveremos a consultar tu ubicación.");
+          if (data?.success) await refreshAll();
+          return;
         }
+        scheduleAutoRetry(active, state, "No se pudo confirmar la asistencia automática.");
       } catch (error) {
         console.warn("Asistencia automática:", error);
-        setAutoStatus(error.message || "No se pudo registrar la asistencia automática.", true);
+        scheduleAutoRetry(active, state, error.message || "No se pudo registrar la asistencia automática.");
       }
     }, error => {
-      const denied = error.code === 1;
-      setAutoStatus(denied
-        ? "Permiso de ubicación denegado. Puedes activarlo en los ajustes del navegador."
-        : "No se pudo obtener la ubicación ahora. La aplicación volverá a intentarlo mientras siga abierta en esta franja.", true);
-      if (!denied) autoAttempted.delete(active.key);
+      if (error.code === 1) {
+        state.blocked = true;
+        autoAttempted.set(active.key, state);
+        setAutoStatus("Permiso de ubicación denegado. Actívalo en los ajustes del navegador y vuelve a activar la asistencia automática.", true);
+        return;
+      }
+      const errors = {
+        2: "No se pudo determinar tu ubicación ahora.",
+        3: "Se agotó el tiempo de espera del GPS."
+      };
+      scheduleAutoRetry(active, state, errors[error.code] || "No se pudo obtener la ubicación ahora.");
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
   }
 
