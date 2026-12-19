@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v129";
+const CACHE = "masjid-al-sunnah-shell-v130";
 const FILES = [
   "./",
   "./index.html",
@@ -15,12 +15,12 @@ const FILES = [
   "./splash-icon.svg",
   "./logo-alsunnah.svg",
   "./mejoras-golden.js?v=20261219-tasbih-thumb3",
-  "./auth-mezquita.js?v=20261220-member-titles1",
+  "./auth-mezquita.js?v=20261220-member-titles2",
   "./drive-pool-client.js?v=20261219-pool1",
   "./member-search.js?v=20261218-search2",
   "./adhkar-flow.js?v=20261218-flow4",
-  "./comunidad-foro.js?v=20261220-member-titles1",
-  "./recitadores.js?v=20261220-member-titles2",
+  "./comunidad-foro.js?v=20261220-member-titles2",
+  "./recitadores.js?v=20261220-member-titles3",
   "./visitas-gps.js?v=20261220-guided1",
   "./podios-sincronizados.js?v=20261218-notification-confirm1",
   "./integracion-total.js?v=20261218-audit1",
@@ -28,7 +28,7 @@ const FILES = [
   "./traducciones-extra.js?v=20261220-language2",
   "./dynamic-translation.js?v=20261220-autotranslate4",
   "./cargando-global.js?v=20261218-loader1",
-  "./podios-vistas.js?v=20261220-member-titles1",
+  "./podios-vistas.js?v=20261220-member-titles2",
   "./quran-vector-engine.bundle.js",
   "./quran-mushaf.js?v=20261219-reader3",
   "./quran-mushaf-interacciones.js?v=20261219-audio2",
@@ -43,7 +43,7 @@ const FILES = [
   "./adhan-audio.js?v=20261219-nativebutton1",
   "./prayer-options-ui.js?v=20261218-after20-question1",
   "./adhkar-preferences.js?v=20261218-layout2",
-  "./comunidad-contenido.js?v=20261220-member-titles1",
+  "./comunidad-contenido.js?v=20261220-member-titles2",
   "./community-polls.js?v=20261218-poll-attachments1",
   "./notification-preferences.js?v=20261219-accents1",
   "./settings-switches.js?v=20261218-ios1"
