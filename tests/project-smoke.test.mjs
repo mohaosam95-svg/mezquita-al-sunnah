@@ -1044,18 +1044,26 @@ test("el cálculo de la próxima oración acepta horarios AlAdhan con zona horar
   assert.ok(Number.isNaN(timeToDate("hora no válida", date).getTime()));
 });
 
-test("la PWA ofrece instalación desde la web y oculta el botón tras instalar", () => {
+test("la PWA solo oculta el botón cuando el navegador confirma el modo instalado", () => {
   const html = read("index.html");
   const sw = read("sw.js");
   const install = read("pwa-install.js");
-  assert.match(html, /pwa-install\.js/);
-  assert.match(sw, /pwa-install\.js/);
+  const manifest = JSON.parse(read("manifest.json"));
+  assert.match(html, /pwa-install\\.js/);
+  assert.match(sw, /pwa-install\\.js/);
   assert.match(install, /beforeinstallprompt/);
   assert.match(install, /appinstalled/);
-  assert.match(install, /als_pwa_installed_v1/);
+  assert.match(install, /display-mode: standalone/);
+  assert.match(install, /navigator\\.standalone === true/);
   assert.match(install, /Añadir a pantalla de inicio/);
-  assert.match(install, /als-ios-install-confirm/);
-  assert.match(install, /Ya la he instalado/);
+  assert.match(install, /Safari/);
+  assert.doesNotMatch(install, /als_pwa_installed_v1/);
+  assert.doesNotMatch(install, /als-ios-install-confirm/);
+  assert.doesNotMatch(install, /Ya la he instalado/);
+  assert.ok(manifest.icons.some(icon => icon.src === "icon-192.png" && icon.sizes === "192x192"));
+  assert.ok(manifest.icons.some(icon => icon.src === "icon-512.png" && icon.sizes === "512x512"));
+  assert.match(sw, /icon-192\\.png/);
+  assert.match(sw, /icon-512\\.png/);
 });
 
 test("el Tasbih muestra cuentas tradicionales y coloca el contador debajo", () => {
