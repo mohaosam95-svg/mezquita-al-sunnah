@@ -1,94 +1,103 @@
 (() => {
 "use strict";
-const $=id=>document.getElementById(id), db=()=>window.mezquitaSupabase;
+const $=id=>document.getElementById(id),db=()=>window.mezquitaSupabase;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString("es-ES"):"—";
-let members=[], visits=[], logs=[], accessLogs=[], devices=[], notices=[], deliveries=[], panelAccess=[], rootAdmin=false;
+const dayKey=v=>{if(!v)return "";const d=new Date(v);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(d)};
+const state={user:null,root:false,members:[],visits:[],logs:[],access:[],devices:[],notices:[],deliveries:[],prayers:[],quran:[],quranSessions:[],tasbih:[],adhkar:[],errors:[],panelAccess:[],filtered:null};
 function metric(label,value){const d=document.createElement("div");d.className="metric";d.innerHTML="<b>"+esc(value)+"</b><span>"+esc(label)+"</span>";return d}
 function memberName(m){return [m.first_name,m.last_name].filter(Boolean).join(" ")||m.display_name||"Miembro"}
-function countStatus(rows,status){return rows.filter(x=>x.status===status).length}
+function count(rows){return rows.length}
+function between(value,from,to){const k=dayKey(value);return (!from||k>=from)&&(!to||k<=to)}
+function filtered(rows,field,from,to){return rows.filter(x=>between(x[field],from,to))}
+function drawChart(id,labels,values){
+ const canvas=$(id);if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.clientWidth||300,h=170,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+ const max=Math.max(1,...values),left=28,bottom=28,top=12,usable=w-left-8,bar=Math.max(4,usable/Math.max(1,values.length)*.56),step=usable/Math.max(1,values.length);
+ ctx.font="10px system-ui";ctx.fillStyle="#617267";ctx.strokeStyle="#e3eae4";ctx.lineWidth=1;
+ for(let i=0;i<4;i++){const y=top+(h-top-bottom)*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-5,y);ctx.stroke()}
+ values.forEach((v,i)=>{const bh=(h-top-bottom)*v/max,x=left+i*step+(step-bar)/2,y=h-bottom-bh;ctx.fillStyle="#0a4d2c";ctx.fillRect(x,y,bar,bh);ctx.fillStyle="#53665a";ctx.textAlign="center";ctx.fillText(String(v),x+bar/2,Math.max(10,y-3));if(labels.length<=12)ctx.fillText(labels[i],x+bar/2,h-9)});
+}
+function groupCounts(rows,field,mode){
+ const map=new Map();rows.forEach(x=>{const key=dayKey(x[field]);if(!key)return;let label=key;if(mode==="week"){const d=new Date(key+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));label=dayKey(d)}else if(mode==="month")label=key.slice(0,7);map.set(label,(map.get(label)||0)+1)});
+ const entries=[...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-12);return {labels:entries.map(x=>mode==="day"?x[0].slice(5):x[0]),values:entries.map(x=>x[1])};
+}
+function render(){
+ const from=$("date-from").value,to=$("date-to").value;
+ const v=filtered(state.visits,"visited_at",from,to),p=filtered(state.prayers,"recorded_at",from,to).filter(x=>x.completed!==false);
+ const q=filtered(state.quranSessions,"recorded_at",from,to),t=filtered(state.tasbih,"created_at",from,to),a=filtered(state.adhkar,"updated_at",from,to);
+ const deliveries=filtered(state.deliveries,"scheduled_for",from,to);
+ $("metrics").replaceChildren(metric("Miembros totales",state.members.length),metric("Asistencias registradas",p.length),metric("Visitas registradas",v.length),metric("Sesiones de Corán",q.length),metric("Repeticiones de tasbih",t.reduce((n,x)=>n+Math.max(0,Number(x.delta)||0),0)),metric("Registros de adhkar",a.length),metric("Notificaciones procesadas",deliveries.length));
+ $("usage-metrics").replaceChildren(metric("Rezos completados",p.length),metric("Sesiones de lectura del Corán",q.length),metric("Aleyas leídas",q.reduce((n,x)=>n+Math.max(0,Number(x.ayah_count)||0),0)),metric("Acciones de tasbih",t.length),metric("Repeticiones de tasbih",t.reduce((n,x)=>n+Math.max(0,Number(x.delta)||0),0)),metric("Adhkar actualizados",a.length));
+ const daily=groupCounts(p,"recorded_at","day"),weekly=groupCounts(p,"recorded_at","week"),monthly=groupCounts(p,"recorded_at","month");
+ drawChart("chart-daily",daily.labels,daily.values);drawChart("chart-weekly",weekly.labels,weekly.values);drawChart("chart-monthly",monthly.labels,monthly.values);
+ const byNotice=new Map();deliveries.forEach(x=>{const k=x.notification_id||"manual";const arr=byNotice.get(k)||[];arr.push(x);byNotice.set(k,arr)});
+ $("notifications").innerHTML=state.notices.map(n=>{const rows=byNotice.get(n.id)||[];const tally=s=>rows.filter(x=>x.status===s).length;return '<div class="row"><b>'+esc(n.title)+'</b><div class="muted">Programada: '+date(n.scheduled_at)+' · '+esc(n.repeat_rule||"Una vez")+' · '+(n.active?"Activa":"Pausada")+'</div><div class="muted">Aceptadas por Push: '+tally("sent")+' · Fallidas: '+tally("failed")+' · Sin dispositivo: '+tally("no_device")+' · Omitidas: '+tally("skipped")+' · Pendientes: '+tally("pending")+'</div><div class="muted">'+(n.last_error?"Último error: "+esc(n.last_error):n.last_sent_at?"Último procesamiento: "+date(n.last_sent_at):"Pendiente de procesar")+'</div><div class="muted">Aceptación del servicio no confirma recepción ni lectura en el móvil.</div></div>'}).join("")||"No hay notificaciones programadas.";
+ const visitBy=new Map(),accessBy=new Map(),auditBy=new Map(),deviceBy=new Map();
+ state.visits.forEach(x=>visitBy.set(x.user_id,(visitBy.get(x.user_id)||0)+1));
+ state.access.forEach(x=>accessBy.set(x.user_id,(accessBy.get(x.user_id)||0)+1));
+ state.logs.forEach(x=>auditBy.set(x.actor_id,(auditBy.get(x.actor_id)||0)+1));
+ state.devices.forEach(x=>deviceBy.set(x.user_id,(deviceBy.get(x.user_id)||0)+(x.enabled?1:0)));
+ const activeIds=new Set(state.panelAccess.map(x=>x.user_id)),query=($("member-filter").value||"").toLowerCase();
+ $("members").innerHTML=state.members.filter(m=>([m.first_name,m.last_name,m.display_name,m.role].join(" ").toLowerCase()).includes(query)).map(m=>{
+  const history=state.access.filter(x=>x.user_id===m.id),last=history[0],isSelf=m.id===state.user.id,granted=activeIds.has(m.id);
+  const grant=state.root&&!isSelf?'<button data-panel-access="'+esc(m.id)+'" data-enabled="'+(granted?"1":"0")+'">'+(granted?"Retirar acceso":"Dar acceso al panel")+'</button>':"";
+  const memberPrayers=state.prayers.filter(x=>x.user_id===m.id&&between(x.recorded_at,from,to)&&x.completed!==false).length;
+  const memberQuran=state.quranSessions.filter(x=>x.user_id===m.id&&between(x.recorded_at,from,to)).reduce((n,x)=>n+(Number(x.ayah_count)||0),0);
+  const memberTasbih=state.tasbih.filter(x=>x.user_id===m.id&&between(x.created_at,from,to)).reduce((n,x)=>n+(Number(x.delta)||0),0);
+  return '<div class="row"><b>'+esc(memberName(m))+'</b><div class="muted">Alta: '+date(m.created_at)+' · Rol: '+esc(m.role||"member")+'</div><div class="muted">Visitas: '+(visitBy.get(m.id)||0)+' · Accesos registrados: '+(accessBy.get(m.id)||0)+' · Acciones admin: '+(auditBy.get(m.id)||0)+' · Dispositivos activos: '+(deviceBy.get(m.id)||0)+'</div><div class="muted">En el periodo: rezos '+memberPrayers+' · aleyas '+memberQuran+' · tasbih '+memberTasbih+'</div><div class="muted">Último acceso registrado: '+date(last?.created_at)+'</div><details><summary>Historial de accesos ('+history.length+')</summary>'+(history.map(x=>'<div class="muted">'+esc(x.event_type)+' · '+esc(x.page_path)+' · '+date(x.created_at)+'</div>').join("")||"Sin accesos registrados")+'</details>'+grant+'</div>';
+ }).join("")||"No hay coincidencias.";
+ $("access-history").innerHTML=state.access.slice(0,150).map(x=>{const m=state.members.find(y=>y.id===x.user_id);return '<div class="row"><b>'+esc(m?memberName(m):"Miembro")+'</b><div class="muted">'+esc(x.event_type)+' · '+esc(x.page_path)+' · '+date(x.created_at)+'</div></div>'}).join("")||"Todavía no hay accesos registrados.";
+ $("activity").innerHTML=state.logs.filter(x=>between(x.created_at,from,to)).slice(0,150).map(x=>'<div class="row"><b>'+esc(x.action)+'</b><div class="muted">'+date(x.created_at)+' · '+esc(x.target_type||"")+'</div></div>').join("")||"No hay actividad auditada en este periodo.";
+ $("prayer-notifications").innerHTML=state.prayerDeliveries.filter(x=>between(x.scheduled_at,from,to)).slice(0,100).map(x=>'<div class="row"><b>'+esc(x.prayer_name)+' · '+esc(x.alert_type)+'</b><div class="muted">'+date(x.scheduled_at)+' · '+esc(x.status)+' · '+(x.sent_at?"Aceptado: "+date(x.sent_at):esc(x.error||"Sin confirmación"))+'</div></div>').join("")||"No hay recordatorios en este periodo.";
+ const errs=state.errors.filter(x=>between(x.created_at,from,to));
+ const stale=state.devices.filter(x=>x.enabled&&(!x.last_seen_at||Date.now()-new Date(x.last_seen_at).getTime()>45*86400000)).length;
+ $("alerts").innerHTML=(errs.length?errs.slice(0,50).map(x=>'<div class="row"><b>⚠ '+esc(x.event_type)+'</b><div>'+esc(x.message)+'</div><div class="muted">'+date(x.created_at)+' · '+esc(x.source_file||"")+'</div></div>').join(""):'<div class="row">No hay errores de navegador registrados en el periodo.</div>')+'<div class="row">'+(stale?'⚠ ':'✓ ')+'Dispositivos push activos sin actividad reciente (más de 45 días): '+stale+'</div><div class="muted">La disponibilidad de las funciones de servidor no tiene aún un monitor de latido independiente; esta sección muestra errores reportados por la aplicación y señales de dispositivos.</div>';
+}
 async function start(){
- const status=$("status"),client=db(); if(!client){status.textContent="No se pudo iniciar la conexión.";return}
+ const status=$("status"),client=db();if(!client){status.textContent="No se pudo iniciar la conexión.";return}
  try{
   const {data:{user},error}=await client.auth.getUser();if(error||!user)throw Error("Inicia sesión con tu cuenta autorizada.");
+  state.user=user;
   const {data:profile,error:pe}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();if(pe)throw pe;
-  rootAdmin=profile?.role==="superadmin"||user.app_metadata?.role==="superadmin";
-  if(!rootAdmin){
-   const {data:access,error:ae}=await client.from("admin_panel_access").select("user_id,enabled").eq("user_id",user.id).eq("enabled",true).maybeSingle();
-   if(ae)throw ae;
-   if(!access){$("denied").style.display="block";status.remove();return}
-  }
+  state.root=profile?.role==="superadmin"||user.app_metadata?.role==="superadmin";
+  if(!state.root){const {data:access,error:ae}=await client.from("admin_panel_access").select("user_id,enabled").eq("user_id",user.id).eq("enabled",true).maybeSingle();if(ae)throw ae;if(!access){$("denied").style.display="block";status.remove();return}}
   $("dashboard").hidden=false;status.textContent="Acceso autorizado.";
-  const [p,v,a,d,n,al,pr,pa]=await Promise.all([
-   client.from("profiles").select("id,first_name,last_name,display_name,role,created_at").order("created_at",{ascending:false}).limit(1000),
-   client.from("visits").select("id,user_id,visited_at,source").order("visited_at",{ascending:false}).limit(5000),
-   client.from("admin_logs").select("id,actor_id,action,target_type,created_at,details").order("created_at",{ascending:false}).limit(500),
-   client.from("push_devices").select("id,user_id,enabled,last_seen_at,platform").limit(2000),
-   client.from("admin_notifications").select("id,title,scheduled_at,repeat_rule,active,last_sent_at,last_error,created_at").order("created_at",{ascending:false}).limit(100),
-   client.from("admin_notification_deliveries").select("id,notification_id,user_id,title,status,scheduled_for,sent_at,error").order("scheduled_for",{ascending:false}).limit(10000),
-   client.from("prayer_reminder_deliveries").select("id,user_id,prayer_date,prayer_name,alert_type,scheduled_at,status,sent_at,error").order("scheduled_at",{ascending:false}).limit(5000),
-   client.from("admin_panel_access").select("user_id,enabled,created_at").eq("enabled",true)
-  ]);
-  for(const x of [p,v,a,d,n,al,pr])if(x.error)throw x.error;
-  if(pa.error && rootAdmin)throw pa.error;
-  members=p.data||[];visits=v.data||[];logs=a.data||[];devices=d.data||[];notices=n.data||[];deliveries=al.data||[];const prayerDeliveries=pr.data||[];panelAccess=pa.data||[];
-  const accepted=countStatus(deliveries,"sent"),failed=countStatus(deliveries,"failed")+countStatus(deliveries,"no_device"),pending=countStatus(deliveries,"pending");
-  $("metrics").replaceChildren(
-   metric("Miembros",members.length),metric("Visitas registradas",visits.length),
-   metric("Acciones auditadas",logs.length),metric("Dispositivos push activos",devices.filter(x=>x.enabled).length),
-   metric("Notificaciones programadas",notices.length),metric("Envíos aceptados por Push",accepted),
-   metric("Fallidos o sin dispositivo",failed),metric("Pendientes",pending)
-  );
-  const byNotice=new Map();
-  deliveries.forEach(x=>{const key=x.notification_id||"manual";const arr=byNotice.get(key)||[];arr.push(x);byNotice.set(key,arr)});
-  $("notifications").innerHTML=notices.length?notices.map(x=>{
-   const rows=byNotice.get(x.id)||[];
-   const sent=countStatus(rows,"sent"),bad=countStatus(rows,"failed")+countStatus(rows,"no_device"),wait=countStatus(rows,"pending"),skip=countStatus(rows,"skipped");
-   return '<div class="row"><b>'+esc(x.title)+'</b><div class="muted">Programada: '+date(x.scheduled_at)+' · '+esc(x.repeat_rule||"Una vez")+' · '+(x.active?"Activa":"Pausada")+'</div><div class="muted">Aceptados por el servicio Push: '+sent+' · Fallidos/sin dispositivo: '+bad+' · Pendientes: '+wait+' · Omitidos: '+skip+'</div><div class="muted">'+(x.last_error?"Último error: "+esc(x.last_error):x.last_sent_at?"Último procesamiento: "+date(x.last_sent_at):"Pendiente de procesar")+'</div><div class="muted">“Aceptado” significa que el servicio Push aceptó el envío; el navegador no confirma que la persona lo haya visto.</div></div>'
-  }).join(""):"Todavía no hay notificaciones.";
-  const byUser=new Map(),logByUser=new Map(),deviceByUser=new Map(),accessByUser=new Map();
-  visits.forEach(x=>byUser.set(x.user_id,(byUser.get(x.user_id)||0)+1));
-  logs.forEach(x=>{if(x.actor_id)logByUser.set(x.actor_id,(logByUser.get(x.actor_id)||0)+1)});
-  devices.forEach(x=>deviceByUser.set(x.user_id,(deviceByUser.get(x.user_id)||0)+(x.enabled?1:0)));
-  accessLogs=await loadAccessLogs(client);
-  accessLogs.forEach(x=>accessByUser.set(x.user_id,(accessByUser.get(x.user_id)||0)+1));
-  function renderMembers(filter=""){
-   const q=filter.toLowerCase(),activeIds=new Set(panelAccess.map(x=>x.user_id));
-   $("members").innerHTML=members.filter(m=>([m.first_name,m.last_name,m.display_name,m.role].join(" ").toLowerCase()).includes(q)).map(m=>{
-    const granted=activeIds.has(m.id),self=m.id===user.id;
-    const controls=rootAdmin&&!self?'<button data-panel-access="'+esc(m.id)+'" data-enabled="'+(granted?"1":"0")+'" style="margin-top:7px">'+(granted?"Retirar acceso":"Dar acceso")+'</button>':"";
-    const memberAccess=accessLogs.filter(x=>x.user_id===m.id);
-    const history=memberAccess.map(x=>'<div class="muted">'+esc(x.event_type)+' · '+esc(x.page_path)+' · '+date(x.created_at)+'</div>').join("")||'<div class="muted">No hay accesos registrados.</div>';
-    return '<div class="row"><b>'+esc(memberName(m))+'</b><div class="muted">Alta: '+date(m.created_at)+' · Rol: '+esc(m.role||"member")+'</div><div class="muted">Visitas: '+(byUser.get(m.id)||0)+' · Aperturas/inicios registrados: '+memberAccess.length+' · Acciones auditadas: '+(logByUser.get(m.id)||0)+' · Dispositivos activos: '+(deviceByUser.get(m.id)||0)+'</div><div class="muted">Última visita: '+date(visits.find(x=>x.user_id===m.id)?.visited_at)+' · Último acceso: '+date(memberAccess[0]?.created_at)+'</div><details><summary>Ver historial de accesos ('+memberAccess.length+')</summary>'+history+'</details>'+controls+'</div>'
-   }).join("")||"No hay coincidencias.";
-  }
-  renderMembers();$("member-filter").addEventListener("input",e=>renderMembers(e.target.value));
+  const requests=[
+   ["members",client.from("profiles").select("id,first_name,last_name,display_name,role,created_at").order("created_at",{ascending:false}).limit(1500)],
+   ["visits",client.from("visits").select("id,user_id,visited_at,source").order("visited_at",{ascending:false}).limit(10000)],
+   ["logs",client.from("admin_logs").select("id,actor_id,action,target_type,created_at,details").order("created_at",{ascending:false}).limit(2000)],
+   ["devices",client.from("push_devices").select("id,user_id,enabled,last_seen_at,platform").limit(5000)],
+   ["notices",client.from("admin_notifications").select("id,title,scheduled_at,repeat_rule,active,last_sent_at,last_error,created_at").order("created_at",{ascending:false}).limit(500)],
+   ["deliveries",client.from("admin_notification_deliveries").select("id,notification_id,user_id,title,status,scheduled_for,sent_at,error").order("scheduled_for",{ascending:false}).limit(20000)],
+   ["prayerDeliveries",client.from("prayer_reminder_deliveries").select("id,user_id,prayer_date,prayer_name,alert_type,scheduled_at,status,sent_at,error").order("scheduled_at",{ascending:false}).limit(10000)],
+   ["access",client.from("member_access_logs").select("id,user_id,event_type,page_path,created_at").order("created_at",{ascending:false}).limit(10000)],
+   ["prayers",client.from("prayer_records").select("id,user_id,prayer_date,prayer_name,completed,recorded_at").order("recorded_at",{ascending:false}).limit(20000)],
+   ["quran",client.from("quran_ayah_reads").select("id,user_id,ayah_number,surah_number,first_read_at").order("first_read_at",{ascending:false}).limit(30000)],
+   ["quranSessions",client.from("quran_reading_sessions").select("id,user_id,ayah_count,recorded_at").order("recorded_at",{ascending:false}).limit(20000)],
+   ["tasbih",client.from("tasbih_actions").select("event_id,user_id,activity_date,delta,dhikr,created_at").order("created_at",{ascending:false}).limit(30000)],
+   ["adhkar",client.from("adhkar_progress").select("user_id,category_id,item_id,count,completed,updated_at,progress_date").order("updated_at",{ascending:false}).limit(20000)],
+   ["errors",client.from("client_error_reports").select("id,user_id,created_at,event_type,message,source_file,line_number").order("created_at",{ascending:false}).limit(1000)],
+   ["panelAccess",client.from("admin_panel_access").select("user_id,enabled,created_at").eq("enabled",true)]
+  ];
+  const results=await Promise.all(requests.map(x=>x[1]));
+  for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(requests[i][0]+": "+results[i].error.message);state[requests[i][0]]=results[i].data||[]}
+  $("member-filter").addEventListener("input",render);
+  $("apply-filter").onclick=render;
+  $("export-pdf").onclick=()=>window.print();
   $("members").addEventListener("click",async e=>{
-   const button=e.target.closest("[data-panel-access]");if(!button||!rootAdmin)return;
-   const id=button.dataset.panelAccess,enabled=button.dataset.enabled==="1";
-   button.disabled=true;
+   const b=e.target.closest("[data-panel-access]");if(!b||!state.root)return;
+   const id=b.dataset.panelAccess,enabled=b.dataset.enabled==="1";b.disabled=true;
    try{
-    if(enabled){const {error}=await client.from("admin_panel_access").delete().eq("user_id",id);if(error)throw error;panelAccess=panelAccess.filter(x=>x.user_id!==id)}
-    else{
-     const extras=panelAccess.filter(x=>x.user_id!==user.id).length;
-     if(extras>=2)throw Error("Ya hay dos cuentas adicionales autorizadas. Retira una antes de añadir otra.");
-     const {error}=await client.from("admin_panel_access").upsert({user_id:id,enabled:true,added_by:user.id});if(error)throw error;
-     panelAccess.push({user_id:id,enabled:true});
-    }
-    renderMembers($("member-filter").value);
-   }catch(error){alert(error.message||"No se pudo actualizar el acceso.");button.disabled=false}
+    if(enabled){const {error}=await client.from("admin_panel_access").delete().eq("user_id",id);if(error)throw error;state.panelAccess=state.panelAccess.filter(x=>x.user_id!==id)}
+    else{if(state.panelAccess.filter(x=>x.user_id!==state.user.id).length>=2)throw Error("Ya hay dos cuentas adicionales autorizadas. Retira una antes de añadir otra.");const {error}=await client.from("admin_panel_access").upsert({user_id:id,enabled:true,added_by:state.user.id});if(error)throw error;state.panelAccess.push({user_id:id,enabled:true})}
+    render();
+   }catch(err){alert(err.message||"No se pudo actualizar el acceso.");b.disabled=false}
   });
-  $("activity").innerHTML=logs.map(x=>'<div class="row"><b>'+esc(x.action)+'</b><div class="muted">'+date(x.created_at)+' · '+esc(x.target_type||"")+'</div></div>').join("")||"No hay actividad auditada.";
-  $("access-history").innerHTML=accessLogs.slice(0,100).map(x=>{
-   const person=members.find(m=>m.id===x.user_id);
-   return '<div class="row"><b>'+esc(person?memberName(person):"Miembro")+'</b><div class="muted">'+esc(x.event_type)+" · "+esc(x.page_path)+" · "+date(x.created_at)+'</div></div>'
-  }).join("")||"Todavía no hay accesos registrados.";
-  $("prayer-notifications").innerHTML=prayerDeliveries.slice(0,100).map(x=>'<div class="row"><b>'+esc(x.prayer_name)+' · '+esc(x.alert_type)+'</b><div class="muted">'+date(x.scheduled_at)+' · '+esc(x.status)+' · '+(x.sent_at?"Aceptado: "+date(x.sent_at):esc(x.error||"Sin confirmación"))+'</div></div>').join("")||"Todavía no hay recordatorios registrados.";
+  const now=new Date(),startDate=new Date(now);startDate.setDate(now.getDate()-29);
+  $("date-from").value=dayKey(startDate);$("date-to").value=dayKey(now);
+  render();window.addEventListener("resize",()=>render());
  }catch(e){status.textContent="No se pudo cargar el panel: "+e.message}
-}
-async function loadAccessLogs(client){
- const {data,error}=await client.from("member_access_logs").select("id,user_id,event_type,page_path,created_at").order("created_at",{ascending:false}).limit(5000);
- if(error)throw error;return data||[];
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,400));else setTimeout(start,400);
 })();
