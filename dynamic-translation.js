@@ -112,7 +112,7 @@
       if(!canTranslateNode(node))continue;
       const source=originalFor(node);
       const trimmed=source.trim();
-      if(!trimmed || node.parentElement.dataset.alsAutoTranslated==="1")continue;
+      if(!trimmed || node.parentElement.dataset.alsAutoTranslated==="1" || node.parentElement.dataset.alsDictionaryTranslated===language)continue;
       if(window.alsTranslateText && window.alsTranslateText(trimmed)!==trimmed)continue;
       const state=nodeStates.get(node);
       if(state?.language===language && state.attempted)continue;
@@ -208,7 +208,6 @@
     document.querySelectorAll("[data-als-translate]").forEach(node=>{
       if(node.dataset.alsSource)node.textContent=node.dataset.alsSource;
     });
-    document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     let node;
     while((node=walker.nextNode())){
