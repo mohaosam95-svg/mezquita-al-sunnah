@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v117";
+const CACHE = "masjid-al-sunnah-shell-v118";
 const FILES = [
   "./",
   "./index.html",
@@ -14,13 +14,13 @@ const FILES = [
   "./splash-icon.svg",
   "./logo-alsunnah.svg",
   "./mejoras-golden.js?v=20261219-tasbih-thumb3",
-  "./auth-mezquita.js?v=20261219-accesslogs1",
+  "./auth-mezquita.js?v=20261220-member-titles1",
   "./drive-pool-client.js?v=20261219-pool1",
   "./member-search.js?v=20261218-search2",
   "./adhkar-flow.js?v=20261218-flow4",
   "./comunidad-foro.js?v=20261218-whatsapp-chat1",
   "./recitadores.js?v=20261219-multi-roles1",
-  "./visitas-gps.js?v=20261219-adhan-auto2",
+  "./visitas-gps.js?v=20261220-guided1",
   "./podios-sincronizados.js?v=20261218-notification-confirm1",
   "./integracion-total.js?v=20261218-audit1",
   "./actualizacion-integral-alsunnah.js?v=20261220-language17",
@@ -32,7 +32,7 @@ const FILES = [
   "./quran-mushaf.js?v=20261219-reader3",
   "./quran-mushaf-interacciones.js?v=20261219-audio2",
   "./quran-mushaf-enhancements.js?v=20261219-audio2",
-  "./admin-herramientas.js?v=20261218-prayer-audience1",
+  "./admin-herramientas.js?v=20261220-account-manager1",
   "./admin-audit-control.js?v=20261218-audit-control1",
   "./roles-insignias.js?v=20261219-add-community-role1",
   "",
