@@ -77,6 +77,8 @@ Deno.serve(async (req: Request) => {
       const profileById = new Map((profiles || []).map(profile => [profile.id, profile]));
       users.push(...batch.map(user => {
         const profile = profileById.get(user.id) || {};
+        const displayName = profile.display_name || user.user_metadata?.full_name || user.user_metadata?.name || "";
+        const nameParts = String(displayName).trim().split(/\s+/).filter(Boolean);
         return {
           id: user.id,
           email: user.email || "",
@@ -84,10 +86,10 @@ Deno.serve(async (req: Request) => {
           last_sign_in_at: user.last_sign_in_at || null,
           email_confirmed_at: user.email_confirmed_at || null,
           role: user.app_metadata?.role === "superadmin" ? "superadmin" : (profile.role || user.app_metadata?.role || "member"),
-          first_name: profile.first_name || "",
-          last_name: profile.last_name || "",
-          display_name: profile.display_name || "",
-          display_name_ar: profile.display_name_ar || "",
+          first_name: profile.first_name || nameParts[0] || "",
+          last_name: profile.last_name || nameParts.slice(1).join(" "),
+          display_name: displayName,
+          display_name_ar: profile.display_name_ar || user.user_metadata?.display_name_ar || "",
           bio: profile.bio || "",
         };
       }));
@@ -151,21 +153,23 @@ Deno.serve(async (req: Request) => {
     }
     const { data: targetProfile, error: targetProfileError } = await adminClient
       .from("profiles").select("role,first_name,last_name,display_name,display_name_ar,bio").eq("id", userId).maybeSingle();
-    if (targetProfileError || !targetProfile) {
+    if (targetProfileError) {
       await writeAudit("admin_update_member", userId, "failed", "profile_lookup_failed");
       return reply(500, { error: "No se pudo cargar el perfil del miembro." });
     }
-    const targetIsRoot = target.user.app_metadata?.role === "superadmin" || targetProfile.role === "superadmin";
-    const targetIsAdmin = targetIsRoot || targetProfile.role === "admin";
+    const targetIsRoot = target.user.app_metadata?.role === "superadmin" || targetProfile?.role === "superadmin";
+    const targetIsAdmin = targetIsRoot || targetProfile?.role === "admin";
     if (targetIsRoot || (targetIsAdmin && !isRoot)) {
       await writeAudit("admin_update_member", userId, "failed", targetIsRoot ? "protected_superadmin" : "protected_admin");
       return reply(403, { error: "Esta cuenta está protegida. Solo el administrador principal puede editar cuentas de otros administradores y la cuenta principal no se puede modificar desde aquí." });
     }
 
-    const firstName = String(body.first_name ?? targetProfile.first_name ?? "").trim().slice(0, 80);
-    const lastName = String(body.last_name ?? targetProfile.last_name ?? "").trim().slice(0, 100);
-    const displayNameAr = String(body.display_name_ar ?? targetProfile.display_name_ar ?? "").trim().slice(0, 120);
-    const bio = String(body.bio ?? targetProfile.bio ?? "").trim().slice(0, 1000);
+    const legacyDisplayName = targetProfile?.display_name || target.user.user_metadata?.full_name || target.user.user_metadata?.name || "";
+    const legacyNameParts = String(legacyDisplayName).trim().split(/\s+/).filter(Boolean);
+    const firstName = String(body.first_name ?? targetProfile?.first_name ?? legacyNameParts[0] ?? "").trim().slice(0, 80);
+    const lastName = String(body.last_name ?? targetProfile?.last_name ?? legacyNameParts.slice(1).join(" ")).trim().slice(0, 100);
+    const displayNameAr = String(body.display_name_ar ?? targetProfile?.display_name_ar ?? target.user.user_metadata?.display_name_ar ?? "").trim().slice(0, 120);
+    const bio = String(body.bio ?? targetProfile?.bio ?? "").trim().slice(0, 1000);
     const fullName = [firstName, lastName].filter(Boolean).join(" ");
     const email = body.email === undefined ? "" : String(body.email).trim().toLowerCase();
     const password = String(body.password || "");
@@ -180,10 +184,11 @@ Deno.serve(async (req: Request) => {
       display_name: fullName,
       display_name_ar: displayNameAr || null,
       bio: bio || null,
+      role: targetProfile?.role || target.user.app_metadata?.role || "member",
       updated_at: new Date().toISOString(),
     };
     const { error: profileUpdateError } = await adminClient.from("profiles")
-      .update(profilePatch).eq("id", userId);
+      .upsert({ id: userId, ...profilePatch }, { onConflict: "id" });
     if (profileUpdateError) {
       await writeAudit("admin_update_member", userId, "failed", "profile_update_failed");
       return reply(500, { error: "No se pudieron guardar los datos del perfil: " + profileUpdateError.message });
@@ -198,13 +203,18 @@ Deno.serve(async (req: Request) => {
     if (Object.keys(authPatch).length) {
       const { error: authUpdateError } = await adminClient.auth.admin.updateUserById(userId, authPatch);
       if (authUpdateError) {
-        await adminClient.from("profiles").update({
-          first_name: targetProfile.first_name,
-          last_name: targetProfile.last_name,
-          display_name: targetProfile.display_name,
-          display_name_ar: targetProfile.display_name_ar,
-          bio: targetProfile.bio,
-        }).eq("id", userId);
+        if (targetProfile) {
+          await adminClient.from("profiles").update({
+            first_name: targetProfile.first_name,
+            last_name: targetProfile.last_name,
+            display_name: targetProfile.display_name,
+            display_name_ar: targetProfile.display_name_ar,
+            bio: targetProfile.bio,
+            role: targetProfile.role,
+          }).eq("id", userId);
+        } else {
+          await adminClient.from("profiles").delete().eq("id", userId);
+        }
         await writeAudit("admin_update_member", userId, "failed", "auth_update_failed");
         return reply(400, { error: "Los datos de acceso no se pudieron actualizar. Se han restaurado los datos anteriores del perfil: " + authUpdateError.message });
       }
