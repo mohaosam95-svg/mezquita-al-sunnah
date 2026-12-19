@@ -434,6 +434,12 @@ test("la asistencia automática por adhan solo consulta ubicación durante la ve
   assert.match(migration, /now\(\) - interval '30 minutes'/);
   assert.match(migration, /on conflict \(user_id, session_key\)/);
   assert.match(migration, /grant execute on function public\.register_adhan_attendance/);
+  assert.match(gps, /const autoAttempted = new Map\(\)/);
+  assert.match(gps, /AUTO_MAX_ATTEMPTS = 18/);
+  assert.match(gps, /scheduleAutoRetry\(/);
+  assert.match(gps, /state\.completed = true/);
+  assert.match(gps, /if \(error\.code === 1\)/);
+  assert.match(gps, /autoAttempted\.delete\(active\.key\)/);
 });
 
 test("Los rezos usan una cola offline única y no escriben dos veces desde la pantalla", () => {
