@@ -33,7 +33,7 @@ read -r -s -p "Repite la contraseña de la clave: " KEY_PASS_CONFIRM; printf '\n
 
 keytool -genkeypair -v -keystore "$KEYSTORE" -storetype JKS -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias "$ALIAS" -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Masjid Al-Sunnah, OU=Android, O=Masjid Al-Sunnah, L=Valdepenas, ST=Ciudad Real, C=ES" >/dev/null
 keytool -list -keystore "$KEYSTORE" -storepass "$STORE_PASS" -alias "$ALIAS" >/dev/null || fail "No se pudo verificar la clave recién creada."
-base64 < "$KEYSTORE" | tr -d '\n' > "$BASE64_FILE"
+base64 -w 0 "$KEYSTORE" > "$BASE64_FILE"
 chmod 600 "$KEYSTORE" "$BASE64_FILE"
 
 printf '\nClave creada y verificada.\n'
