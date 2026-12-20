@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const allowedOrigins=["https://mezquita-al-sunnah-control.vercel.app","https://mohaosam95-svg.github.io"];
 const corsFor=(origin:string)=>({"Access-Control-Allow-Origin":allowedOrigins.includes(origin)?origin:allowedOrigins[0],"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Vary":"Origin"});
 const out=(v:unknown,s=200,origin="")=>new Response(JSON.stringify(v),{status:s,headers:{...corsFor(origin),"Content-Type":"application/json"}});
-const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5"];
+const providers=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5","google_drive_6","google_drive_7","google_drive_8","google_drive_9","google_drive_10"];
 Deno.serve(async req=>{
  const origin=req.headers.get("Origin")||"";
  if(req.method==="OPTIONS")return new Response("ok",{headers:corsFor(origin)});
@@ -39,7 +39,7 @@ Deno.serve(async req=>{
   const admin=createClient(url,service);
   const {data:profile,error:pe}=await admin.from("profiles").select("role").eq("id",user.id).maybeSingle();if(pe)throw pe;
   if(profile?.role!=="superadmin"&&user.app_metadata?.role!=="superadmin")return out({error:"Solo la cuenta principal puede conectar el almacenamiento."},403,origin);
-  const slot=Number((await req.json()).slot);if(!Number.isInteger(slot)||slot<1||slot>5)return out({error:"Cuenta no válida."},400,origin);
+  const slot=Number((await req.json()).slot);if(!Number.isInteger(slot)||slot<1||slot>10)return out({error:"Cuenta no válida."},400,origin);
   const clientId=Deno.env.get("GOOGLE_DRIVE_CLIENT_ID"),redirect="https://faqfipofrexhbyhycjfq.supabase.co/functions/v1/google-drive-oauth-callback";
   const {data:encryptionKey,error:encryptionError}=await admin.rpc("get_google_drive_encryption_key");if(encryptionError||typeof encryptionKey!=="string")return out({error:"No se pudo recuperar la clave segura de cifrado desde Supabase Vault."},503,origin);
   if(!clientId)return out({error:"Falta configurar GOOGLE_DRIVE_CLIENT_ID en los secretos de Supabase."},503,origin);
