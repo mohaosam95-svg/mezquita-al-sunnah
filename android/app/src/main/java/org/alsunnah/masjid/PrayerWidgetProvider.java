@@ -45,8 +45,8 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
                 nextTime = first.optString("time", "--:--");
             }
             StringBuilder list = new StringBuilder();
-            for (int i = 0; i < Math.min(5, upcoming.length()); i++) {
-                JSONObject item = upcoming.optJSONObject(i);
+            for (int i = 0; i < Math.min(5, schedule.length()); i++) {
+                JSONObject item = schedule.optJSONObject(i);
                 if (item == null) continue;
                 if (list.length() > 0) list.append("   ·   ");
                 list.append(prayerName(item.optString("name", "")))
