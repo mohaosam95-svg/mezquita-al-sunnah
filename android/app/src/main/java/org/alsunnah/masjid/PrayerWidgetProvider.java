@@ -2,6 +2,7 @@ package org.alsunnah.masjid;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.os.Bundle;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -57,11 +58,18 @@ public class PrayerWidgetProvider extends AppWidgetProvider {
         }
 
         for (int id : ids) {
-            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.prayer_widget);
+            Bundle options = manager.getAppWidgetOptions(id);
+            int minWidth = options == null ? 0
+                : options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            boolean compact = minWidth > 0 && minWidth < 220;
+            RemoteViews views = new RemoteViews(context.getPackageName(),
+                compact ? R.layout.prayer_widget_small : R.layout.prayer_widget);
             views.setTextViewText(R.id.widget_next_label, "PRÓXIMA ORACIÓN");
             views.setTextViewText(R.id.widget_next_name, nextName);
             views.setTextViewText(R.id.widget_next_time, nextTime);
-            views.setTextViewText(R.id.widget_schedule, following);
+            views.setTextViewText(R.id.widget_schedule, compact
+                ? (upcoming.length() > 0 ? "Siguiente oración · " + nextTime : "Consulta los horarios en la app")
+                : following);
             Intent launch = context.getPackageManager()
                 .getLaunchIntentForPackage(context.getPackageName());
             if (launch != null) {
