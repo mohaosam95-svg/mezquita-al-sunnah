@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const URL=Deno.env.get("SUPABASE_URL")!,SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,ANON=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!;
 const CLIENT_ID=Deno.env.get("GOOGLE_DRIVE_CLIENT_ID")!,CLIENT_SECRET=Deno.env.get("GOOGLE_DRIVE_CLIENT_SECRET")!;
-const PROVIDERS=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5"];
+const PROVIDERS=["google_drive_1","google_drive_2","google_drive_3","google_drive_4","google_drive_5","google_drive_6","google_drive_7","google_drive_8","google_drive_9","google_drive_10"];
 const BUCKETS=new Set(["avatars","badge-images","community-media","forum-media","reciter-media"]);
 const EXCLUDED="mohaosam95@gmail.com",CHUNK=8*1024*1024;
 const allowedOrigins=["https://mohaosam95-svg.github.io","https://mezquita-al-sunnah-control.vercel.app"];
