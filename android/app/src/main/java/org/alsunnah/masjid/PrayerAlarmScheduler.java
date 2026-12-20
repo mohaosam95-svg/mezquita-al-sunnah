@@ -234,16 +234,16 @@ public final class PrayerAlarmScheduler {
                     LocalTime time = LocalTime.parse(rawTime.substring(0, 5));
                     long triggerAt = date.atTime(time).atZone(prayerZone)
                         .toInstant().toEpochMilli();
+                    if (YearMonth.from(date).equals(YearMonth.from(LocalDate.now()))) {
+                        JSONObject item = new JSONObject();
+                        item.put("name", PRAYERS[prayer]);
+                        item.put("time", time.toString().substring(0, 5));
+                        item.put("epoch", triggerAt);
+                        widgetItems.add(item);
+                    }
                     if (triggerAt > System.currentTimeMillis() + 5000L) {
                         schedulePrayer(context, date, prayer, triggerAt);
                         count++;
-                        if (YearMonth.from(date).equals(YearMonth.from(LocalDate.now()))) {
-                            JSONObject item = new JSONObject();
-                            item.put("name", PRAYERS[prayer]);
-                            item.put("time", time.toString().substring(0, 5));
-                            item.put("epoch", triggerAt);
-                            widgetItems.add(item);
-                        }
                     }
                 }
             }
