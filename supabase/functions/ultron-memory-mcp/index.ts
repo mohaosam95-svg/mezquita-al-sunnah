@@ -53,14 +53,20 @@ async function requireSuperadmin(userClient: any) {
   return data.user;
 }
 
+let encryptionKeyPromise: Promise<CryptoKey> | null = null;
 async function encryptionKey(): Promise<CryptoKey> {
-  const { data, error } = await admin.rpc("get_google_drive_encryption_key");
-  if (error || typeof data !== "string" || !data) {
-    throw new Error("The Drive encryption key could not be read from Supabase Vault.");
+  if (!encryptionKeyPromise) {
+    encryptionKeyPromise = (async () => {
+      const { data, error } = await admin.rpc("get_google_drive_encryption_key");
+      if (error || typeof data !== "string" || !data) {
+        throw new Error("The Drive encryption key could not be read from Supabase Vault.");
+      }
+      const raw = b64(data);
+      if (raw.length !== 32) throw new Error("The Drive encryption key is invalid.");
+      return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
+    })();
   }
-  const raw = b64(data);
-  if (raw.length !== 32) throw new Error("The Drive encryption key is invalid.");
-  return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["decrypt"]);
+  return await encryptionKeyPromise;
 }
 
 async function decryptRefreshToken(ciphertext: string, iv: string): Promise<string> {
@@ -377,7 +383,7 @@ function buildServer(userClient: any) {
           /\bAIza[0-9A-Za-z_-]{30,}\b/,
           /\bsk-[A-Za-z0-9_-]{24,}\b/,
           /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-          /(?i:SUPABASE_SERVICE_ROLE_KEY)\s*=\s*\S+/,
+          /SUPABASE_SERVICE_ROLE_KEY\\s*=\\s*\\S+/i,
         ];
         if (secretPatterns.some((pattern) => pattern.test(content))) {
           throw new Error("The archive appears to contain a credential or private key.");
