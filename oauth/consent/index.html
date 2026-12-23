@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Continuando autorización segura</title>
+  <script>
+    (function () {
+      var destination = new URL(
+        "/oauth/consent",
+        "https://mezquita-al-sunnah-control.vercel.app"
+      );
+      destination.search = window.location.search;
+      destination.hash = window.location.hash;
+      window.location.replace(destination.href);
+    })();
+  </script>
+</head>
+<body>
+  <p>Continuando hacia la pantalla segura de autorización…</p>
+  <noscript>
+    <p>Activa JavaScript para continuar con la autorización de OpenUltron.</p>
+    <p><a href="https://mezquita-al-sunnah-control.vercel.app/oauth/consent">Abrir pantalla de autorización</a></p>
+  </noscript>
+</body>
+</html>
