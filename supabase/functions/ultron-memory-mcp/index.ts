@@ -47,7 +47,10 @@ async function requireSuperadmin(userClient: any) {
     .eq("id", data.user.id)
     .maybeSingle();
   if (profileError) throw profileError;
-  if (profile?.role !== "superadmin") {
+  // app_metadata is managed by Supabase administrators and is returned by
+  // Auth's verified getUser() call. Some existing superadmin accounts carry
+  // this trusted role there while profiles.role still reflects an older app role.
+  if (profile?.role !== "superadmin" && data.user.app_metadata?.role !== "superadmin") {
     throw new Error("Only the superadministrator can access the OpenUltron memory Drive.");
   }
   return data.user;
