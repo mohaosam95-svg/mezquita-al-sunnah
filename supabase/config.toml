@@ -25,3 +25,14 @@ verify_jwt = false
 
 [functions.google-drive-pool-sync]
 verify_jwt = true
+
+[functions.ultron-memory-mcp]
+# OAuth Protected Resource middleware authenticates every MCP tool call.
+# The gateway must allow unauthenticated OAuth metadata discovery first.
+verify_jwt = false
+
+[auth.oauth_server]
+# Enable in the Supabase Dashboard as well; this config keeps local deploys aligned.
+enabled = true
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = true
