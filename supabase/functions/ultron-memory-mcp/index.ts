@@ -383,7 +383,7 @@ function buildServer(userClient: any) {
           /\bAIza[0-9A-Za-z_-]{30,}\b/,
           /\bsk-[A-Za-z0-9_-]{24,}\b/,
           /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-          /SUPABASE_SERVICE_ROLE_KEY\\s*=\\s*\\S+/i,
+          /SUPABASE_SERVICE_ROLE_KEY\s*=\s*\S+/i,
         ];
         if (secretPatterns.some((pattern) => pattern.test(content))) {
           throw new Error("The archive appears to contain a credential or private key.");
