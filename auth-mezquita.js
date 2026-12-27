@@ -40,6 +40,8 @@
     global: { fetch: authFetch }
   });
   window.mezquitaSupabase = sb;
+  // Este módulo es el único propietario del renderizado de Comunidad y miembros.
+  window.__ALS_AUTH_MEMBER_DIRECTORY__ = true;
 
   const style = document.createElement("style");
   style.textContent = `
