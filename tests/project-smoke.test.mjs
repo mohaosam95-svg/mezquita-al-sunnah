@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261227-profile-onboarding2/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-profile-onboarding3/);
 });
 
 test("los perfiles permiten edición propia, resumen al pasar y alta inicial con Google", () => {
