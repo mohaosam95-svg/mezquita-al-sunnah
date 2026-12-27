@@ -53,6 +53,7 @@
       .als-member-profile-name{font-size:20px;font-weight:850;overflow-wrap:anywhere}
       .als-member-role-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
       .als-member-role-chip{border-radius:99px;background:#e6efe8;color:#14532d;padding:5px 9px;font-size:12px;font-weight:700}
+      .als-member-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin-top:8px}.als-member-badge{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid #e5dfc7;border-radius:12px;background:#fffdf5}.als-member-badge img{width:48px;height:48px;object-fit:contain;flex:none;border-radius:9px;background:#f7f3e5}.als-member-badge strong{display:block;font-size:13px;overflow-wrap:anywhere}.als-member-badge small{display:block;color:#66736a;font-size:11px;overflow-wrap:anywhere}
       .als-member-section{border-top:1px solid #e0e8e1;padding-top:13px;margin-top:13px}
       .als-member-section h4{margin:0 0 7px;color:#174c32}
       .als-member-section p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#334238}
@@ -86,6 +87,7 @@
     else {photo=el("div","als-member-profile-photo als-member-profile-photo-fallback","👤");photo.setAttribute("aria-label",t("noPhoto"))}
     const identity=el("div");identity.append(el("div","als-member-profile-name",displayName(p)));
     const chips=el("div","als-member-role-chips");roleNames(p).forEach(role=>chips.append(el("span","als-member-role-chip",role)));identity.append(chips);top.append(photo,identity);body.append(top);
+    if(Array.isArray(p.badges)&&p.badges.length){const section=el("section","als-member-section");section.append(el("h4","","🏅 Insignias"));const list=el("div","als-member-badges");p.badges.forEach(badge=>{const item=el("div","als-member-badge");if(badge.image_url){const image=el("img");image.src=badge.image_url;image.alt=badge.name||"Insignia";image.loading="lazy";item.append(image)}const info=el("div");info.append(el("strong","",badge.name||"Insignia"));if(badge.description)info.append(el("small","",badge.description));item.append(info);list.append(item)});section.append(list);body.append(section)}
     const desc=el("section","als-member-section");desc.append(el("h4","",t("description")),el("p","",p.bio||t("noDescription")));body.append(desc);
     if(p.created_at){const joined=el("section","als-member-section");joined.append(el("h4","",t("joined")),el("p","",new Date(p.created_at).toLocaleDateString(lang()==="ar"?"ar":lang()==="en"?"en":"es")));body.append(joined)}
     box.classList.add("open");
@@ -99,10 +101,12 @@
       const {data,error}=await client.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,bio,avatar_url,role,created_at").order("first_name",{ascending:true});
       if(error)throw error;
       const ids=(data||[]).map(p=>p.id);
-      let roleRows=[];
-      if(ids.length){const {data:roles,error:roleError}=await client.from("community_member_roles").select("user_id,role_slug").in("user_id",ids);if(roleError)console.warn("Roles de miembros:",roleError.message);roleRows=roles||[];}
+      let roleRows=[],badgeRows=[];
+      if(ids.length){const [roleResult,badgeResult]=await Promise.all([client.from("community_member_roles").select("user_id,role_slug").in("user_id",ids),client.from("member_badges").select("member_id,badge_id").in("member_id",ids)]);if(roleResult.error)console.warn("Roles de miembros:",roleResult.error.message);roleRows=roleResult.data||[];if(badgeResult.error)throw new Error("No se pudieron cargar las insignias: "+badgeResult.error.message);badgeRows=badgeResult.data||[];}
       const byId=new Map();roleRows.forEach(r=>{if(!byId.has(r.user_id))byId.set(r.user_id,[]);byId.get(r.user_id).push(r.role_slug)});
-      members=(data||[]).map(p=>({...p,communityRoles:byId.get(p.id)||[]}));loaded=true;return members;
+      const badgeIds=[...new Set(badgeRows.map(row=>row.badge_id).filter(Boolean))];let badgeCatalog=[];if(badgeIds.length){const {data:catalog,error:catalogError}=await client.from("community_badges").select("id,name,description,image_url").in("id",badgeIds);if(catalogError)throw new Error("No se pudieron cargar los datos de las insignias: "+catalogError.message);badgeCatalog=catalog||[];}
+      const badgeById=new Map(badgeCatalog.map(badge=>[badge.id,badge]));const badgesByMember=new Map();badgeRows.forEach(row=>{const badge=badgeById.get(row.badge_id);if(badge){if(!badgesByMember.has(row.member_id))badgesByMember.set(row.member_id,[]);badgesByMember.get(row.member_id).push(badge)}});
+      members=(data||[]).map(p=>({...p,communityRoles:byId.get(p.id)||[],badges:badgesByMember.get(p.id)||[]}));loaded=true;return members;
     })().finally(()=>{loading=null});
     return loading;
   }
