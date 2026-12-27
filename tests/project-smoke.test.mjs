@@ -67,7 +67,17 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261227-members-cards3/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-profile-onboarding1/);
+});
+
+test("los perfiles permiten edición propia, resumen al pasar y alta inicial con Google", () => {
+  const auth = read("auth-mezquita.js");
+  assert.match(auth, /Editar mi perfil/);
+  assert.match(auth, /display_name_ar: arabicField\.value\.trim\(\)/);
+  assert.match(auth, /bio: bioField\.value\.trim\(\)/);
+  assert.match(auth, /member-hover-summary/);
+  assert.match(auth, /completeGoogleProfileIfNeeded/);
+  assert.match(auth, /Guardar y entrar/);
 });
 
 test("Mi cuenta permite cambiar o recuperar la contraseña sin mostrarla", () => {
