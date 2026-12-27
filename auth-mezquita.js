@@ -87,15 +87,19 @@
     #als-guest-banner button{border:0;border-radius:9px;padding:8px 10px;background:#14532d;color:#fff;font-weight:700;white-space:nowrap}
     body.als-guest-mode .account-only{display:none!important}
 
-    .member-profile {
-      display:flex;align-items:center;gap:15px;
-      padding:17px;margin:14px 0;border-radius:17px;
+    .member-profile,.member-list-card {
+      display:flex;align-items:center;gap:12px;min-width:0;
+      box-sizing:border-box;padding:12px;margin:0;border-radius:14px;
       background:#fff;border:1px solid #e1e9e2;
-      box-shadow:0 4px 14px #173c2810;
+      box-shadow:0 2px 9px #173c2810;
+    }
+    .member-directory {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+      gap:10px;margin-top:10px;
     }
     .member-avatar {
-      width:88px;height:88px;min-width:88px;
-      border-radius:15px;overflow:hidden;
+      width:56px;height:56px;min-width:56px;flex:none;
+      border-radius:12px;overflow:hidden;
       background:#e9eee9;display:flex;
       align-items:center;justify-content:center;
     }
@@ -119,20 +123,19 @@
       border-radius:20px;font-size:11px;font-weight:700;
     }
     .member-upload {
-      margin-top:10px;border:0;border-radius:10px;
-      background:#14532d;color:white;padding:9px 12px;
-      font-size:12px;font-weight:700;
+      margin-top:7px;border:0;border-radius:9px;
+      background:#14532d;color:white;padding:7px 10px;
+      font-size:11px;font-weight:700;max-width:100%;
     }
+    .member-info{min-width:0;flex:1;overflow-wrap:anywhere}
+    .member-profile .member-info strong,.member-list-card .member-info strong{display:block;color:#183d2b;font-size:15px;overflow-wrap:anywhere}
+    .member-directory-search{margin:8px 0 10px;width:100%;box-sizing:border-box}
+    @media(max-width:420px){.member-profile,.member-list-card{padding:10px;gap:10px}.member-directory{grid-template-columns:1fr}}
     .member-list-title {
       margin:22px 0 8px;color:#183d2b;
     }
-    .member-list-card {
-      display:flex;align-items:center;gap:12px;
-      background:white;border:1px solid #e5eae5;
-      padding:12px;border-radius:14px;margin:9px 0;
-    }
     .member-list-card .member-avatar {
-      width:54px;height:54px;min-width:54px;border-radius:12px;
+      width:56px;height:56px;min-width:56px;border-radius:12px;
     }
     .member-list-card .member-avatar svg {
       width:36px;height:36px;
@@ -738,7 +741,7 @@
     const name = (hasImamTitle || hasTeacherTitle ? "Sr. " : "") + baseName;
 
     const card = document.createElement("div");
-    card.className = own ? "member-profile" : "member-list-card";
+    card.className = own ? "member-list-card member-profile" : "member-list-card";
     card.dataset.memberId = profile.id;
 
     card.appendChild(avatar(profile.avatar_url, name));
@@ -879,8 +882,18 @@
     listTitle.textContent = "Miembros de la comunidad";
     section.appendChild(listTitle);
 
+    const search = document.createElement("input");
+    search.id = "alsMemberDirectorySearch";
+    search.type = "search";
+    search.autocomplete = "off";
+    search.className = "field member-directory-search";
+    search.placeholder = "Buscar miembros por nombre o rol…";
+    search.setAttribute("aria-label", search.placeholder);
+    section.appendChild(search);
+
     const list = document.createElement("div");
     list.className = "member-directory";
+    list.setAttribute("aria-live", "polite");
     section.appendChild(list);
 
     const { data: members, error: membersError } = await sb
@@ -911,14 +924,28 @@
       (members || []).forEach(member => { member.communityRoles = rolesByMember.get(member.id) || []; });
     }
 
-    (members || []).forEach(member => {
-      const row = makeMemberCard(
-        member,
-        false,
-        member.id === user.id && isSuperadmin
-      );
-      list.appendChild(row);
-    });
+    // La tarjeta propia ya aparece arriba: no repetirla en el directorio.
+    const otherMembers = (members || []).filter(member => member.id !== user.id);
+    const drawMembers = () => {
+      const query = search.value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+      list.replaceChildren();
+      const filtered = otherMembers.filter(member => {
+        const name = [member.first_name, member.last_name, member.display_name, member.display_name_ar].filter(Boolean).join(" ");
+        const roles = (member.communityRoles || []).join(" ");
+        return !query || (name + " " + roles + " " + roleName(member.role, false))
+          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().includes(query);
+      });
+      if (!filtered.length) {
+        const empty = document.createElement("p");
+        empty.className = "member-status";
+        empty.textContent = "No se encontraron otros miembros.";
+        list.appendChild(empty);
+        return;
+      }
+      filtered.forEach(member => list.appendChild(makeMemberCard(member, false, false)));
+    };
+    search.addEventListener("input", drawMembers);
+    drawMembers();
     if (window.showCommunityBadges) await window.showCommunityBadges();
   }
 
