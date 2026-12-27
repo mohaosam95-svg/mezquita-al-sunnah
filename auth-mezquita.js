@@ -855,7 +855,7 @@
     else if (profile.role === "admin") labels.push("Administrador");
     for (const raw of (Array.isArray(profile.communityRoles) ? profile.communityRoles : [])) {
       const key = raw === "reciter" ? "recitador" : String(raw || "").toLowerCase();
-      const label = map[key] || key.replace(/[-_]+/g, " ").replace(/\\b\\p{L}/gu, c => c.toUpperCase());
+      const label = map[key] || key.replace(/[-_]+/g, " ").replace(/\b\p{L}/gu, c => c.toUpperCase());
       if (label && !labels.includes(label) && key !== "member") labels.push(label);
     }
     if (!labels.length) labels.push("Miembro");
