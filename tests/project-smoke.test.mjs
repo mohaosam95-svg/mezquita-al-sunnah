@@ -1,3 +1,15 @@
+test("la administración carga automáticamente las cuentas y permite editar miembros normales", () => {
+  const admin = read("admin-herramientas.js");
+  const edge = read("supabase/functions/admin-account-management/index.ts");
+  assert.match(admin, /await loadAccounts\(\);\s*\}\s*\n\s*document\.addEventListener/);
+  assert.match(admin, /Actualizar lista y editar miembros/);
+  assert.match(admin, /"update_member"/);
+  assert.match(admin, /Guardar cambios del miembro/);
+  assert.match(edge, /body\.action === "update_member"/);
+  assert.match(edge, /auth\.admin\.updateUserById/);
+  assert.match(edge, /targetIsRoot \|\| \(targetIsAdmin && !isRoot\)/);
+});
+
 test("el perfil del miembro muestra las insignias asignadas desde member_badges", () => {
   const directory = read("community-members.js");
   const html = read("index.html");
@@ -1100,7 +1112,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v143/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v144/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1232,11 +1244,11 @@ test("el directorio de miembros muestra fichas y permite ampliar sus fotografía
   const sw = read("sw.js");
   assert.match(html, /id="alsMemberDirectorySearch"/);
   assert.match(html, /class="member-directory"/);
-  assert.match(html, /community-members\.js\?v=20261227-owner-guard1/);
+  assert.match(html, /community-members\\.js\\?v=20261227-member-badges1/);
   assert.match(directory, /from\("profiles"\)\.select\("id,first_name,last_name,display_name,display_name_ar,bio,avatar_url,role,created_at"\)/);
   assert.match(directory, /window\.openAlsMemberProfile=openProfile/);
   assert.match(directory, /alsMemberPhotoLightbox/);
-  assert.match(sw, /community-members\.js\?v=20261227-owner-guard1/);
+  assert.match(sw, /community-members\\.js\\?v=20261227-member-badges1/);
   assert.match(read("auth-mezquita.js"), /member-edit-form:not\(\[hidden\]\)/);
   assert.match(read("auth-mezquita.js"), /superadmin \? "Administrador principal"/);
   assert.match(directory, /if \(window\.__ALS_AUTH_MEMBER_DIRECTORY__\) return/);
@@ -1280,7 +1292,7 @@ test("Push guía al usuario cuando Chrome bloquea el permiso y permite reintenta
   assert.match(setup, /He permitido el permiso — Reintentar/);
   assert.match(html, /push-client\.js\?v=20261220-push-guided3/);
   assert.match(html, /first-run-setup\.js\?v=20261220-guided3/);
-  assert.match(sw, /masjid-al-sunnah-shell-v143/);
+  assert.match(sw, /masjid-al-sunnah-shell-v144/);
   assert.match(sw, /push-client\.js\?v=20261220-push-guided3/);
 });
 
