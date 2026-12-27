@@ -1220,6 +1220,14 @@
     }
   }
 
+  // La administración asigna insignias sin recargar la sesión. El directorio
+  // principal vive en este módulo, por lo que debe volver a consultar todas
+  // las asignaciones cuando se emite el evento (community-members.js puede
+  // estar desactivado porque este directorio ya está activo).
+  document.addEventListener("als:member-badges-changed", () => {
+    void loadCommunity().catch(error => console.error("No se pudieron actualizar las insignias:", error));
+  });
+
 
   let flushingClientErrors = false;
   async function flushClientErrorReports(user) {
