@@ -19,7 +19,7 @@ test("el perfil del miembro muestra las insignias asignadas desde member_badges"
   assert.match(directory, /p\.badges\.forEach/);
   assert.match(directory, /badge\.image_url/);
   assert.match(html, /community-members\.js\?v=20261227-member-badges1/);
-  assert.match(sw, /masjid-al-sunnah-shell-v147/);
+  assert.match(sw, /masjid-al-sunnah-shell-v148/);
   assert.match(sw, /community-members\.js\?v=20261227-member-badges1/);
 });
 
@@ -92,7 +92,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261227-member-roles-badge-detail1/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-role-chips-separated1/);
 });
 
 test("los perfiles permiten edición propia, resumen al pasar y alta inicial con Google", () => {
@@ -1366,6 +1366,10 @@ test("las tarjetas muestran todos los roles comunitarios y el rol administrativo
   const sw = read("sw.js");
   assert.match(auth, /function memberRoleLabels\(profile/);
   assert.match(auth, /memberRoleLabels\(profile, superadmin\)\.forEach/);
+  assert.match(auth, /roleWrap\.className = "member-role-list"/);
+  assert.match(auth, /chip\.className = "member-role"/);
+  assert.doesNotMatch(auth, /roleWrap\.className = "member-role member-role-list"/);
+  assert.match(auth, /\.member-role-list\s*\{display:flex;flex-wrap:wrap/);
   assert.match(auth, /als:member-roles-changed/);
   assert.match(admin, /als:member-roles-changed/);
   assert.match(html, /auth-mezquita\.js\?v=20261227-member-roles-badge-detail1/);
