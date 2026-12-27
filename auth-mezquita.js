@@ -120,10 +120,12 @@
       display:block;color:#718075;margin-top:5px;
     }
     .member-role {
-      display:inline-block;margin-top:7px;padding:5px 9px;
+      display:inline-flex;align-items:center;margin:0;padding:5px 9px;
       background:#e8f1e9;color:#245b37;
-      border-radius:20px;font-size:11px;font-weight:700;
+      border:1px solid #d5e5d7;border-radius:20px;font-size:11px;font-weight:700;
     }
+    .member-role-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px;min-width:0}
+    .member-role-list .member-role{flex:0 0 auto;}
     .member-upload {
       margin-top:7px;border:0;border-radius:9px;
       background:#14532d;color:white;padding:7px 10px;
@@ -977,11 +979,11 @@
     strong.textContent = name;
 
     const roleWrap = document.createElement("div");
-    roleWrap.className = "member-role member-role-list";
+    roleWrap.className = "member-role-list";
     roleWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;margin-top:5px";
     memberRoleLabels(profile, superadmin).forEach(label => {
       const chip = document.createElement("span");
-      chip.className = "als-member-detail-chip";
+      chip.className = "member-role";
       chip.textContent = label;
       roleWrap.append(chip);
     });
