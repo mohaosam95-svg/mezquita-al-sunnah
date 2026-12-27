@@ -844,6 +844,63 @@
     return roles[role] || "Miembro";
   }
 
+  function showMemberDetail(profile) {
+    let modal = document.getElementById("alsMemberDetailModal");
+    if (!modal) {
+      const style = document.createElement("style");
+      style.textContent = `
+        .als-member-detail-backdrop{position:fixed;inset:0;z-index:1000001;display:none;align-items:center;justify-content:center;padding:14px;background:#06180fbd;backdrop-filter:blur(7px)}
+        .als-member-detail-backdrop.open{display:flex}
+        .als-member-detail{width:min(560px,100%);max-height:min(90dvh,820px);overflow:auto;border-radius:22px;background:#fbfdfb;color:#17231b;padding:20px;box-shadow:0 24px 80px #0005}
+        .als-member-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .als-member-detail-head h3{margin:0;color:#0a4d2c}
+        .als-member-detail-close{border:0;border-radius:12px;padding:9px 13px;background:#e7efe8;color:#164b30;font-weight:800}
+        .als-member-detail-identity{display:flex;align-items:center;gap:16px;margin:18px 0}
+        .als-member-detail-avatar{width:94px;height:94px;flex:none;border-radius:50%;object-fit:cover;border:3px solid #d8c17b;background:#e8efe9}
+        .als-member-detail-name{font-size:21px;font-weight:850;overflow-wrap:anywhere}
+        .als-member-detail-roles,.als-member-detail-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+        .als-member-detail-chip{padding:6px 10px;border-radius:99px;background:#e7efe8;color:#14532d;font-size:12px;font-weight:750}
+        .als-member-detail-badge{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e8dfbd;border-radius:13px;background:#fffaf0;max-width:100%}
+        .als-member-detail-badge img{width:42px;height:42px;object-fit:contain}
+        .als-member-detail-section{border-top:1px solid #e3eae4;padding-top:13px;margin-top:14px}
+        .als-member-detail-section h4{margin:0 0 7px;color:#174c32}
+        .als-member-detail-section p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+        @media(max-width:420px){.als-member-detail{padding:15px}.als-member-detail-avatar{width:76px;height:76px}}
+      `;
+      document.head.append(style);
+      modal=document.createElement("div");modal.id="alsMemberDetailModal";modal.className="als-member-detail-backdrop";modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");
+      modal.addEventListener("click",event=>{if(event.target===modal)modal.classList.remove("open")});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape")modal.classList.remove("open")});
+      document.body.append(modal);
+    }
+    const panel=document.createElement("div");panel.className="als-member-detail";
+    const head=document.createElement("div");head.className="als-member-detail-head";
+    const heading=document.createElement("h3");heading.textContent="Perfil del miembro";
+    const close=document.createElement("button");close.type="button";close.className="als-member-detail-close";close.textContent="× Cerrar";close.onclick=()=>modal.classList.remove("open");
+    head.append(heading,close);panel.append(head);
+    const identity=document.createElement("div");identity.className="als-member-detail-identity";
+    if(profile.avatar_url){const avatar=document.createElement("img");avatar.className="als-member-detail-avatar";avatar.src=profile.avatar_url;avatar.alt="Fotografía de "+(profile.display_name||"miembro");identity.append(avatar)}
+    else{const avatar=document.createElement("div");avatar.className="als-member-detail-avatar";avatar.style.cssText="display:grid;place-items:center;font-size:38px";avatar.textContent="👤";identity.append(avatar)}
+    const identityText=document.createElement("div");const name=document.createElement("div");name.className="als-member-detail-name";name.textContent=[profile.first_name,profile.last_name].filter(Boolean).join(" ")||profile.display_name||"Miembro";identityText.append(name);
+    if(profile.display_name_ar){const ar=document.createElement("div");ar.className="arabic-text";ar.dir="rtl";ar.textContent=profile.display_name_ar;identityText.append(ar)}
+    const roleWrap=document.createElement("div");roleWrap.className="als-member-detail-roles";
+    const labels=[];if(profile.role==="superadmin")labels.push("Administrador principal");else if(profile.role==="admin")labels.push("Administrador");
+    const roleLabels={imam:"Imam",teacher:"Profesor",recitador:"Recitador",reciter:"Recitador",volunteer:"Voluntario"};
+    (profile.communityRoles||[]).forEach(role=>{if(roleLabels[role]&&!labels.includes(roleLabels[role]))labels.push(roleLabels[role])});
+    if(!labels.length)labels.push("Miembro");
+    labels.forEach(label=>{const chip=document.createElement("span");chip.className="als-member-detail-chip";chip.textContent=label;roleWrap.append(chip)});
+    identityText.append(roleWrap);identity.append(identityText);panel.append(identity);
+    const section=(title,value)=>{const box=document.createElement("section");box.className="als-member-detail-section";const h=document.createElement("h4");h.textContent=title;const p=document.createElement("p");p.textContent=value||"Todavía no se ha añadido información.";box.append(h,p);panel.append(box)};
+    section("Sobre mí",profile.bio);
+    const badges=document.createElement("section");badges.className="als-member-detail-section";const bh=document.createElement("h4");bh.textContent="🏅 Insignias conseguidas";badges.append(bh);
+    const badgeWrap=document.createElement("div");badgeWrap.className="als-member-detail-badges";
+    (profile.badges||[]).forEach(b=>{const item=document.createElement("div");item.className="als-member-detail-badge";if(b.image_url){const img=document.createElement("img");img.src=b.image_url;img.alt=b.name||"Insignia";item.append(img)}const text=document.createElement("span");text.textContent=b.name||"Insignia";item.append(text);badgeWrap.append(item)});
+    if(!(profile.badges||[]).length){const empty=document.createElement("p");empty.textContent="Todavía no tiene insignias asignadas.";badgeWrap.append(empty)}
+    badges.append(badgeWrap);panel.append(badges);
+    if(profile.created_at)section("Miembro desde",new Date(profile.created_at).toLocaleDateString("es-ES"));
+    modal.replaceChildren(panel);modal.classList.add("open");
+  }
+
   function makeMemberCard(profile, own = false, superadmin = false) {
     const baseName = [
       profile.first_name,
@@ -955,6 +1012,7 @@
           if (saveError) throw saveError;
           editStatus.textContent = "Perfil actualizado correctamente.";
           await loadCommunity();
+      void showPendingBadgeCelebrations(session.user);
         } catch (error) {
           editStatus.textContent = "No se pudo guardar: " + (error?.message || "Error desconocido.");
         } finally { saveEdit.disabled = false; }
@@ -1015,33 +1073,11 @@
         info.append(upload,input);
       }
     } else {
-      const preview = document.createElement("div");
-      preview.className = "member-hover-summary";
-      const previewName = document.createElement("strong");
-      previewName.textContent = name;
-      const previewRole = document.createElement("div");
-      previewRole.textContent = role.textContent;
-      preview.append(previewName, previewRole);
-      if (profile.display_name_ar) {
-        const arabicPreview = document.createElement("div");
-        arabicPreview.className = "arabic-text";
-        arabicPreview.textContent = profile.display_name_ar;
-        preview.appendChild(arabicPreview);
-      }
-      const bioPreview = document.createElement("p");
-      bioPreview.style.cssText = "margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere";
-      bioPreview.textContent = profile.bio || "Este miembro todavía no ha añadido una descripción.";
-      preview.appendChild(bioPreview);
-      card.appendChild(preview);
-      card.addEventListener("pointerenter", () => card.classList.add("show-member-summary"));
-      card.addEventListener("pointerleave", () => card.classList.remove("show-member-summary"));
-      card.addEventListener("focus", () => card.classList.add("show-member-summary"));
-      card.addEventListener("blur", () => card.classList.remove("show-member-summary"));
-      card.addEventListener("click", event => {
-        if (event.pointerType === "touch" || window.matchMedia("(hover: none)").matches) {
-          card.classList.toggle("show-member-summary");
-        }
-      });
+      card.classList.add("als-member-card-interactive");
+      card.setAttribute("role","button");
+      card.setAttribute("aria-label","Abrir perfil de "+name);
+      card.addEventListener("click",event=>{if(event.target.closest("button,a,input,select,textarea"))return;showMemberDetail(profile)});
+      card.addEventListener("keydown",event=>{if(event.target===card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();showMemberDetail(profile)}});
     }
 
     card.appendChild(info);
@@ -1084,6 +1120,8 @@
     if (ownRoleError) console.warn("No se pudieron cargar tus roles comunitarios:", ownRoleError.message);
     profile.communityRoles = (ownRoleRows || []).map(row => row.role_slug);
     profile.gender = await ensureMemberPreferences(user);
+    const ownBadgesResult = await sb.from("member_badges").select("community_badges(name,description,image_url)").eq("member_id",user.id);
+    profile.badges = ownBadgesResult.error ? [] : (ownBadgesResult.data||[]).map(row=>row.community_badges).filter(Boolean);
     const isSuperadmin = user.app_metadata?.role === "superadmin";
     const myTitle = document.createElement("h4");
     myTitle.className = "member-list-title";
@@ -1138,6 +1176,10 @@
       (members || []).forEach(member => { member.communityRoles = rolesByMember.get(member.id) || []; });
     }
 
+    const badgeResult = await sb.from("member_badges").select("member_id,community_badges(name,description,image_url)").in("member_id",memberIds);
+    const badgesByMember = new Map();
+    if (!badgeResult.error) (badgeResult.data||[]).forEach(row=>{if(!row.community_badges)return;if(!badgesByMember.has(row.member_id))badgesByMember.set(row.member_id,[]);badgesByMember.get(row.member_id).push(row.community_badges)});
+    (members||[]).forEach(member=>{member.badges=badgesByMember.get(member.id)||[]});
     // La tarjeta propia ya aparece arriba: no repetirla en el directorio.
     const otherMembers = (members || []).filter(member => member.id !== user.id);
     const drawMembers = () => {
@@ -1229,6 +1271,44 @@
       console.warn("Registro de acceso:", error?.message || error);
     }
   }
+  async function showPendingBadgeCelebrations(user) {
+    if(!user?.id || !window.mezquitaSupabase) return;
+    const sb=window.mezquitaSupabase;
+    const {data:items,error}=await sb.from("member_badge_celebrations")
+      .select("id,message,community_badges(name,image_url,description)")
+      .eq("member_id",user.id).is("seen_at",null).order("created_at",{ascending:true}).limit(10);
+    if(error){console.warn("Reconocimientos de insignias:",error.message);return}
+    if(!items?.length)return;
+    const style=document.createElement("style");
+    style.textContent=`
+      .als-badge-celebration{position:fixed;inset:0;z-index:1000002;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,#1d7044eF,#071b11f5 72%);color:#fff;overflow:auto}
+      .als-badge-celebration-card{width:min(460px,100%);text-align:center;padding:26px 20px;border:1px solid #d8c17b88;border-radius:26px;background:linear-gradient(160deg,#174b31,#092719);box-shadow:0 22px 80px #0008;animation:alsBadgeEnter .65s cubic-bezier(.2,.8,.2,1) both}
+      .als-badge-celebration img{width:min(190px,52vw);height:min(190px,52vw);object-fit:contain;filter:drop-shadow(0 0 22px #f4d77c99);animation:alsBadgeGlow 2.4s ease-in-out infinite}
+      .als-badge-celebration h2{margin:14px 0 8px;color:#ffe8a6;font-size:25px}
+      .als-badge-celebration p{line-height:1.65;white-space:pre-wrap}
+      .als-badge-celebration button{margin-top:14px;border:0;border-radius:14px;padding:13px 22px;background:#f1d98c;color:#183b28;font-weight:850;font-size:15px}
+      @keyframes alsBadgeEnter{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+      @keyframes alsBadgeGlow{0%,100%{transform:scale(1);filter:drop-shadow(0 0 12px #f4d77c77)}50%{transform:scale(1.045);filter:drop-shadow(0 0 26px #f4d77cdd)}}
+      .als-badge-sparkle{position:absolute;color:#ffe8a6;font-size:20px;animation:alsBadgeFloat 3s ease-in-out infinite}
+      @keyframes alsBadgeFloat{0%,100%{transform:translateY(8px) rotate(0);opacity:.25}50%{transform:translateY(-18px) rotate(25deg);opacity:1}}
+    `;
+    document.head.append(style);
+    for(const item of items){
+      const badge=item.community_badges||{};
+      const overlay=document.createElement("div");overlay.className="als-badge-celebration";
+      ["✦","✧","✦","✧","✦","✧"].forEach((symbol,i)=>{const star=document.createElement("span");star.className="als-badge-sparkle";star.textContent=symbol;star.style.left=(8+i*16)+"%";star.style.top=(12+(i%3)*23)+"%";star.style.animationDelay=(i*.22)+"s";overlay.append(star)});
+      const card=document.createElement("div");card.className="als-badge-celebration-card";
+      if(badge.image_url){const img=document.createElement("img");img.src=badge.image_url;img.alt=badge.name||"Insignia conseguida";card.append(img)}
+      const title=document.createElement("h2");title.textContent="¡Enhorabuena! Has conseguido una insignia";
+      const name=document.createElement("h3");name.textContent=badge.name||"Nueva insignia";name.style.color="#fff";
+      const message=document.createElement("p");message.textContent=item.message||("Tu esfuerzo y constancia han sido reconocidos con la insignia "+(badge.name||"nueva insignia")+". Sigue así. ¡Que Allah te mantenga firme!");
+      const button=document.createElement("button");button.type="button";button.textContent="Continuar";
+      card.append(title,name,message,button);overlay.append(card);document.body.append(overlay);
+      await new Promise(resolve=>{button.addEventListener("click",async()=>{button.disabled=true;const {error:updateError}=await sb.from("member_badge_celebrations").update({seen_at:new Date().toISOString()}).eq("id",item.id).eq("member_id",user.id);if(updateError){button.disabled=false;message.textContent+="\nNo se pudo guardar la confirmación. Inténtalo otra vez.";return}overlay.remove();resolve()},{once:true})});
+    }
+    style.remove();
+  }
+
   async function refreshSession(session) {
     if (session) {
       guestMode = false;
