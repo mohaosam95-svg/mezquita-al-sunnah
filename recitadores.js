@@ -11,7 +11,7 @@ const css=document.createElement("style");css.textContent=`
 .alsr-person>div{min-width:0}.alsr-person strong{overflow-wrap:anywhere}
 .alsr-card audio,.alsr-card video{width:100%;margin-top:9px}.alsr-field{display:block;width:100%;box-sizing:border-box;margin:6px 0 11px;padding:10px;border:1px solid #dce5dd;border-radius:10px;background:white;font:inherit}
 .alsr-status{font-size:13px;color:#66736a;min-height:20px}.alsr-danger{border:0;border-radius:8px;padding:7px 10px;background:#f8e9e7;color:#9b342e}
-.alsr-role-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #edf1ed}.alsr-role-row span{flex:1;min-width:0}.alsr-role-row select{max-width:145px;padding:7px;border:1px solid #dce5dd;border-radius:8px}
+.alsr-assign-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.alsr-assign-grid label{display:block;font-weight:700;color:#244a32}.alsr-assign-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .alsr-btn{border:0;border-radius:9px;padding:9px 12px;background:#14532d;color:white;font-weight:650}`;
 document.head.append(css);
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
@@ -34,24 +34,34 @@ async function context(){
 function build(section){
  if($("alsReciterArea"))return;
  const root=el("div");root.id="alsReciterArea";
- const panel=el("div","alsr-panel");panel.append(el("h3","","🎙️ Recitadores de la comunidad"),el("p","muted","Los miembros con rol de recitador aparecen aquí automáticamente."),el("div","alsr-grid"));panel.lastChild.id="alsrList";root.append(panel);
- const up=el("div","alsr-panel");up.id="alsrUploadPanel";up.append(el("h3","","⬆️ Biblioteca de audios y vídeos"),el("p","muted","Solo los administradores pueden subir contenido para un recitador."));
+ const panel=el("div","alsr-panel");panel.append(el("h3","","🎙️ Recitadores de la comunidad"),el("p","muted","Escucha las recitaciones de los miembros de la comunidad."),el("div","alsr-grid"));panel.lastChild.id="alsrList";root.append(panel);
+ const up=el("div","alsr-panel");up.id="alsrUploadPanel";up.append(el("h3","","⬆️ Subir una recitación"),el("p","muted","Solo los administradores pueden subir audios o vídeos y asignarlos a un recitador."));
  const form=document.createElement("form");form.id="alsrForm";
  const sel=el("select","alsr-field");sel.id="alsrReciter";sel.required=true;
- const title=el("input","alsr-field");title.id="alsrTitle";title.placeholder="Título del audio o vídeo";title.maxLength=160;title.required=true;
+ const title=el("input","alsr-field");title.id="alsrTitle";title.placeholder="Título de la recitación";title.maxLength=160;title.required=true;
  const desc=el("textarea","alsr-field");desc.id="alsrDesc";desc.placeholder="Descripción (opcional)";desc.rows=2;
  const file=el("input","alsr-field");file.id="alsrFile";file.type="file";file.accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/mp4,video/mp4,video/webm";file.required=true;
- const submit=el("button","alsr-btn","Subir a la biblioteca");submit.type="submit";
+ const submit=el("button","alsr-btn","Subir y asignar al recitador");submit.type="submit";
  const status=el("p","alsr-status","");status.id="alsrStatus";
- form.append(el("label","","Recitador"),sel,el("label","","Título"),title,el("label","","Descripción"),desc,el("label","","Archivo MP3 o vídeo MP4/WebM"),file,submit,status);up.append(form);root.append(up);
- const roles=el("div","alsr-panel");roles.id="alsrRolesPanel";roles.append(el("h3","","🛡️ Gestionar roles"),el("p","muted","El administrador principal puede asignar o retirar el rol de recitador."),el("div"));roles.lastChild.id="alsrRoles";root.append(roles);
+ form.append(el("label","","Asignar al recitador"),sel,el("label","","Título"),title,el("label","","Descripción"),desc,el("label","","Archivo MP3 o vídeo MP4/WebM"),file,submit,status);up.append(form);root.append(up);
+ const assign=el("div","alsr-panel");assign.id="alsrAssignPanel";assign.append(el("h3","","↗️ Asignar una recitación existente"),el("p","muted","Elige una recitación de la biblioteca y el recitador al que quieres asignarla."));
+ const assignForm=document.createElement("form");assignForm.id="alsrAssignForm";assignForm.className="alsr-assign-grid";
+ const mediaSelect=el("select","alsr-field");mediaSelect.id="alsrMediaToAssign";mediaSelect.required=true;
+ const reciterSelect=el("select","alsr-field");reciterSelect.id="alsrAssignReciter";reciterSelect.required=true;
+ const assignButton=el("button","alsr-btn","Asignar recitación");assignButton.type="submit";
+ const assignStatus=el("p","alsr-status","");assignStatus.id="alsrAssignStatus";
+ const mediaLabel=el("label","","Recitación");mediaLabel.append(mediaSelect);
+ const reciterLabel=el("label","","Recitador");reciterLabel.append(reciterSelect);
+ const actions=el("div","alsr-assign-actions");actions.append(assignButton);
+ assignForm.append(mediaLabel,reciterLabel,actions,assignStatus);assign.append(assignForm);root.append(assign);
  section.append(root);
 }
 async function refresh(){
  const section=$("reciters")||$("community");if(!section)return;
  const ctx=await context();if(!ctx)return;build(section);
- $("alsrUploadPanel").hidden=!ctx.admin;$("alsrRolesPanel").hidden=!ctx.admin;
+ $("alsrUploadPanel").hidden=!ctx.admin;$("alsrAssignPanel").hidden=!ctx.admin;
  $("alsrForm").onsubmit=e=>upload(ctx,e);
+ $("alsrAssignForm").onsubmit=e=>assignMedia(ctx,e);
  const {data:people,error}=await ctx.c.from("profiles").select("id,first_name,last_name,display_name,display_name_ar,avatar_url,bio").order("first_name");
  const list=$("alsrList");list.replaceChildren();
  if(error){list.append(el("p","alsr-status","No se pudieron cargar los recitadores."));console.error(error);return}
@@ -61,7 +71,7 @@ async function refresh(){
  const rolesByMember=new Map();
  (roleRows||[]).forEach(r=>{if(!rolesByMember.has(r.user_id))rolesByMember.set(r.user_id,new Set());rolesByMember.get(r.user_id).add(r.role_slug);});
  const reciters=(people||[]).filter(p=>reciterIds.has(p.id)).map(p=>({...p,communityRoles:[...(rolesByMember.get(p.id)||[])]}));
- const {data:media,mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
+ const {data:media,error:mError}=await ctx.c.from("reciter_media").select("id,reciter_id,title,description,media_type,storage_path,mime_type").order("created_at",{ascending:false});
  if(mError)console.error(mError);
  if(!reciters.length)list.append(el("p","alsr-status","Todavía no hay recitadores."));
  reciters.forEach(p=>{
@@ -89,35 +99,31 @@ async function refresh(){
    card.append(block);
   });list.append(card);
  });
- const select=$("alsrReciter");select.replaceChildren();
- reciters.forEach(p=>{const o=el("option","",name(p));o.value=p.id;select.append(o)});
- await loadRoles(ctx);
+ const select=$("alsrReciter"),assignReciter=$("alsrAssignReciter");
+ select.replaceChildren();assignReciter.replaceChildren();
+ reciters.forEach(p=>{const o=el("option","",name(p));o.value=p.id;select.append(o);assignReciter.append(o.cloneNode(true))});
+ const mediaSelect=$("alsrMediaToAssign");mediaSelect.replaceChildren();
+ (media||[]).forEach(m=>{const person=reciters.find(p=>p.id===m.reciter_id);const o=el("option","",(m.title||"Recitación")+" · "+(person?name(person):"Sin recitador"));o.value=m.id;mediaSelect.append(o)});
+ if(!reciters.length){const empty=el("option","","Primero asigna el rol de recitador desde Administración");empty.value="";select.append(empty);assignReciter.append(empty.cloneNode(true))}
+ if(!media?.length){const empty=el("option","","No hay recitaciones en la biblioteca");empty.value="";mediaSelect.append(empty)}
 }
-async function loadRoles(ctx){
- const box=$("alsrRoles");if(!ctx.admin)return;
- Promise.all([
-  ctx.c.from("profiles").select("id,first_name,last_name,display_name,role").order("first_name"),
-  ctx.c.from("community_member_roles").select("user_id,role_slug"),
-  ctx.c.from("community_roles").select("slug,name").order("name")
- ]).then(([mr,ar,cr])=>{
-  box.replaceChildren();
-  if(mr.error||ar.error||cr.error){box.textContent="No se pudieron cargar los miembros y roles.";return}
-  const options=[{slug:"recitador",name:"Recitador"},{slug:"imam",name:"Imam"},{slug:"teacher",name:"Profesor"},{slug:"volunteer",name:"Voluntario"},...(cr.data||[])];
-  const assigned=new Map();(ar.data||[]).forEach(r=>{if(!assigned.has(r.user_id))assigned.set(r.user_id,new Set());assigned.get(r.user_id).add(r.role_slug)});
-  (mr.data||[]).forEach(p=>{
-   const isRoot=p.id===ctx.u.id&&ctx.root,row=el("div","alsr-role-row");row.style.cssText="display:block;padding:12px 0";
-   row.append(el("strong","",name(p)+(p.role==="admin"||p.role==="superadmin"?" · Administrador":"")));
-   const checks=el("div");checks.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0";
-   const selected=assigned.get(p.id)||new Set();
-   options.forEach(r=>{const label=el("label");label.style.cssText="display:flex;align-items:center;gap:5px;font-weight:500";const input=el("input");input.type="checkbox";input.value=r.slug;input.checked=selected.has(r.slug);label.append(input,document.createTextNode(r.name));checks.append(label)});
-   const save=el("button","alsr-btn","Guardar roles");save.type="button";const status=el("small","alsr-status","");
-   save.onclick=async()=>{save.disabled=true;status.textContent="Guardando...";const chosen=[...checks.querySelectorAll("input:checked")].map(x=>x.value);const {error}=await ctx.c.rpc(isRoot?"admin_set_superadmin_own_community_roles":"admin_set_member_roles",isRoot?{p_roles:chosen}:{p_user_id:p.id,p_roles:chosen});save.disabled=false;if(error){status.textContent="Error: "+error.message;return}status.textContent="Roles actualizados.";await refresh()};
-   row.append(checks,save,status);box.append(row);
-  });
- }).catch(e=>{box.textContent="Error: "+e.message});
+async function assignMedia(ctx,e){
+ e.preventDefault();
+ const status=$("alsrAssignStatus"),form=$("alsrAssignForm"),btn=form.querySelector("button[type=submit]");
+ if(!ctx.admin){status.textContent="Solo los administradores pueden asignar recitaciones.";return}
+ const mediaId=$("alsrMediaToAssign").value,reciterId=$("alsrAssignReciter").value;
+ if(!mediaId||!reciterId){status.textContent="Selecciona una recitación y un recitador.";return}
+ btn.disabled=true;status.textContent="Asignando...";
+ try{
+  const {error}=await ctx.c.from("reciter_media").update({reciter_id:reciterId}).eq("id",mediaId);
+  if(error)throw error;
+  status.textContent="Recitación asignada correctamente.";await refresh();
+ }catch(error){console.error(error);status.textContent="No se pudo asignar: "+error.message}
+ finally{btn.disabled=false}
 }
 async function upload(ctx,e){
  e.preventDefault();const status=$("alsrStatus"),form=$("alsrForm"),btn=form.querySelector("button[type=submit]");
+ if(!ctx.admin){status.textContent="Solo los administradores pueden subir recitaciones.";return}
  const rid=$("alsrReciter").value,title=$("alsrTitle").value.trim(),file=$("alsrFile").files[0],mime=(file?.type||"").toLowerCase();
  if(!rid||!title||!file){status.textContent="Completa recitador, título y archivo.";return}
  const ext0=(file.name.split(".").pop()||"").toLowerCase(),audio=mime.startsWith("audio/")||/\.(mp3|wav|ogg|m4a)$/i.test(file.name),video=mime.startsWith("video/")||/\.(mp4|webm)$/i.test(file.name),actualMime=mime||(ext0==="mp3"?"audio/mpeg":ext0==="wav"?"audio/wav":ext0==="ogg"?"audio/ogg":ext0==="m4a"?"audio/mp4":ext0==="mp4"?"video/mp4":ext0==="webm"?"video/webm":"");
@@ -135,6 +141,7 @@ async function upload(ctx,e){
  finally{btn.disabled=false}
 }
 async function removeMedia(ctx,m){
+ if(!ctx.admin){alert("Solo los administradores pueden eliminar contenido.");return}
  if(!confirm("¿Eliminar este audio o vídeo?"))return;
  const {error}=await ctx.c.from("reciter_media").delete().eq("id",m.id);if(error){alert("No se pudo eliminar: "+error.message);return}
  const removed=await ctx.c.storage.from(bucket).remove([m.storage_path]);if(removed.error)console.warn("Archivo huérfano en Storage",removed.error);await refresh();
