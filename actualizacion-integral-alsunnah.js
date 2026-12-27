@@ -1524,7 +1524,8 @@
       paragraph.className = "muted";
       paragraph.textContent = description;
       card.append(heading,paragraph);
-      section.append(back,card);
+      if (id === "reciters") section.append(back);
+      else section.append(back,card);
       main.insertBefore(section,$("qibla") || null);
     };
 
