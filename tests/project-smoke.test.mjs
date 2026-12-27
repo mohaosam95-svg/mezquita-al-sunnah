@@ -1277,3 +1277,24 @@ test("la publicación web excluye los proyectos nativos Android e iOS", () => {
   assert.match(workflow, /--exclude 'android\/'/);
   assert.match(workflow, /--exclude 'ios\/'/);
 });
+
+
+test("las tarjetas de miembros abren un perfil completo con insignias y no un resumen flotante", () => {
+  const auth = read("auth-mezquita.js");
+  assert.match(auth, /showMemberDetail\(profile\)/);
+  assert.match(auth, /als-member-detail-badges/);
+  assert.match(auth, /member_badges/);
+  assert.doesNotMatch(auth, /card\.classList\.toggle\("show-member-summary"\)/);
+});
+
+test("las insignias generan reconocimientos pendientes privados y persistentes", () => {
+  const auth = read("auth-mezquita.js");
+  const admin = read("roles-insignias.js");
+  const migration = read("supabase/migrations/20261227130000_member_badge_celebrations.sql");
+  assert.match(auth, /showPendingBadgeCelebrations/);
+  assert.match(auth, /seen_at/);
+  assert.match(admin, /member_badge_celebrations/);
+  assert.match(migration, /Members read own badge celebrations/);
+  assert.match(migration, /Admins create badge celebrations/);
+  assert.match(migration, /Members acknowledge own badge celebrations/);
+});
