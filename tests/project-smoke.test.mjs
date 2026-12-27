@@ -1343,3 +1343,17 @@ test("solo administradores pueden subir y reasignar recitaciones y las tarjetas 
   assert.match(reciters, /a\.controls=true/);
   assert.match(reciters, /reciter_media"\)\.update\(\{reciter_id:reciterId\}\)/);
 });
+
+
+test("el directorio principal recarga todas las insignias cuando Administración asigna otra", () => {
+  const auth = read("auth-mezquita.js");
+  const admin = read("roles-insignias.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(admin, /new CustomEvent\("als:member-badges-changed"\)/);
+  assert.match(auth, /document\.addEventListener\("als:member-badges-changed"/);
+  assert.match(auth, /void loadCommunity\(\)/);
+  assert.match(auth, /badgesByMember\.get\(member\.id\)\|\|\[\]/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-multi-badges-refresh1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v146/);
+});
