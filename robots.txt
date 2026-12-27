@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /estadisticas-privadas.html
+
+Sitemap: https://mohaosam95-svg.github.io/mezquita-al-sunnah/sitemap.xml
