@@ -112,6 +112,7 @@
     catch(error){body.replaceChildren(el("p","",error.message));}
   }
   function renderDirectory() {
+    if (window.__ALS_AUTH_MEMBER_DIRECTORY__) return;
     const section=$("community");if(!section)return;
     const directory=section.querySelector(".member-directory");if(!directory)return;
     directory.replaceChildren();
@@ -143,7 +144,7 @@
   }
   function observe() {
     const section=$("community");if(!section)return;
-    const start=()=>{const directory=section.querySelector(".member-directory");if(directory&&!directory.dataset.alsLoaded){directory.dataset.alsLoaded="1";renderDirectory()}};
+    const start=()=>{if(window.__ALS_AUTH_MEMBER_DIRECTORY__)return;const directory=section.querySelector(".member-directory");if(directory&&!directory.dataset.alsLoaded){directory.dataset.alsLoaded="1";renderDirectory()}};
     new MutationObserver(start).observe(section,{childList:true,subtree:true});start();
   }
   window.openAlsMemberProfile=openProfile;
