@@ -314,7 +314,7 @@
         if (memberResult.error) throw memberResult.error;
         if (roleResult.error) throw roleResult.error;
         if (badgeResult.error) throw badgeResult.error;
-        members = memberResult.data || [];
+        members = [...new Map((memberResult.data || []).filter(member => member?.id).map(member => [member.id, member])).values()];
         roles = roleResult.data || [];
         badges = badgeResult.data || [];
 
