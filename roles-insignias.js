@@ -268,7 +268,13 @@
           member_id: badgeMember.value, badge_id: badgeChoice.value, assigned_by: ctx.user.id
         });
         if (error) return setStatus("No se pudo asignar: " + error.message);
-        setStatus("Insignia asignada.");
+        const selectedBadge=badges.find(item=>item.id===badgeChoice.value);
+        const message="¡Enhorabuena! Has conseguido la insignia "+(selectedBadge?.name||"especial")+". "+(selectedBadge?.description||"Tu esfuerzo, constancia y compromiso son valiosos. Sigue así; que Allah te mantenga firme y te conceda barakah.");
+        const {error:celebrationError}=await ctx.sb.from("member_badge_celebrations").insert({
+          member_id:badgeMember.value,badge_id:badgeChoice.value,assigned_by:ctx.user.id,message
+        });
+        if(celebrationError) return setStatus("Insignia asignada, pero no se pudo crear el reconocimiento: "+celebrationError.message);
+        setStatus("Insignia asignada. El miembro verá su reconocimiento la próxima vez que entre.");
         await refreshAll();
       });
       button(assignBadgeBox, "Quitar insignia al miembro", "secondary", async () => {
