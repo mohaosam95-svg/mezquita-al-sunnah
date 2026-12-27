@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  if (window.__ALS_MEMBER_DIRECTORY__) return;
+  if (window.__ALS_MEMBER_DIRECTORY__ || window.__ALS_AUTH_MEMBER_DIRECTORY__) return;
   window.__ALS_MEMBER_DIRECTORY__ = true;
 
   const $ = id => document.getElementById(id);
