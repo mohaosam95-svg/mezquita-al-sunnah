@@ -1280,7 +1280,7 @@
       .select("id,message,community_badges(name,image_url,description)")
       .eq("member_id",user.id).is("seen_at",null).order("created_at",{ascending:true}).limit(10);
     if(error){console.warn("Reconocimientos de insignias:",error.message);badgeCelebrationRunning=false;return}
-    if(!items?.length)return;
+    if(!items?.length){badgeCelebrationRunning=false;return}
     const style=document.createElement("style");
     style.textContent=`
       .als-badge-celebration{position:fixed;inset:0;z-index:1000002;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,#1d7044eF,#071b11f5 72%);color:#fff;overflow:auto}
