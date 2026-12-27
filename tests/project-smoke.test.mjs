@@ -1386,3 +1386,17 @@ test("cada insignia del perfil abre su imagen ampliada y su descripción", () =>
   assert.match(auth, /badge\.description\|\|"Esta insignia no tiene descripción\."/);
   assert.match(auth, /item\.addEventListener\("click",\(\)=>showBadgeDetail\(b\)\)/);
 });
+
+
+test("el propietario puede quitar su fotografía y dejar su perfil sin imagen", () => {
+  const auth = read("auth-mezquita.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(auth, /Quitar fotografía/);
+  assert.match(auth, /Quitar mi fotografía de perfil/);
+  assert.match(auth, /update\(\{ avatar_url: null, updated_at:/);
+  assert.match(auth, /await loadCommunity\(\);[\s\S]*profile\.avatar_url = null|profile\.avatar_url = null[\s\S]*await loadCommunity\(\)/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-remove-profile-photo1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v150/);
+  assert.match(sw, /auth-mezquita\.js\?v=20261227-remove-profile-photo1/);
+});
