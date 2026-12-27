@@ -1279,7 +1279,7 @@
     const {data:items,error}=await sb.from("member_badge_celebrations")
       .select("id,message,community_badges(name,image_url,description)")
       .eq("member_id",user.id).is("seen_at",null).order("created_at",{ascending:true}).limit(10);
-    if(error){console.warn("Reconocimientos de insignias:",error.message);return}
+    if(error){console.warn("Reconocimientos de insignias:",error.message);badgeCelebrationRunning=false;return}
     if(!items?.length)return;
     const style=document.createElement("style");
     style.textContent=`
