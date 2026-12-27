@@ -131,6 +131,20 @@
     }
     .member-info{min-width:0;flex:1;overflow-wrap:anywhere}
     .member-profile .member-info strong,.member-list-card .member-info strong{display:block;color:#183d2b;font-size:15px;overflow-wrap:anywhere}
+    .member-list-card:not(.member-profile){position:relative;cursor:pointer}
+    .member-hover-summary{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:80;padding:12px;border:1px solid #d9e5dc;border-radius:12px;background:#fff;color:#294333;box-shadow:0 12px 30px #102e1d30;white-space:normal;font-size:13px;line-height:1.45;pointer-events:none}
+    .member-hover-summary strong{font-size:13px!important;color:#14532d!important}
+    .member-list-card:not(.member-profile):hover .member-hover-summary,.member-list-card:not(.member-profile):focus .member-hover-summary,.member-list-card:not(.member-profile).show-member-summary .member-hover-summary{display:block}
+    .member-edit-toggle{display:block;margin-top:10px;border:0;border-radius:9px;padding:8px 11px;background:#14532d;color:#fff;font-weight:700}
+    .member-edit-form{display:grid;gap:5px;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #e1e9e2}
+    .member-edit-form label{font-size:12px;color:#52675a}
+    .member-edit-form input,.member-edit-form textarea{box-sizing:border-box;width:100%;padding:9px;border:1px solid #d7e1d8;border-radius:9px;background:#fbfdfb;color:#183d2b;font:inherit;font-size:14px}
+    .member-edit-form textarea{min-height:76px;resize:vertical}
+    .member-edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+    .member-edit-actions button{border:0;border-radius:9px;padding:9px 12px;background:#14532d;color:white;font-weight:700}
+    .member-edit-actions button.secondary{background:#e8efe9;color:#14532d}
+    .member-edit-status{font-size:12px;color:#64756a;min-height:16px}
+    @media(hover:none){.member-hover-summary{position:static;margin-top:8px;box-shadow:none;pointer-events:auto}.member-list-card:not(.member-profile).show-member-summary .member-hover-summary{display:block}}
     .member-directory-search{margin:8px 0 10px;width:100%;box-sizing:border-box}
     @media(max-width:420px){.member-profile,.member-list-card{padding:10px;gap:10px}.member-directory{grid-template-columns:1fr}}
     .member-list-title {
@@ -375,6 +389,107 @@
       user_id: id, gender, updated_at: new Date().toISOString()
     }, { onConflict: "user_id" });
     if (preference.error) console.error("Preferencias privadas:", preference.error.message);
+  }
+
+  let googleProfileSetupPromise = null;
+  let googleProfileSetupUserId = null;
+
+  function isGoogleUser(user) {
+    return user?.app_metadata?.provider === "google" ||
+      (Array.isArray(user?.identities) && user.identities.some(identity => identity.provider === "google"));
+  }
+
+  async function completeGoogleProfileIfNeeded(user) {
+    if (!isGoogleUser(user)) return true;
+    if (googleProfileSetupPromise && googleProfileSetupUserId === user.id) return googleProfileSetupPromise;
+    googleProfileSetupUserId = user.id;
+    googleProfileSetupPromise = (async () => {
+      const { data: profile, error } = await sb.from("profiles")
+        .select("id,first_name,last_name,display_name,display_name_ar,bio")
+        .eq("id", user.id).maybeSingle();
+      if (error) throw error;
+      if (profile?.first_name?.trim() && profile?.display_name?.trim()) return true;
+
+      const metadataName = user.user_metadata?.full_name || user.user_metadata?.name || "";
+      const nameParts = metadataName.trim().split(/\\s+/).filter(Boolean);
+      const overlay = document.createElement("div");
+      overlay.id = "als-google-profile-setup";
+      overlay.style.cssText = "position:fixed;inset:0;z-index:1000001;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;background:#f4f1e8;font-family:system-ui,sans-serif";
+      const panel = document.createElement("form");
+      panel.style.cssText = "width:min(520px,100%);max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box;padding:24px;border-radius:22px;background:#fff;box-shadow:0 14px 50px #0002";
+      const heading = document.createElement("h2");
+      heading.textContent = "Completa tu perfil";
+      heading.style.cssText = "margin:0 0 8px;color:#14532d";
+      const intro = document.createElement("p");
+      intro.textContent = "Antes de entrar en la comunidad, dinos cómo quieres aparecer en Masjid Al-Sunnah.";
+      intro.style.cssText = "color:#607166;line-height:1.5;margin:0 0 18px";
+      const field = (labelText, value, required = false, multiline = false) => {
+        const label = document.createElement("label");
+        label.textContent = labelText;
+        label.style.cssText = "display:block;margin:12px 0 5px;color:#304d3a;font-size:13px;font-weight:700";
+        const input = document.createElement(multiline ? "textarea" : "input");
+        if (!multiline) input.type = "text";
+        input.value = value || "";
+        input.required = required;
+        input.maxLength = multiline ? 500 : 80;
+        input.style.cssText = "box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8e2d9;border-radius:10px;background:#fbfdfb;font:inherit";
+        if (multiline) { input.rows = 4; input.style.resize = "vertical"; }
+        panel.append(label, input);
+        return input;
+      };
+      panel.append(heading, intro);
+      const first = field("Nombre", profile?.first_name || nameParts[0] || "", true);
+      const last = field("Apellidos", profile?.last_name || nameParts.slice(1).join(" "));
+      const arabic = field("Nombre en árabe (opcional)", profile?.display_name_ar || user.user_metadata?.display_name_ar || "");
+      const bio = field("Sobre mí (opcional)", profile?.bio || "", false, true);
+      const statusText = document.createElement("p");
+      statusText.setAttribute("role", "status");
+      statusText.style.cssText = "min-height:20px;color:#64756a;font-size:13px";
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "Guardar y entrar";
+      submit.style.cssText = "width:100%;border:0;border-radius:11px;padding:13px;background:#14532d;color:white;font-weight:800;font-size:15px";
+      panel.append(statusText, submit);
+      overlay.appendChild(panel);
+      document.body.appendChild(overlay);
+      return await new Promise((resolve, reject) => {
+        panel.addEventListener("submit", async event => {
+          event.preventDefault();
+          const firstName = first.value.trim();
+          const lastName = last.value.trim();
+          if (!firstName) { statusText.textContent = "Escribe tu nombre para continuar."; first.focus(); return; }
+          submit.disabled = true;
+          submit.textContent = "Guardando…";
+          statusText.textContent = "Guardando tu perfil…";
+          try {
+            const values = {
+              first_name: firstName,
+              last_name: lastName,
+              display_name: [firstName, lastName].filter(Boolean).join(" "),
+              display_name_ar: arabic.value.trim() || null,
+              bio: bio.value.trim() || null,
+              updated_at: new Date().toISOString()
+            };
+            let saved = await sb.from("profiles").update(values).eq("id", user.id).select("id").maybeSingle();
+            if (saved.error) throw saved.error;
+            if (!saved.data) {
+              const inserted = await sb.from("profiles").insert({ id: user.id, ...values });
+              if (inserted.error) throw inserted.error;
+            }
+            overlay.remove();
+            resolve(true);
+          } catch (error) {
+            statusText.textContent = "No se pudo guardar: " + (error?.message || "Error desconocido.");
+            submit.disabled = false;
+            submit.textContent = "Guardar y entrar";
+          }
+        });
+      });
+    })().finally(() => {
+      googleProfileSetupPromise = null;
+      googleProfileSetupUserId = null;
+    });
+    return googleProfileSetupPromise;
   }
 
   async function ensureMemberPreferences(user) {
@@ -745,6 +860,10 @@
     const card = document.createElement("div");
     card.className = own ? "member-list-card member-profile" : "member-list-card";
     card.dataset.memberId = profile.id;
+    if (!own) {
+      card.tabIndex = 0;
+      card.setAttribute("aria-label", "Ver resumen de " + name);
+    }
 
     card.appendChild(avatar(profile.avatar_url, name));
 
@@ -776,6 +895,69 @@
     }
 
     if (own) {
+      const editToggle = document.createElement("button");
+      editToggle.type = "button";
+      editToggle.className = "member-edit-toggle";
+      editToggle.textContent = "✏️ Editar mi perfil";
+      const editForm = document.createElement("form");
+      editForm.className = "member-edit-form";
+      editForm.hidden = true;
+      const addField = (labelText, value, type = "input", placeholder = "") => {
+        const label = document.createElement("label");
+        label.textContent = labelText;
+        const field = document.createElement(type === "textarea" ? "textarea" : "input");
+        if (type !== "textarea") field.type = "text";
+        field.value = value || "";
+        field.placeholder = placeholder;
+        field.maxLength = type === "textarea" ? 500 : 80;
+        editForm.append(label, field);
+        return field;
+      };
+      const firstNameField = addField("Nombre", profile.first_name || "");
+      const lastNameField = addField("Apellidos", profile.last_name || "");
+      const arabicField = addField("Nombre en árabe (opcional)", profile.display_name_ar || "");
+      const bioField = addField("Sobre mí (opcional)", profile.bio || "", "textarea", "Cuéntale algo a la comunidad sobre ti…");
+      const editActions = document.createElement("div");
+      editActions.className = "member-edit-actions";
+      const saveEdit = document.createElement("button");
+      saveEdit.type = "submit";
+      saveEdit.textContent = "Guardar cambios";
+      const cancelEdit = document.createElement("button");
+      cancelEdit.type = "button";
+      cancelEdit.className = "secondary";
+      cancelEdit.textContent = "Cancelar";
+      const editStatus = document.createElement("small");
+      editStatus.className = "member-edit-status";
+      editStatus.setAttribute("role", "status");
+      editActions.append(saveEdit, cancelEdit);
+      editForm.append(editActions, editStatus);
+      editToggle.onclick = () => { editForm.hidden = !editForm.hidden; editToggle.textContent = editForm.hidden ? "✏️ Editar mi perfil" : "Cerrar edición"; };
+      cancelEdit.onclick = () => { editForm.hidden = true; editToggle.textContent = "✏️ Editar mi perfil"; };
+      editForm.onsubmit = async event => {
+        event.preventDefault();
+        const firstName = firstNameField.value.trim();
+        const lastName = lastNameField.value.trim();
+        if (!firstName) { editStatus.textContent = "Escribe al menos tu nombre."; firstNameField.focus(); return; }
+        saveEdit.disabled = true;
+        editStatus.textContent = "Guardando tu perfil…";
+        try {
+          const displayName = [firstName, lastName].filter(Boolean).join(" ");
+          const { error: saveError } = await sb.from("profiles").update({
+            first_name: firstName,
+            last_name: lastName,
+            display_name: displayName,
+            display_name_ar: arabicField.value.trim() || null,
+            bio: bioField.value.trim() || null,
+            updated_at: new Date().toISOString()
+          }).eq("id", profile.id);
+          if (saveError) throw saveError;
+          editStatus.textContent = "Perfil actualizado correctamente.";
+          await loadCommunity();
+        } catch (error) {
+          editStatus.textContent = "No se pudo guardar: " + (error?.message || "Error desconocido.");
+        } finally { saveEdit.disabled = false; }
+      };
+      info.append(editToggle, editForm);
       if (profile.gender === "unspecified") {
       const genderLabel=document.createElement("label");
       genderLabel.textContent="Sexo (dato privado; solo organiza el directorio)";
@@ -830,6 +1012,34 @@
         };
         info.append(upload,input);
       }
+    } else {
+      const preview = document.createElement("div");
+      preview.className = "member-hover-summary";
+      const previewName = document.createElement("strong");
+      previewName.textContent = name;
+      const previewRole = document.createElement("div");
+      previewRole.textContent = role.textContent;
+      preview.append(previewName, previewRole);
+      if (profile.display_name_ar) {
+        const arabicPreview = document.createElement("div");
+        arabicPreview.className = "arabic-text";
+        arabicPreview.textContent = profile.display_name_ar;
+        preview.appendChild(arabicPreview);
+      }
+      const bioPreview = document.createElement("p");
+      bioPreview.style.cssText = "margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere";
+      bioPreview.textContent = profile.bio || "Este miembro todavía no ha añadido una descripción.";
+      preview.appendChild(bioPreview);
+      card.appendChild(preview);
+      card.addEventListener("pointerenter", () => card.classList.add("show-member-summary"));
+      card.addEventListener("pointerleave", () => card.classList.remove("show-member-summary"));
+      card.addEventListener("focus", () => card.classList.add("show-member-summary"));
+      card.addEventListener("blur", () => card.classList.remove("show-member-summary"));
+      card.addEventListener("click", event => {
+        if (event.pointerType === "touch" || window.matchMedia("(hover: none)").matches) {
+          card.classList.toggle("show-member-summary");
+        }
+      });
     }
 
     card.appendChild(info);
@@ -854,7 +1064,7 @@
 
     const { data: profile, error } = await sb
       .from("profiles")
-      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url,member_sort_group")
+      .select("id,first_name,last_name,display_name,display_name_ar,bio,role,avatar_url,member_sort_group")
       .eq("id", user.id)
       .single();
 
@@ -900,7 +1110,7 @@
 
     const { data: members, error: membersError } = await sb
       .from("profiles")
-      .select("id,first_name,last_name,display_name,display_name_ar,role,avatar_url,member_sort_group")
+      .select("id,first_name,last_name,display_name,display_name_ar,bio,role,avatar_url,member_sort_group")
       .order("member_sort_group", { ascending: true })
       .order("first_name", { ascending: true });
 
@@ -1050,6 +1260,14 @@
     }
 
     if (session) {
+      try {
+        const profileReady = await completeGoogleProfileIfNeeded(session.user);
+        if (!profileReady) return;
+      } catch (error) {
+        console.error("Creación del perfil:", error);
+        status("No se pudo comprobar tu perfil. Recarga la página para volver a intentarlo.");
+        return;
+      }
       try { await ensureMemberPreferences(session.user); }
       catch (error) { console.error("Preferencias de miembro:", error); }
       await loadCommunity();
