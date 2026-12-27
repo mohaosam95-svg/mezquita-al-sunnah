@@ -927,13 +927,13 @@
     // La tarjeta propia ya aparece arriba: no repetirla en el directorio.
     const otherMembers = (members || []).filter(member => member.id !== user.id);
     const drawMembers = () => {
-      const query = search.value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().trim();
+      const query = search.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
       list.replaceChildren();
       const filtered = otherMembers.filter(member => {
         const name = [member.first_name, member.last_name, member.display_name, member.display_name_ar].filter(Boolean).join(" ");
         const roles = (member.communityRoles || []).join(" ");
         return !query || (name + " " + roles + " " + roleName(member.role, false))
-          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().includes(query);
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(query);
       });
       if (!filtered.length) {
         const empty = document.createElement("p");
