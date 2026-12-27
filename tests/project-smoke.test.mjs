@@ -1298,3 +1298,23 @@ test("las insignias generan reconocimientos pendientes privados y persistentes",
   assert.match(migration, /Admins create badge celebrations/);
   assert.match(migration, /Members acknowledge own badge celebrations/);
 });
+
+
+test("el apartado de recitadores no duplica el encabezado ni contiene gestión de roles", () => {
+  const reciters = read("recitadores.js");
+  const layout = read("actualizacion-integral-alsunnah.js");
+  assert.match(reciters, /alsrAssignPanel/);
+  assert.match(reciters, /assignMedia\(ctx,e\)/);
+  assert.match(reciters, /Subir y asignar al recitador/);
+  assert.doesNotMatch(reciters, /Gestionar roles|alsrRolesPanel|loadRoles\(ctx\)/);
+  assert.match(layout, /id === "reciters"\) section\.append\(back\)/);
+});
+
+test("solo administradores pueden subir y reasignar recitaciones y las tarjetas permiten reproducirlas", () => {
+  const reciters = read("recitadores.js");
+  assert.match(reciters, /if\(!ctx\.admin\).*Solo los administradores pueden subir/s);
+  assert.match(reciters, /if\(!ctx\.admin\).*Solo los administradores pueden asignar/s);
+  assert.match(reciters, /storage\.from\(bucket\)\.getPublicUrl/);
+  assert.match(reciters, /a\.controls=true/);
+  assert.match(reciters, /reciter_media"\)\.update\(\{reciter_id:reciterId\}\)/);
+});
