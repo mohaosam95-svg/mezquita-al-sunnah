@@ -1117,13 +1117,13 @@
         };
         info.append(upload,input);
       }
-    } else {
-      card.classList.add("als-member-card-interactive");
-      card.setAttribute("role","button");
-      card.setAttribute("aria-label","Abrir perfil de "+name);
-      card.addEventListener("click",event=>{if(event.target.closest("button,a,input,select,textarea"))return;showMemberDetail(profile)});
-      card.addEventListener("keydown",event=>{if(event.target===card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();showMemberDetail(profile)}});
     }
+    card.classList.add("als-member-card-interactive");
+    card.tabIndex = 0;
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label", own ? "Previsualizar mi perfil" : "Abrir perfil de "+name);
+    card.addEventListener("click",event=>{if(event.target.closest("button,a,input,select,textarea,form"))return;showMemberDetail(profile)});
+    card.addEventListener("keydown",event=>{if(event.target===card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();showMemberDetail(profile)}});
 
     card.appendChild(info);
     return card;
