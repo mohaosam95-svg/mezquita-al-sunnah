@@ -275,6 +275,7 @@
         });
         if(celebrationError) return setStatus("Insignia asignada, pero no se pudo crear el reconocimiento: "+celebrationError.message);
         setStatus("Insignia asignada. El miembro verá su reconocimiento la próxima vez que entre.");
+        document.dispatchEvent(new CustomEvent("als:member-badges-changed"));
         await refreshAll();
       });
       button(assignBadgeBox, "Quitar insignia al miembro", "secondary", async () => {
@@ -283,6 +284,7 @@
           .eq("member_id", badgeMember.value).eq("badge_id", badgeChoice.value);
         if (error) return setStatus("No se pudo quitar: " + error.message);
         setStatus("Insignia retirada.");
+        document.dispatchEvent(new CustomEvent("als:member-badges-changed"));
         await refreshAll();
       });
 
