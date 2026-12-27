@@ -1,3 +1,16 @@
+test("el perfil del miembro muestra las insignias asignadas desde member_badges", () => {
+  const directory = read("community-members.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(directory, /from\("member_badges"\)\.select\("member_id,badge_id"\)/);
+  assert.match(directory, /from\("community_badges"\)\.select\("id,name,description,image_url"\)/);
+  assert.match(directory, /p\.badges\.forEach/);
+  assert.match(directory, /badge\.image_url/);
+  assert.match(html, /community-members\.js\?v=20261227-member-badges1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v144/);
+  assert.match(sw, /community-members\.js\?v=20261227-member-badges1/);
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
