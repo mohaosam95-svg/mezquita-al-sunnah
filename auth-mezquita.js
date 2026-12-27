@@ -131,7 +131,7 @@
     }
     .member-info{min-width:0;flex:1;overflow-wrap:anywhere}
     .member-profile .member-info strong,.member-list-card .member-info strong{display:block;color:#183d2b;font-size:15px;overflow-wrap:anywhere}
-    .member-list-card:not(.member-profile){position:relative;cursor:pointer}
+    .member-list-card:not(.member-profile){position:relative;cursor:pointer}.member-list-card:not(.member-profile):hover,.member-list-card:not(.member-profile):focus,.member-list-card:not(.member-profile).show-member-summary{z-index:90}
     .member-hover-summary{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:80;padding:12px;border:1px solid #d9e5dc;border-radius:12px;background:#fff;color:#294333;box-shadow:0 12px 30px #102e1d30;white-space:normal;font-size:13px;line-height:1.45;pointer-events:none}
     .member-hover-summary strong{font-size:13px!important;color:#14532d!important}
     .member-list-card:not(.member-profile):hover .member-hover-summary,.member-list-card:not(.member-profile):focus .member-hover-summary,.member-list-card:not(.member-profile).show-member-summary .member-hover-summary{display:block}
@@ -411,7 +411,7 @@
       if (profile?.first_name?.trim() && profile?.display_name?.trim()) return true;
 
       const metadataName = user.user_metadata?.full_name || user.user_metadata?.name || "";
-      const nameParts = metadataName.trim().split(/\\s+/).filter(Boolean);
+      const nameParts = metadataName.trim().split(/\s+/).filter(Boolean);
       const overlay = document.createElement("div");
       overlay.id = "als-google-profile-setup";
       overlay.style.cssText = "position:fixed;inset:0;z-index:1000001;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px;background:#f4f1e8;font-family:system-ui,sans-serif";
