@@ -1378,6 +1378,9 @@ test("las tarjetas muestran todos los roles comunitarios y el rol administrativo
 
 test("cada insignia del perfil abre su imagen ampliada y su descripción", () => {
   const auth = read("auth-mezquita.js");
+  assert.match(auth, /aria-label", own \? "Previsualizar mi perfil"/);
+  assert.match(auth, /showMemberDetail\(profile\)/);
+  assert.match(auth, /event\.target\.closest\("button,a,input,select,textarea,form"\)/);
   assert.match(auth, /function showBadgeDetail\(badge\)/);
   assert.match(auth, /als-badge-detail-card img/);
   assert.match(auth, /badge\.description\|\|"Esta insignia no tiene descripción\."/);
