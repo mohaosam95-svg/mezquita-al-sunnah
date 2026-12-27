@@ -157,5 +157,6 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observe,{once:true});else observe();
   document.addEventListener("click",event=>{if(event.target.closest('[data-go="community"]'))setTimeout(()=>{loaded=false;renderDirectory()},150)});
   document.addEventListener("als:language-changed",()=>{loaded=false;renderDirectory()});
+  document.addEventListener("als:member-badges-changed",()=>{loaded=false;renderDirectory()});
   db()?.auth?.onAuthStateChange((event,session)=>{if(session&&["SIGNED_IN","INITIAL_SESSION"].includes(event)){loaded=false;setTimeout(renderDirectory,150)}});
 })();
