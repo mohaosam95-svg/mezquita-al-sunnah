@@ -181,6 +181,7 @@
         if (error) return setStatus("No se pudo añadir el rol: " + error.message);
         setStatus("Rol añadido sin retirar los demás roles.");
         await refreshAll();
+        window.dispatchEvent(new CustomEvent("als:member-roles-changed"));
       });
 
       const removeRoleBox = box(rolesView, "Quitar rol a un miembro");
@@ -203,6 +204,7 @@
         if (error) return setStatus("No se pudo quitar el rol: " + error.message);
         setStatus("Rol retirado; los demás roles se han conservado.");
         await refreshAll();
+        window.dispatchEvent(new CustomEvent("als:member-roles-changed"));
       });
 
       const rolesListBox = box(rolesView, "Roles creados");
