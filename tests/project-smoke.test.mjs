@@ -67,7 +67,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261227-profile-fix1/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-badge-celebration1/);
 });
 
 test("los perfiles permiten edición propia, resumen al pasar y alta inicial con Google", () => {
@@ -1087,7 +1087,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v141/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v142/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1267,7 +1267,7 @@ test("Push guía al usuario cuando Chrome bloquea el permiso y permite reintenta
   assert.match(setup, /He permitido el permiso — Reintentar/);
   assert.match(html, /push-client\.js\?v=20261220-push-guided3/);
   assert.match(html, /first-run-setup\.js\?v=20261220-guided3/);
-  assert.match(sw, /masjid-al-sunnah-shell-v141/);
+  assert.match(sw, /masjid-al-sunnah-shell-v142/);
   assert.match(sw, /push-client\.js\?v=20261220-push-guided3/);
 });
 
