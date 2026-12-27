@@ -51,6 +51,17 @@
   }
 
   async function init() {
+    if (window.__ALS_ADMIN_TOOLS_INIT_PROMISE__) return window.__ALS_ADMIN_TOOLS_INIT_PROMISE__;
+    const task = initOnce();
+    window.__ALS_ADMIN_TOOLS_INIT_PROMISE__ = task;
+    try { return await task; }
+    finally {
+      if (window.__ALS_ADMIN_TOOLS_INIT_PROMISE__ === task)
+        window.__ALS_ADMIN_TOOLS_INIT_PROMISE__ = null;
+    }
+  }
+
+  async function initOnce() {
     const settings = $("settings");
     if (!settings || !db()) return;
     if ($("als-admin-tools")) return;
@@ -203,7 +214,8 @@
       msg.textContent = "Cargando cuentas...";
       try {
         const result = await accountRequest(await getToken(), "list_users");
-        const users = result.users || result.data?.users || [];
+        const rawUsers = result.users || result.data?.users || [];
+        const users = [...new Map(rawUsers.filter(user => user?.id).map(user => [user.id, user])).values()];
         if (!users.length) {
           msg.textContent = "No se han encontrado cuentas.";
           return;
@@ -321,7 +333,8 @@
         .select("id,first_name,last_name,display_name")
         .order("first_name");
       if (error) throw error;
-      (data || []).forEach(member => {
+      const uniqueMembers = [...new Map((data || []).filter(member => member?.id).map(member => [member.id, member])).values()];
+      uniqueMembers.forEach(member => {
         const name = [member.first_name, member.last_name].filter(Boolean).join(" ") ||
           member.display_name || "Miembro";
         const label = make("label");
@@ -346,7 +359,8 @@
       const selected = new Set(config?.target_user_ids || []);
       select.value = config?.audience === "selected" ? "selected" : "all";
       box.replaceChildren();
-      (members || []).forEach(member => {
+      const uniqueMembers = [...new Map((members || []).filter(member => member?.id).map(member => [member.id, member])).values()];
+      uniqueMembers.forEach(member => {
         const name = [member.first_name, member.last_name].filter(Boolean).join(" ") ||
           member.display_name || "Miembro";
         const label = make("label");
