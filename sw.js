@@ -1,4 +1,4 @@
-const CACHE = "masjid-al-sunnah-shell-v142";
+const CACHE = "masjid-al-sunnah-shell-v143";
 const FILES = [
   "./",
   "./index.html",
@@ -21,11 +21,11 @@ const FILES = [
   "./member-search.js?v=20261227-owner-guard1",
   "./adhkar-flow.js?v=20261218-flow4",
   "./comunidad-foro.js?v=20261220-member-titles2",
-  "./recitadores.js?v=20261220-member-titles3",
+  "./recitadores.js?v=20261227-reciter-assign1",
   "./visitas-gps.js?v=20261220-guided1",
   "./podios-sincronizados.js?v=20261218-notification-confirm1",
   "./integracion-total.js?v=20261218-audit1",
-  "./actualizacion-integral-alsunnah.js?v=20261220-language17",
+  "./actualizacion-integral-alsunnah.js?v=20261227-reciter-section1",
   "./traducciones-extra.js?v=20261220-language3",
   "./community-members.js?v=20261227-owner-guard1",
   "./dynamic-translation.js?v=20261220-autotranslate5",
