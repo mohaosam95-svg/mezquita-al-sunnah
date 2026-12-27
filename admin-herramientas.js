@@ -81,7 +81,7 @@
           <button type="submit" id="als-create-member-submit">Crear cuenta</button>
           <p class="muted">La cuenta quedará confirmada y podrá iniciar sesión con el correo y la contraseña que configures.</p>
         </form>
-        <button type="button" id="als-load-accounts">Cargar miembros</button>
+        <button type="button" id="als-load-accounts">Actualizar lista y editar miembros</button>
         <div id="als-accounts-status" role="status"></div>
         <div id="als-accounts-list"></div>
       </div>
@@ -511,6 +511,7 @@
       $("als-notice-status").textContent = "No se pudo cargar la lista de miembros: " + e.message;
     }
     await loadHistory();
+    await loadAccounts();
   }
 
   document.addEventListener("click", e => {
