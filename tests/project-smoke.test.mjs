@@ -1400,3 +1400,18 @@ test("el propietario puede quitar su fotografía y dejar su perfil sin imagen", 
   assert.match(sw, /masjid-al-sunnah-shell-v150/);
   assert.match(sw, /auth-mezquita\.js\?v=20261227-remove-profile-photo1/);
 });
+
+
+test("Administración evita inicializaciones simultáneas y miembros duplicados en sus listas", () => {
+  const admin = read("admin-herramientas.js");
+  const roles = read("roles-insignias.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(admin, /__ALS_ADMIN_TOOLS_INIT_PROMISE__/);
+  assert.match(admin, /new Map\(rawUsers\.filter\(user => user\?\.id\)\.map\(user => \[user\.id, user\]\)\)/);
+  assert.match(admin, /uniqueMembers\.forEach\(member => \{/);
+  assert.match(roles, /members = \[\.\.\.new Map\(\(memberResult\.data \|\| \[\]\)\.filter\(member => member\?\.id\)\.map\(member => \[member\.id, member\]\)\)\.values\(\)\]/);
+  assert.match(html, /admin-herramientas\.js\?v=20261227-dedupe-members1/);
+  assert.match(html, /roles-insignias\.js\?v=20261227-dedupe-members1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v151/);
+});
