@@ -11,7 +11,7 @@
   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().trim();
   function attach(){
     const section=document.getElementById("community"),directory=section?.querySelector(".member-directory");
-    if(!directory||section.querySelector("#alsMemberSearch"))return;
+    if(window.__ALS_AUTH_MEMBER_DIRECTORY__||!directory||section.querySelector("#alsMemberDirectorySearch")||section.querySelector("#alsMemberSearch"))return;
     const wrap=document.createElement("div");wrap.id="alsMemberSearch";wrap.style.cssText="margin:12px 0 14px;display:grid;gap:7px";
     const input=document.createElement("input");input.type="search";input.id="alsMemberSearchInput";input.autocomplete="off";
     input.placeholder=labels[language()].placeholder;input.setAttribute("aria-label",input.placeholder);
