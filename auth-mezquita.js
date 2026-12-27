@@ -132,7 +132,7 @@
     .member-info{min-width:0;flex:1;overflow-wrap:anywhere}
     .member-profile .member-info strong,.member-list-card .member-info strong{display:block;color:#183d2b;font-size:15px;overflow-wrap:anywhere}
     .member-list-card:not(.member-profile){position:relative;cursor:pointer}.member-list-card:not(.member-profile):hover,.member-list-card:not(.member-profile):focus,.member-list-card:not(.member-profile).show-member-summary{z-index:90}
-    .member-hover-summary{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:80;padding:12px;border:1px solid #d9e5dc;border-radius:12px;background:#fff;color:#294333;box-shadow:0 12px 30px #102e1d30;white-space:normal;font-size:13px;line-height:1.45;pointer-events:none}
+    .member-hover-summary{display:none;position:absolute;left:8px;right:8px;top:calc(100% + 6px);z-index:80;padding:12px;border:1px solid #d9e5dc;border-radius:12px;background:#fff;color:#294333;box-shadow:0 12px 30px #102e1d30;white-space:normal;font-size:13px;line-height:1.45;pointer-events:auto}
     .member-hover-summary strong{font-size:13px!important;color:#14532d!important}
     .member-list-card:not(.member-profile):hover .member-hover-summary,.member-list-card:not(.member-profile):focus .member-hover-summary,.member-list-card:not(.member-profile).show-member-summary .member-hover-summary{display:block}
     .member-edit-toggle{display:block;margin-top:10px;border:0;border-radius:9px;padding:8px 11px;background:#14532d;color:#fff;font-weight:700}
@@ -400,7 +400,7 @@
   }
 
   async function completeGoogleProfileIfNeeded(user) {
-    if (!isGoogleUser(user)) return true;
+    if (!isGoogleUser(user) || user.user_metadata?.als_profile_completed === true) return true;
     if (googleProfileSetupPromise && googleProfileSetupUserId === user.id) return googleProfileSetupPromise;
     googleProfileSetupUserId = user.id;
     googleProfileSetupPromise = (async () => {
@@ -476,6 +476,8 @@
               const inserted = await sb.from("profiles").insert({ id: user.id, ...values });
               if (inserted.error) throw inserted.error;
             }
+            const { error: metadataError } = await sb.auth.updateUser({ data: { als_profile_completed: true } });
+            if (metadataError) throw metadataError;
             overlay.remove();
             resolve(true);
           } catch (error) {
