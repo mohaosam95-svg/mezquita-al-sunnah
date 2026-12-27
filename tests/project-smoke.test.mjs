@@ -19,7 +19,7 @@ test("el perfil del miembro muestra las insignias asignadas desde member_badges"
   assert.match(directory, /p\.badges\.forEach/);
   assert.match(directory, /badge\.image_url/);
   assert.match(html, /community-members\.js\?v=20261227-member-badges1/);
-  assert.match(sw, /masjid-al-sunnah-shell-v149/);
+  assert.match(sw, /masjid-al-sunnah-shell-v150/);
   assert.match(sw, /community-members\.js\?v=20261227-member-badges1/);
 });
 
@@ -92,7 +92,7 @@ test("el acceso incluye Google y solo lo muestra en el formulario de inicio", ()
   assert.match(auth, /redirectTo: oauthRedirect\(\)/);
   assert.match(auth, /\$\("auth-google"\)\.hidden = registering/);
   const html = read("index.html");
-  assert.match(html, /auth-mezquita\.js\?v=20261227-own-profile-preview1/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-remove-profile-photo1/);
 });
 
 test("los perfiles permiten edición propia, resumen al pasar y alta inicial con Google", () => {
@@ -1112,7 +1112,7 @@ test("el registro de errores distingue recursos reales y el checklist de rezos t
   assert.match(html, /target instanceof HTMLLinkElement/);
   assert.match(html, /if\(!list\|\|!progress\|\|!summary\)return/);
   assert.match(html, /list\.replaceChildren\(\)/);
-  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v149/);
+  assert.match(read("sw.js"), /masjid-al-sunnah-shell-v150/);
 });
 
 test("la tabla de sesiones del Corán concede SELECT al rol authenticated y conserva RLS", () => {
@@ -1292,7 +1292,7 @@ test("Push guía al usuario cuando Chrome bloquea el permiso y permite reintenta
   assert.match(setup, /He permitido el permiso — Reintentar/);
   assert.match(html, /push-client\.js\?v=20261220-push-guided3/);
   assert.match(html, /first-run-setup\.js\?v=20261220-guided3/);
-  assert.match(sw, /masjid-al-sunnah-shell-v149/);
+  assert.match(sw, /masjid-al-sunnah-shell-v150/);
   assert.match(sw, /push-client\.js\?v=20261220-push-guided3/);
 });
 
@@ -1354,8 +1354,8 @@ test("el directorio principal recarga todas las insignias cuando Administración
   assert.match(auth, /document\.addEventListener\("als:member-badges-changed"/);
   assert.match(auth, /void loadCommunity\(\)/);
   assert.match(auth, /badgesByMember\.get\(member\.id\)\|\|\[\]/);
-  assert.match(html, /auth-mezquita\.js\?v=20261227-own-profile-preview1/);
-  assert.match(sw, /masjid-al-sunnah-shell-v149/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-remove-profile-photo1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v150/);
 });
 
 
@@ -1372,8 +1372,8 @@ test("las tarjetas muestran todos los roles comunitarios y el rol administrativo
   assert.match(auth, /\.member-role-list\s*\{display:flex;flex-wrap:wrap/);
   assert.match(auth, /als:member-roles-changed/);
   assert.match(admin, /als:member-roles-changed/);
-  assert.match(html, /auth-mezquita\.js\?v=20261227-own-profile-preview1/);
-  assert.match(sw, /masjid-al-sunnah-shell-v149/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-remove-profile-photo1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v150/);
 });
 
 test("cada insignia del perfil abre su imagen ampliada y su descripción", () => {
