@@ -1219,11 +1219,15 @@ test("el directorio de miembros muestra fichas y permite ampliar sus fotografía
   const sw = read("sw.js");
   assert.match(html, /id="alsMemberDirectorySearch"/);
   assert.match(html, /class="member-directory"/);
-  assert.match(html, /community-members\.js\?v=20261220-profile2/);
+  assert.match(html, /community-members\.js\?v=20261227-owner-guard1/);
   assert.match(directory, /from\("profiles"\)\.select\("id,first_name,last_name,display_name,display_name_ar,bio,avatar_url,role,created_at"\)/);
   assert.match(directory, /window\.openAlsMemberProfile=openProfile/);
   assert.match(directory, /alsMemberPhotoLightbox/);
-  assert.match(sw, /community-members\.js\?v=20261220-profile2/);
+  assert.match(sw, /community-members\.js\?v=20261227-owner-guard1/);
+  assert.match(read("auth-mezquita.js"), /member-edit-form:not\(\[hidden\]\)/);
+  assert.match(read("auth-mezquita.js"), /superadmin \? "Administrador principal"/);
+  assert.match(directory, /if \(window\.__ALS_AUTH_MEMBER_DIRECTORY__\) return/);
+  assert.match(read("member-search.js"), /section\.querySelector\("#alsMemberDirectorySearch"\)/);
 });
 
 test("las filas de ranking abren la ficha del miembro seleccionado", () => {
