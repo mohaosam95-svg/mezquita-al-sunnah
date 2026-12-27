@@ -136,7 +136,7 @@
     .member-hover-summary strong{font-size:13px!important;color:#14532d!important}
     .member-list-card:not(.member-profile):hover .member-hover-summary,.member-list-card:not(.member-profile):focus .member-hover-summary,.member-list-card:not(.member-profile).show-member-summary .member-hover-summary{display:block}
     .member-edit-toggle{display:block;margin-top:10px;border:0;border-radius:9px;padding:8px 11px;background:#14532d;color:#fff;font-weight:700}
-    .member-edit-form{display:grid;gap:5px;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #e1e9e2}
+    .member-edit-form:not([hidden]){display:grid;gap:5px;width:100%;margin-top:10px;padding-top:10px;border-top:1px solid #e1e9e2}
     .member-edit-form label{font-size:12px;color:#52675a}
     .member-edit-form input,.member-edit-form textarea{box-sizing:border-box;width:100%;padding:9px;border:1px solid #d7e1d8;border-radius:9px;background:#fbfdfb;color:#183d2b;font:inherit;font-size:14px}
     .member-edit-form textarea{min-height:76px;resize:vertical}
@@ -883,7 +883,7 @@
       const label = roleMap[value];
       if (label && !roleLabels.includes(label)) roleLabels.push(label);
     });
-    role.textContent = superadmin ? roleName(profile.role, true) :
+    role.textContent = superadmin ? "Administrador principal" :
       (roleLabels.length ? roleLabels.join(" · ") : roleName(profile.role, false));
 
     info.append(strong, role);
