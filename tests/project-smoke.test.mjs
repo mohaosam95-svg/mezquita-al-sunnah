@@ -1357,3 +1357,25 @@ test("el directorio principal recarga todas las insignias cuando Administración
   assert.match(html, /auth-mezquita\.js\?v=20261227-multi-badges-refresh1/);
   assert.match(sw, /masjid-al-sunnah-shell-v146/);
 });
+
+
+test("las tarjetas muestran todos los roles comunitarios y el rol administrativo sin ocultarlos", () => {
+  const auth = read("auth-mezquita.js");
+  const admin = read("roles-insignias.js");
+  const html = read("index.html");
+  const sw = read("sw.js");
+  assert.match(auth, /function memberRoleLabels\(profile/);
+  assert.match(auth, /memberRoleLabels\(profile, superadmin\)\.forEach/);
+  assert.match(auth, /als:member-roles-changed/);
+  assert.match(admin, /als:member-roles-changed/);
+  assert.match(html, /auth-mezquita\.js\?v=20261227-member-roles-badge-detail1/);
+  assert.match(sw, /masjid-al-sunnah-shell-v147/);
+});
+
+test("cada insignia del perfil abre su imagen ampliada y su descripción", () => {
+  const auth = read("auth-mezquita.js");
+  assert.match(auth, /function showBadgeDetail\(badge\)/);
+  assert.match(auth, /als-badge-detail-card img/);
+  assert.match(auth, /badge\.description\|\|"Esta insignia no tiene descripción\."/);
+  assert.match(auth, /item\.addEventListener\("click",\(\)=>showBadgeDetail\(b\)\)/);
+});
