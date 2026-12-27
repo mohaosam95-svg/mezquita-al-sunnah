@@ -1117,6 +1117,51 @@
         };
         info.append(upload,input);
       }
+      if (profile.avatar_url) {
+        const removePhoto = document.createElement("button");
+        removePhoto.type = "button";
+        removePhoto.className = "member-upload";
+        removePhoto.style.cssText = "display:block;background:#f8e9e7;color:#9b302b;margin-top:6px";
+        removePhoto.textContent = "Quitar fotografía";
+        removePhoto.setAttribute("aria-label", "Quitar mi fotografía de perfil");
+        removePhoto.onclick = async () => {
+          if (!confirm("¿Quieres quitar tu fotografía y dejar tu perfil sin imagen?")) return;
+          removePhoto.disabled = true;
+          removePhoto.textContent = "Quitando fotografía…";
+          try {
+            const previousUrl = profile.avatar_url;
+            const { error: clearError } = await sb.from("profiles")
+              .update({ avatar_url: null, updated_at: new Date().toISOString() })
+              .eq("id", profile.id);
+            if (clearError) throw clearError;
+            // La eliminación del archivo es secundaria: aunque el objeto antiguo
+            // no pueda borrarse por permisos, el perfil queda sin imagen.
+            try {
+              const parsed = new URL(previousUrl);
+              const marker = "/storage/v1/object/public/avatars/";
+              const markerIndex = parsed.pathname.indexOf(marker);
+              if (markerIndex >= 0) {
+                const objectPath = decodeURIComponent(parsed.pathname.slice(markerIndex + marker.length));
+                if (objectPath.startsWith(profile.id + "/")) {
+                  const { error: storageError } = await sb.storage.from("avatars").remove([objectPath]);
+                  if (storageError) console.warn("La foto se quitó del perfil, pero no se pudo borrar el archivo antiguo:", storageError.message);
+                }
+              }
+            } catch (cleanupError) {
+              console.warn("Limpieza de la fotografía anterior:", cleanupError?.message || cleanupError);
+            }
+            profile.avatar_url = null;
+            editStatus.textContent = "Fotografía eliminada. Tu perfil queda sin imagen.";
+            await loadCommunity();
+          } catch (error) {
+            console.error(error);
+            editStatus.textContent = "No se pudo quitar la fotografía: " + (error?.message || "Error desconocido.");
+            removePhoto.disabled = false;
+            removePhoto.textContent = "Quitar fotografía";
+          }
+        };
+        info.append(removePhoto);
+      }
     }
     card.classList.add("als-member-card-interactive");
     card.tabIndex = 0;
