@@ -16,7 +16,7 @@ const FILES = [
   "./splash-icon.svg",
   "./logo-alsunnah.svg",
   "./mejoras-golden.js?v=20261220-tasbih-mobile1",
-  "./auth-mezquita.js?v=20261227-members-cards3",
+  "./auth-mezquita.js?v=20261227-profile-onboarding1",
   "./drive-pool-client.js?v=20261219-pool1",
   "./member-search.js?v=20261218-search2",
   "./adhkar-flow.js?v=20261218-flow4",
