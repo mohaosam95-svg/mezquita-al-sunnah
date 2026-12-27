@@ -1290,7 +1290,7 @@ test("las tarjetas de miembros abren un perfil completo con insignias y no un re
 test("las insignias generan reconocimientos pendientes privados y persistentes", () => {
   const auth = read("auth-mezquita.js");
   const admin = read("roles-insignias.js");
-  const migration = read("supabase/migrations/20261227130000_member_badge_celebrations.sql");
+  const migration = read("supabase/migrations/20261227114726_member_badge_celebrations.sql");
   assert.match(auth, /showPendingBadgeCelebrations/);
   assert.match(auth, /seen_at/);
   assert.match(admin, /member_badge_celebrations/);
