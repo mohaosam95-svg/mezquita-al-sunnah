@@ -844,6 +844,53 @@
     return roles[role] || "Miembro";
   }
 
+  function memberRoleLabels(profile, superadmin = false) {
+    const labels = [];
+    const map = {
+      admin:"Administrador", superadmin:"Administrador principal", member:"Miembro",
+      imam:"Imam", teacher:"Profesor", recitador:"Recitador", reciter:"Recitador",
+      volunteer:"Voluntario"
+    };
+    if (superadmin || profile.role === "superadmin") labels.push("Administrador principal");
+    else if (profile.role === "admin") labels.push("Administrador");
+    for (const raw of (Array.isArray(profile.communityRoles) ? profile.communityRoles : [])) {
+      const key = raw === "reciter" ? "recitador" : String(raw || "").toLowerCase();
+      const label = map[key] || key.replace(/[-_]+/g, " ").replace(/\\b\\p{L}/gu, c => c.toUpperCase());
+      if (label && !labels.includes(label) && key !== "member") labels.push(label);
+    }
+    if (!labels.length) labels.push("Miembro");
+    return labels;
+  }
+
+  let badgeDetailModal = null;
+  function showBadgeDetail(badge) {
+    if (!badgeDetailModal) {
+      const style = document.createElement("style");
+      style.textContent = `
+        .als-badge-detail-backdrop{position:fixed;inset:0;z-index:1000003;display:none;align-items:center;justify-content:center;padding:18px;background:#04150fcf;backdrop-filter:blur(8px)}
+        .als-badge-detail-backdrop.open{display:flex}
+        .als-badge-detail-card{width:min(430px,100%);max-height:88dvh;overflow:auto;background:#fffdf6;color:#17231b;border:1px solid #e8dfbd;border-radius:22px;padding:20px;text-align:center;box-shadow:0 24px 80px #0007}
+        .als-badge-detail-card img{display:block;width:min( min(68vw,260px),100%);height:260px;max-width:100%;object-fit:contain;margin:8px auto 16px}
+        .als-badge-detail-card h3{margin:0 0 9px;color:#174c32;font-size:21px}
+        .als-badge-detail-card p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#405047}
+        .als-badge-detail-close{display:block;margin:16px auto 0;border:0;border-radius:12px;padding:10px 18px;background:#e7efe8;color:#164b30;font-weight:800}
+      `;
+      document.head.append(style);
+      badgeDetailModal=document.createElement("div");
+      badgeDetailModal.className="als-badge-detail-backdrop";
+      badgeDetailModal.setAttribute("role","dialog");
+      badgeDetailModal.setAttribute("aria-modal","true");
+      badgeDetailModal.addEventListener("click",event=>{if(event.target===badgeDetailModal)badgeDetailModal.classList.remove("open")});
+      document.body.append(badgeDetailModal);
+    }
+    const card=document.createElement("div");card.className="als-badge-detail-card";
+    if(badge.image_url){const image=document.createElement("img");image.src=badge.image_url;image.alt=badge.name||"Insignia";image.loading="eager";card.append(image)}
+    const title=document.createElement("h3");title.textContent=badge.name||"Insignia";
+    const description=document.createElement("p");description.textContent=badge.description||"Esta insignia no tiene descripción.";
+    const close=document.createElement("button");close.type="button";close.className="als-badge-detail-close";close.textContent="Cerrar";close.onclick=()=>badgeDetailModal.classList.remove("open");
+    card.append(title,description,close);badgeDetailModal.replaceChildren(card);badgeDetailModal.classList.add("open");
+  }
+
   function showMemberDetail(profile) {
     let modal = document.getElementById("alsMemberDetailModal");
     if (!modal) {
@@ -860,7 +907,7 @@
         .als-member-detail-name{font-size:21px;font-weight:850;overflow-wrap:anywhere}
         .als-member-detail-roles,.als-member-detail-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
         .als-member-detail-chip{padding:6px 10px;border-radius:99px;background:#e7efe8;color:#14532d;font-size:12px;font-weight:750}
-        .als-member-detail-badge{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e8dfbd;border-radius:13px;background:#fffaf0;max-width:100%}
+        .als-member-detail-badge{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e8dfbd;border-radius:13px;background:#fffaf0;max-width:100%;cursor:pointer;text-align:left;color:inherit;font:inherit}.als-member-detail-badge:focus-visible{outline:3px solid #b9953d;outline-offset:2px}
         .als-member-detail-badge img{width:42px;height:42px;object-fit:contain}
         .als-member-detail-section{border-top:1px solid #e3eae4;padding-top:13px;margin-top:14px}
         .als-member-detail-section h4{margin:0 0 7px;color:#174c32}
@@ -884,17 +931,14 @@
     const identityText=document.createElement("div");const name=document.createElement("div");name.className="als-member-detail-name";name.textContent=[profile.first_name,profile.last_name].filter(Boolean).join(" ")||profile.display_name||"Miembro";identityText.append(name);
     if(profile.display_name_ar){const ar=document.createElement("div");ar.className="arabic-text";ar.dir="rtl";ar.textContent=profile.display_name_ar;identityText.append(ar)}
     const roleWrap=document.createElement("div");roleWrap.className="als-member-detail-roles";
-    const labels=[];if(profile.role==="superadmin")labels.push("Administrador principal");else if(profile.role==="admin")labels.push("Administrador");
-    const roleLabels={imam:"Imam",teacher:"Profesor",recitador:"Recitador",reciter:"Recitador",volunteer:"Voluntario"};
-    (profile.communityRoles||[]).forEach(role=>{if(roleLabels[role]&&!labels.includes(roleLabels[role]))labels.push(roleLabels[role])});
-    if(!labels.length)labels.push("Miembro");
+    const labels=memberRoleLabels(profile);
     labels.forEach(label=>{const chip=document.createElement("span");chip.className="als-member-detail-chip";chip.textContent=label;roleWrap.append(chip)});
     identityText.append(roleWrap);identity.append(identityText);panel.append(identity);
     const section=(title,value)=>{const box=document.createElement("section");box.className="als-member-detail-section";const h=document.createElement("h4");h.textContent=title;const p=document.createElement("p");p.textContent=value||"Todavía no se ha añadido información.";box.append(h,p);panel.append(box)};
     section("Sobre mí",profile.bio);
     const badges=document.createElement("section");badges.className="als-member-detail-section";const bh=document.createElement("h4");bh.textContent="🏅 Insignias conseguidas";badges.append(bh);
     const badgeWrap=document.createElement("div");badgeWrap.className="als-member-detail-badges";
-    (profile.badges||[]).forEach(b=>{const item=document.createElement("div");item.className="als-member-detail-badge";if(b.image_url){const img=document.createElement("img");img.src=b.image_url;img.alt=b.name||"Insignia";item.append(img)}const text=document.createElement("span");text.textContent=b.name||"Insignia";item.append(text);badgeWrap.append(item)});
+    (profile.badges||[]).forEach(b=>{const item=document.createElement("button");item.type="button";item.className="als-member-detail-badge";item.setAttribute("aria-label","Ver insignia "+(b.name||""));if(b.image_url){const img=document.createElement("img");img.src=b.image_url;img.alt=b.name||"Insignia";item.append(img)}const text=document.createElement("span");text.textContent=b.name||"Insignia";item.append(text);item.addEventListener("click",()=>showBadgeDetail(b));badgeWrap.append(item)});
     if(!(profile.badges||[]).length){const empty=document.createElement("p");empty.textContent="Todavía no tiene insignias asignadas.";badgeWrap.append(empty)}
     badges.append(badgeWrap);panel.append(badges);
     if(profile.created_at)section("Miembro desde",new Date(profile.created_at).toLocaleDateString("es-ES"));
@@ -932,18 +976,17 @@
     const strong = document.createElement("strong");
     strong.textContent = name;
 
-    const role = document.createElement("span");
-    role.className = "member-role";
-    const roleLabels = [];
-    const roleMap = {imam:"Imam",teacher:"Profesor",recitador:"Recitador",reciter:"Recitador",volunteer:"Voluntario"};
-    (profile.communityRoles || []).forEach(value => {
-      const label = roleMap[value];
-      if (label && !roleLabels.includes(label)) roleLabels.push(label);
+    const roleWrap = document.createElement("div");
+    roleWrap.className = "member-role member-role-list";
+    roleWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;margin-top:5px";
+    memberRoleLabels(profile, superadmin).forEach(label => {
+      const chip = document.createElement("span");
+      chip.className = "als-member-detail-chip";
+      chip.textContent = label;
+      roleWrap.append(chip);
     });
-    role.textContent = superadmin ? "Administrador principal" :
-      (roleLabels.length ? roleLabels.join(" · ") : roleName(profile.role, false));
 
-    info.append(strong, role);
+    info.append(strong, roleWrap);
 
     if (profile.display_name_ar || hasImamTitle || hasTeacherTitle) {
       const arabic = document.createElement("small");
@@ -1226,6 +1269,9 @@
   // estar desactivado porque este directorio ya está activo).
   document.addEventListener("als:member-badges-changed", () => {
     void loadCommunity().catch(error => console.error("No se pudieron actualizar las insignias:", error));
+  });
+  document.addEventListener("als:member-roles-changed", () => {
+    void loadCommunity().catch(error => console.error("No se pudieron actualizar los roles:", error));
   });
 
 
