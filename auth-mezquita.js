@@ -1271,8 +1271,10 @@
       console.warn("Registro de acceso:", error?.message || error);
     }
   }
+  let badgeCelebrationRunning = false;
   async function showPendingBadgeCelebrations(user) {
-    if(!user?.id || !window.mezquitaSupabase) return;
+    if(!user?.id || !window.mezquitaSupabase || badgeCelebrationRunning) return;
+    badgeCelebrationRunning = true;
     const sb=window.mezquitaSupabase;
     const {data:items,error}=await sb.from("member_badge_celebrations")
       .select("id,message,community_badges(name,image_url,description)")
@@ -1304,9 +1306,10 @@
       const message=document.createElement("p");message.textContent=item.message||("Tu esfuerzo y constancia han sido reconocidos con la insignia "+(badge.name||"nueva insignia")+". Sigue así. ¡Que Allah te mantenga firme!");
       const button=document.createElement("button");button.type="button";button.textContent="Continuar";
       card.append(title,name,message,button);overlay.append(card);document.body.append(overlay);
-      await new Promise(resolve=>{button.addEventListener("click",async()=>{button.disabled=true;const {error:updateError}=await sb.from("member_badge_celebrations").update({seen_at:new Date().toISOString()}).eq("id",item.id).eq("member_id",user.id);if(updateError){button.disabled=false;message.textContent+="\nNo se pudo guardar la confirmación. Inténtalo otra vez.";return}overlay.remove();resolve()},{once:true})});
+      await new Promise(resolve=>{button.addEventListener("click",async()=>{button.disabled=true;const {error:updateError}=await sb.from("member_badge_celebrations").update({seen_at:new Date().toISOString()}).eq("id",item.id).eq("member_id",user.id);if(updateError){button.disabled=false;message.textContent+="\nNo se pudo guardar la confirmación. Inténtalo otra vez.";return}overlay.remove();resolve()})});
     }
     style.remove();
+    badgeCelebrationRunning = false;
   }
 
   async function refreshSession(session) {
