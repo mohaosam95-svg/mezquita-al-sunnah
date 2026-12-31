@@ -1402,6 +1402,13 @@ test("el propietario puede quitar su fotografía y dejar su perfil sin imagen", 
 });
 
 
+test("Administración evita inicializar dos veces el panel de roles e insignias", () => {
+  const source = read("roles-insignias.js");
+  assert.match(source, /__ALS_ROLES_ADMIN_INIT_PROMISE__/);
+  assert.match(source, /async function initAdminOnce\(\)/);
+  assert.match(source, /if \(window\.__ALS_ROLES_ADMIN_INIT_PROMISE__\) return window\.__ALS_ROLES_ADMIN_INIT_PROMISE__/);
+});
+
 test("Administración evita inicializaciones simultáneas y miembros duplicados en sus listas", () => {
   const admin = read("admin-herramientas.js");
   const roles = read("roles-insignias.js");
