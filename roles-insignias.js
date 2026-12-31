@@ -53,6 +53,17 @@
   }
 
   async function initAdmin() {
+    if (window.__ALS_ROLES_ADMIN_INIT_PROMISE__) return window.__ALS_ROLES_ADMIN_INIT_PROMISE__;
+    const task = initAdminOnce();
+    window.__ALS_ROLES_ADMIN_INIT_PROMISE__ = task;
+    try { return await task; }
+    finally {
+      if (window.__ALS_ROLES_ADMIN_INIT_PROMISE__ === task)
+        window.__ALS_ROLES_ADMIN_INIT_PROMISE__ = null;
+    }
+  }
+
+  async function initAdminOnce() {
     const settings = $("settings");
     if (!settings || !client()) return;
     let panel = $("roles-insignias");
